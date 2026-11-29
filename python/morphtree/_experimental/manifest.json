@@ -302,11 +302,11 @@
   "private_research": false,
   "public_description": {
     "README_modified_by_agent": true,
-    "README_sha256": "cc53c28d26e01c0e03a8ee1de4665f31fdb9b445ed32bb16e101d1d5e48a3fe7",
+    "README_sha256": "db5abdeb08dc9265ce57a402ee76aee8c8fd469a5b250e319cbe8820c9fbe837",
     "authorization_sha256": "d978e6359a331c2829a253090b292badfd2422b822efcc50ccd9e0b89c8c85cf",
     "content_type": "text/markdown",
     "editorial_revision": "2026-11-29 partial prospective P9 EVAL evidence integrated; no runtime algorithm change; owner review pending",
-    "normalized_description_sha256": "cc53c28d26e01c0e03a8ee1de4665f31fdb9b445ed32bb16e101d1d5e48a3fe7",
+    "normalized_description_sha256": "db5abdeb08dc9265ce57a402ee76aee8c8fd469a5b250e319cbe8820c9fbe837",
     "previous_description": {
       "README_modified_by_agent": true,
       "README_sha256": "cdba28820e65174b09639c3f20c3db63bd538a518b49ac933168d631661480f9",
