@@ -69,7 +69,19 @@ class ScalableProduct(unittest.TestCase):
                 m=self.model(task);path=Path(d)/(task+'.json');h=m.save(path);loaded=morphtree.load_model(path,sha256=h)
                 self.assertEqual(loaded.model_.packet(),m.model_.packet());np.testing.assert_array_equal(loaded.predict([[1.],[None]]),m.predict([[1.],[None]]))
                 self.assertEqual(set(loaded.available_variants()),{'selected'})
-                self.assertTrue(loaded.get_algorithm_program()['training_program_export'])
+                # A restored artificial model has no recorded PROGRAM_FROZEN and
+                # no authentic training parity. Persistence is not a trainer certificate.
+                program=loaded.get_algorithm_program()
+                self.assertFalse(program['training_program_export'])
+                self.assertFalse(program['training_source_supported'])
+                self.assertFalse(program['training_qualified'])
+                self.assertFalse(program['frozen_before_numeric'])
+                self.assertEqual(program['training_export_block_reason'],
+                                 'Autonomous export requires a recorded freeze matching the active program')
+                trainer=Path(d)/(task+'-trainer.py')
+                with self.assertRaisesRegex(ValueError,'recorded freeze'):
+                    loaded.export_algorithm(trainer)
+                self.assertFalse(trainer.exists())
                 if task!='regression':np.testing.assert_array_equal(loaded.predict_proba([[1.]]),m.predict_proba([[1.]]))
     def test_standalone_is_stdlib_only_and_prediction_exact(self):
         with tempfile.TemporaryDirectory() as d:

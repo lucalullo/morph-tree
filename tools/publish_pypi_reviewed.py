@@ -7,14 +7,14 @@ spec=importlib.util.spec_from_file_location('shared_publication_checks',ROOT/'to
 shared=importlib.util.module_from_spec(spec);spec.loader.exec_module(shared)
 VERSION=shared.VERSION
 PYPI='https://upload.pypi.org/legacy/'
-PYPI_JSON='https://pypi.org/pypi/morphtree/2.1.0/json'
-TEST_JSON='https://test.pypi.org/pypi/morphtree/2.1.0/json'
-CONFIRMATION='PUBLISH morphtree 2.1.0 TO PYPI'
+PYPI_JSON='https://pypi.org/pypi/morphtree/2.2.0/json'
+TEST_JSON='https://test.pypi.org/pypi/morphtree/2.2.0/json'
+CONFIRMATION='PUBLISH morphtree 2.2.0 TO PYPI'
 
 def get_json(url,token=None):
     if url!=PYPI_JSON:return shared.get_json(url,token)
     if token:shared.fail('Do not forward credentials to an index')
-    request=urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'MorphTree-release-verifier/2.1.0'})
+    request=urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'MorphTree-release-verifier/2.2.0'})
     with urllib.request.build_opener(shared.NoRedirect).open(request,timeout=20) as response:
         raw=response.read(2*1024*1024+1)
         if len(raw)>2*1024*1024:shared.fail('Oversized index response')
@@ -23,7 +23,7 @@ def get_json(url,token=None):
 def require_indices(fetch=get_json):
     release=fetch(TEST_JSON)
     if release.get('info',{}).get('name','').lower()!='morphtree' or release['info'].get('version')!=VERSION or not release.get('urls'):
-        shared.fail('Published TestPyPI 2.1.0 evidence required')
+        shared.fail('Published TestPyPI 2.2.0 evidence required')
     if not any(not item.get('yanked',False) and shared.re.fullmatch('[0-9a-f]{64}',item.get('digests',{}).get('sha256','')) for item in release['urls']):
         shared.fail('Non-yanked TestPyPI distribution required')
     try:fetch(PYPI_JSON)

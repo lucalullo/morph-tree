@@ -23,7 +23,13 @@ class Compatibility(unittest.TestCase):
     def test_actual_native_target_buffers_reach_only_forbidden_fit(self):
         with tempfile.TemporaryDirectory() as d:
             for task in ('binary','multiclass','regression'):
-                m=self.model(task);p=Path(d)/f'{task}.py';m.export_algorithm(p);program=runpy.run_path(str(p))
+                m=self.model(task);p=Path(d)/f'{task}.py'
+                # A legacy model without freeze evidence can still export the
+                # original runtime-dependent training fragment.
+                with self.assertRaisesRegex(ValueError,'recorded freeze'):
+                    m.export_algorithm(p)
+                self.assertFalse(p.exists())
+                m.export_training_fragment(p);program=runpy.run_path(str(p))
                 res=scalable.managed_resources('auto',20);table=Table.read(Input([[float(i)] for i in range(12)]),res)
                 enc=Encoder.from_state(program['SPEC']['encoder'],res)
                 raw=[float(i) for i in range(12)] if task=='regression' else [i%len(m.classes_) for i in range(12)]

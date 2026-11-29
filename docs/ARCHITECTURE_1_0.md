@@ -55,4 +55,4 @@ The bundled private namespace `_experimental` is retained for format compatibili
 it is self-contained package code,not a lookup into a research checkout.
 Distribution1.0.0/native format0.6 remain distinct. No XGBoost,LightGBM,CatBoost
 or sklearn learner is an internal engine. Read the exact canonical relation in
-docs/Relazione_MorphTree.txt and the stable vision in docs/MORPHTREE_VISION.md.
+docs/Relazione_MorphTree.txt.

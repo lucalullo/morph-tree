@@ -1,0 +1,135 @@
+# MorphTree frozen native program;MIT source attribution is included below.
+# No screening,OOF,mutation search or Optuna is run by this artifact.
+import sys,types,importlib.abc,importlib.util,hashlib,json,math
+from dataclasses import asdict,replace
+from array import array
+import numpy as np
+SPEC = __FROZEN_SPEC__
+SOURCES = __FROZEN_SOURCES__
+SOURCE_SHA256 = __FROZEN_HASHES__
+EXPORT_MANIFEST = __FROZEN_MANIFEST__
+LICENSE_TEXT = __FROZEN_LICENSE__
+_PREFIX = '_morphtree_frozen_' + EXPORT_MANIFEST['primitive_bundle_sha256'][:16]
+class _OwnedLoader(importlib.abc.MetaPathFinder,importlib.abc.Loader):
+ def find_spec(self,fullname,path=None,target=None):
+  if fullname==_PREFIX:return importlib.util.spec_from_loader(fullname,self,is_package=True)
+  if not fullname.startswith(_PREFIX+'.'):return None
+  key=fullname[len(_PREFIX)+1:]
+  if key in SOURCES:return importlib.util.spec_from_loader(fullname,self,is_package=key=='_experimental')
+ def create_module(self,spec):return None
+ def exec_module(self,module):
+  key=module.__name__[len(_PREFIX)+1:]
+  if module.__name__==_PREFIX:module.__path__=[];return
+  source=SOURCES[key]
+  if hashlib.sha256(source.encode('utf8')).hexdigest()!=SOURCE_SHA256[key]:raise ImportError('Changed embedded native-program primitive')
+  exec(compile(source,'<frozen-'+key+'>','exec'),module.__dict__)
+if _PREFIX not in sys.modules:sys.meta_path.insert(0,_OwnedLoader())
+def _component(name):return importlib.import_module(_PREFIX+'.'+name)
+AlgorithmGenome=_component('config').AlgorithmGenome
+HyperParams=_component('config').HyperParams
+BinaryHistogramBooster=_component('booster').BinaryHistogramBooster
+ScalableBackend=_component('scalable_backend').ScalableBackend
+Input=_component('scalable_data').Input
+Table=_component('scalable_data').Table
+Encoder=_component('scalable_data').Encoder
+Resources=_component('scalable_data').Resources
+detect_target=_component('scalable_target').detect_target
+bootstrap=_component('_experimental.sampling').bootstrap
+controlled_source=_component('source_markers').controlled_source
+prediction_array=_component('prediction_output').prediction_array
+probability_array=_component('prediction_output').probability_array
+scalar=_component('scalable_data').scalar
+label_scalar=_component('scalable_target').label_scalar
+__FROZEN_FAMILY_CLASS__
+class _FrozenBase:
+ classifier=False
+ def __init__(self,random_state=None,*,memory_budget=1073741824,time_budget=150):
+  self.random_state=SPEC['seed']if random_state is None else random_state
+  if type(self.random_state)is not int or not 0<=self.random_state<2**32:raise ValueError('Integer random_state')
+  if type(memory_budget)is not int or not 0<memory_budget<=2**40 or not isinstance(time_budget,(int,float))or not 0<time_budget<=86400:raise ValueError('Finite positive memory/time limits')
+  self.memory_budget,self.time_budget=memory_budget,time_budget
+ def fit(self,X,y):
+  if controlled_source(y):raise ValueError('Controlled sources cannot use ordinary training')
+  res=Resources(self.memory_budget,self.time_budget);table=Table.read(Input(X),res)
+  task,labels,classes=detect_target(y,'classification'if self.classifier else'regression',res.check,reserve=res.reserve)
+  if len(labels)!=len(table)or task!=SPEC['task']:raise ValueError('Aligned labels and frozen task required')
+  gene=AlgorithmGenome(**SPEC['genome']);_component('config').validate_task_genome(task,gene);hp=HyperParams(**SPEC['parameters']);enc=Encoder().fit(table);encoded=enc.transform(table);members=[]
+  res.reserve(len(table)*(64+table.width*32)+(hp.max_bins+2)*max(1,table.width)*64,'Frozen native training workspace')
+  for i in range(1 if SPEC['family']=='boost'else hp.n_estimators):
+   res.check();actual=hp if SPEC['family']=='boost'else replace(hp,n_estimators=1,learning_rate=1.)
+   if SPEC['family']=='bag':
+    ids=bootstrap(labels,task,self.random_state+i+1);xx=enc.transform(table.take(ids));yy=array(labels.typecode,(labels[k]for k in ids))
+   else:xx,yy=encoded,labels
+   model=BinaryHistogramBooster(gene,actual,self.random_state+i,ScalableBackend(xx._nominal_sizes),memory_enabled=False,objective='squared_error'if task=='regression'else'softmax'if task=='multiclass'else'binary_logloss',n_classes=len(classes)if task=='multiclass'else None)
+   model.fit(xx,yy,callback=lambda *_:res.check()or True)
+   if len(model.trees)!=actual.n_estimators*(len(classes)if task=='multiclass'else 1):raise RuntimeError('Incomplete frozen training')
+   members.append(model)
+  self.model_=Family(task,gene,hp,enc,members,SPEC['family']);self.classes_=prediction_array(classes);self.task_=task;self.n_features_in_=table.width
+  return self
+ def _prediction(self,X):
+  if not hasattr(self,'model_'):raise ValueError('Not fitted')
+  res=Resources(self.memory_budget,self.time_budget);source=Input(X);schema=self.model_.encoder
+  if schema.names is None:
+   if source.names is not None:raise ValueError('Positional TRAIN requires positional prediction')
+   ordered=schema.columns
+  else:
+   if source.names is None or set(source.names)!=set(schema.names):raise ValueError('Feature schema mismatch')
+   columns=dict(zip(schema.names,schema.columns));ordered=[columns[name]for name in source.names]
+  if source.width!=len(ordered):raise ValueError('Feature count mismatch')
+  source.fitted_kinds=tuple(c['kind']for c in ordered);return np.asarray(self.model_.probabilities(Table.read(source,res),res),float)
+ def predict_proba(self,X):
+  if not self.classifier:raise AttributeError('Regressor has no probabilities')
+  values=self._prediction(X);prob=np.column_stack((1-values,values))if self.task_=='binary'else values
+  return probability_array(prob,len(self.classes_))
+ def predict(self,X):
+  if not self.classifier:return prediction_array(self._prediction(X),regression=True)
+  probabilities=self.predict_proba(X)
+  indices=probabilities[:,1]>=.5 if self.task_=='binary'else np.argmax(probabilities,axis=1)
+  return self.classes_[indices.astype(np.intp,copy=False)]
+__FROZEN_SCORE_METHOD__
+ def get_algorithm_program(self):return json.loads(json.dumps(SPEC))
+ def _serialization_resources(self):
+  res=Resources(self.memory_budget,self.time_budget);res.check()
+  members=self.model_.models
+  nodes=sum(len(t.nodes)for m in members for t in m.trees)
+  cuts=sum(len(c)for m in members for c in m.binner.thresholds)
+  columns=self.model_.encoder.columns
+  words=sum(len(v)for c in columns for v in c.get('vocabulary',()))
+  names=sum(len(v)for v in self.model_.encoder.names or ())
+  labels=sum(len(v)for v in self.classes_ if isinstance(v,str))
+  res.reserve(1024+nodes*4096+cuts*64+(words+names+labels)*32,'Autonomous model estimated serialization workspace before packet materialization')
+  return res
+ def save(self,path):
+  if not hasattr(self,'model_'):raise ValueError('Not fitted')
+  persistence=_component('persistence');res=self._serialization_resources()
+  packet=dict(schema='FROZEN_AUTONOMOUS_MODEL_1',program_sha256=EXPORT_MANIFEST['program_sha256'],primitive_bundle_sha256=EXPORT_MANIFEST['primitive_bundle_sha256'],model=self.model_.packet(),classes=self.classes_.tolist(),random_state=self.random_state)
+  raw=json.dumps(packet,sort_keys=True,allow_nan=False)+'\n';res.reserve(len(raw.encode('utf8'))*8,'Autonomous model serialization');persistence.atomic_text(__import__('pathlib').Path(path),raw)
+  return hashlib.sha256(raw.encode('utf8')).hexdigest()
+ @classmethod
+ def load(cls,path,*,sha256=None,memory_budget=1073741824,time_budget=150):
+  persistence=_component('persistence');res=Resources(memory_budget,time_budget);limit=min(64*1024**2,max(1,memory_budget//8))
+  raw=persistence.read_regular_bytes(path,limit);res.reserve(len(raw)*8,'Validated autonomous model snapshot')
+  if sha256 is not None and hashlib.sha256(raw).hexdigest()!=sha256:raise ValueError('Changed autonomous model bytes')
+  packet=persistence.decode_json_bytes(raw,persistence.LoadLimits(max_bytes=limit),reserve=res.reserve)
+  fields={'schema','program_sha256','primitive_bundle_sha256','model','classes','random_state'}
+  if type(packet)is not dict or set(packet)!=fields or packet['schema']!='FROZEN_AUTONOMOUS_MODEL_1' or packet['program_sha256']!=EXPORT_MANIFEST['program_sha256'] or packet['primitive_bundle_sha256']!=EXPORT_MANIFEST['primitive_bundle_sha256']:raise ValueError('Exact matching autonomous program snapshot required')
+  obj=cls(random_state=packet['random_state'],memory_budget=memory_budget,time_budget=time_budget);v=packet['model'];labels=packet['classes']
+  if type(v)is not dict or set(v)!={'task','family','genome','params','encoder','members'} or v['task']!=SPEC['task'] or v['family']!=SPEC['family'] or v['genome']!=SPEC['genome'] or v['params']!=SPEC['parameters'] or (v['task']=='regression')==obj.classifier:raise ValueError('Saved weights must match this frozen learning program')
+  if type(labels)is not list or len(labels)>10000:raise ValueError('Bounded class labels required')
+  if v['task']=='regression':
+   if labels:raise ValueError('Regression has no class labels')
+  else:
+   normalized=[_component('scalable_target').label_scalar(x)for x in labels]
+   if not normalized or any(x is None for x in normalized) or not(all(type(x)is str for x in normalized)or all(type(x)in(int,float)for x in normalized))or normalized!=sorted(set(normalized))or len(labels)<2 or v['task']=='binary'and len(labels)!=2:raise ValueError('Canonical task-compatible class labels required')
+  enc=Encoder.from_state(v['encoder'],res);hp=HyperParams(**v['params']);gene=AlgorithmGenome(**v['genome']);k=len(labels)if v['task']=='multiclass'else 1
+  if type(v['members'])is not list or len(v['members'])!=(1 if v['family']=='boost'else hp.n_estimators):raise ValueError('Exact native family members required')
+  backend=ScalableBackend({i:len(c['vocabulary'])for i,c in enumerate(enc.columns)if c['kind']=='categorical'});members=[]
+  actual=hp if v['family']=='boost'else replace(hp,n_estimators=1,learning_rate=1.)
+  limits=persistence.LoadLimits(max_bytes=limit,max_features=max(1,limit//128),max_trees=actual.n_estimators*k,max_nodes=max(1,min(262144,limit//128)),max_thresholds=max(1,limit//16))
+  for weights in v['members']:
+   res.check();m=persistence.decode_multiclass_booster(weights,actual,backend,k,'softmax',limits,genome=gene)if k>1 else persistence.decode_booster(weights,gene,actual,backend,limits,objective='squared_error'if v['task']=='regression'else'binary_logloss')
+   if m.n_features_!=len(enc.columns):raise ValueError('Saved encoder/member feature mismatch')
+   members.append(m)
+  obj.model_=Family(v['task'],gene,hp,enc,members,v['family']);obj.classes_=prediction_array(labels);obj.task_=v['task'];obj.n_features_in_=len(enc.columns);res.check();return obj
+class EvolvedClassifier(_FrozenBase):classifier=True
+class EvolvedRegressor(_FrozenBase):pass

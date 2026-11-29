@@ -168,3 +168,44 @@ def numeric_capacity_plan(plan,params,mutations,trials,refit,explicit_estimators
     result['numeric_capacity']['domain_recomputed_after_extension']=False
     result['numeric_capacity']['forecast_within_configured_time']=result['expanded_work_forecast_seconds']<=result['seconds'] or math.isclose(result['expanded_work_forecast_seconds'],result['seconds'],rel_tol=1e-12,abs_tol=1e-12)
     return result
+
+
+def finalization_time_forecast(events, program_sha256, family, train_rows, full_rows,
+                               scalar_classes, maximum_estimators, remaining_trials,
+                               refit, elapsed_seconds, configured_seconds):
+    """Forecast remaining work from completed training of this frozen program.
+
+    Input and estimator bounds are unchanged. Timings predict cost only. A
+    maximum of observed rates avoids summing duplicate historical receipts.
+    The caller applies this forecast exclusively to automatic time budgets.
+    """
+    starts={}
+    rates={}
+    for event in events:
+        if event.get('event')=='NATIVE_FIT_STARTED':
+            if (event.get('program_sha256')==program_sha256 and event.get('family')==family
+                    and event.get('rows')==train_rows):
+                starts[event['component_key']]=event
+        elif event.get('event')=='NATIVE_FIT_COMPLETED' and event.get('component_key') in starts:
+            seconds=event.get('seconds')
+            trees=event.get('actual_scalar_trees')
+            if (type(seconds) in (int,float) and math.isfinite(seconds) and seconds>0
+                    and type(trees) is int and trees>0):
+                rates[event['component_key']]=seconds/trees
+    if not rates:return None
+    if (any(type(n) is not int or n<1 for n in (train_rows,full_rows,scalar_classes,maximum_estimators))
+            or type(remaining_trials) is not int or remaining_trials<0
+            or any(not math.isfinite(v) or v<0 for v in (elapsed_seconds,configured_seconds))):
+        raise ValueError('Finite finalization forecast inputs required')
+    rounds=maximum_estimators*scalar_classes
+    equivalent_trees=rounds*(remaining_trials+(full_rows/train_rows if refit else 0))
+    seconds=max(configured_seconds,elapsed_seconds+1.25*max(rates.values())*equivalent_trees+5.)
+    if not math.isfinite(seconds):raise ValueError('Finalization forecast is not finite')
+    return dict(seconds=seconds,elapsed_seconds=elapsed_seconds,
+                measured_seconds_per_scalar_tree=max(rates.values()),observations=len(rates),
+                remaining_trials=remaining_trials,refit=bool(refit),
+                full_to_train_row_ratio=full_rows/train_rows,
+                maximum_estimators=maximum_estimators,scalar_classes=scalar_classes,
+                safety_factor=1.25,overhead_reserve_seconds=5.,
+                program_sha256=program_sha256,domain_recomputed=False,
+                scope='Observed training rate forecast; not a guaranteed deadline or external-budget extension')

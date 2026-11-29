@@ -1,67 +1,91 @@
-# Integrated architecture
+# MorphTree 2.2.0 architecture
 
-Public classes and original learning mathematics remain Python. The C ABI
-implements ordered histograms and packed tree traversal. The binding validates
-owned buffer types, lengths, indices, opcodes, graph structure, source and library
-hashes. It never compiles at runtime.
+The existing Python+C architecture is preserved. Python owns the native Boost
+and Bag learning procedures, dataset analysis, screening, diagnosis, executable
+mutations, SEARCH, rollback, generations, freeze, final Optuna and refit. The C
+ABI accelerates verified histograms and tree traversal; it is not a vendor
+learner and it never compiles at runtime.
 
-Python preserves screening, one parent, TRAIN-only OOF diagnosis, executable
-descendants, acceptance/rollback, continuation, frozen-program Optuna and final
-full-input refit. Gradients/Hessians, split gain/tie ordering, leaf updates and
-growth policies are unchanged. No new scientific rule or vendor engine is added.
+## One public fit, one final program
 
-ctypes.PyDLL retains the GIL. An RLock guards a4MiB packed-tree cache keyed by
-complete bitwise node content, including signed zero. Batches below128rows use
-equivalent Python traversal; larger supported calls use C. Native errors are not
-hidden by silent fallback. MSVC /fp:strict or GCC -fno-fast-math -ffp-contract=off
-preserve ordered binary64 arithmetic.
+1. Fit preprocessing on the permitted TRAIN partition and compare the native
+   families under the configured plan. Select the real P0; do not force Boost.
+2. Diagnose the current program. `operators='auto'` nominates only compatible
+   implemented transformations. `operators=None` is the previous ordinary policy.
+3. Train the genuine child. SEARCH either accepts it or retains the parent.
+   A new accepted parent can provide a new diagnosis and further generations.
+4. Stop with a recorded reason. A budget or rollback does not prove structural
+   optimality. Freeze the selected program before numerical Optuna.
+5. Select numerical parameters, perform the configured refit and retain one
+   final model, programme, ancestry and resource report.
 
-Exact Python/C comparisons apply within the same OS/interpreter. Original Python
-also exhibits tiny CRT/glibc math differences across systems, recorded separately.
-Models remain typed JSON. Standalone inference is standard-library Python;
-training exports are distinct and require the exact runtime manifest.
-Historical canonical/1.0 documents are retained as historical descriptions.
+## New structural learning capability
+
+Frontier lookahead evaluates a bounded joint split program beyond a greedy
+single-split opportunity. `partitions32` is a root-selection strategy with a
+bounded shortlist. Exact quadrature/applicability witnesses are checked before
+nomination. Typed compositions are available only in their exact supported
+Boost-regression/three-observed-numeric-feature capacity context. They are not
+arbitrary algorithm generation or a universal oblique learner.
+
+The normal fit has genuinely executed automatic Frontier2 ACCEPT then
+Frontier3 ACCEPT on Wine. Log-loss on 25 SEARCH rows fell from 0.239278 to 0.207830 and then 0.187053.
+The integrated source check subsequently completed both Optuna trials after
+freeze and the full refit on 106 SOURCE rows. The winning numerical trial
+selected 884 estimators with SEARCH log-loss 0.112189. The final model and
+exports were saved. Independent predictive performance remains unmeasured in
+this check. [Qualification](QUALIFICATION.md) · [Wine evidence](WINE_QUALIFICATION.json)
+
+## State and resource contracts
+
+Preprocessing, native missing/category routing, selected structural rules,
+weights, class order, constructor state and genealogy are explicit. JSON models
+are checksum-bound and validated before allocation/decoding. Memory forecasts
+are admission bounds, not process RSS. Checkpoint evidence qualifies recovery
+and deterministic cold restart; incremental continuation without recalculation
+is not claimed.
+
+Python remains the authority for mutable learning rules. C errors are not hidden
+by silent fallback. Native loading and exact arithmetic qualification depend on
+the actual OS, interpreter, library and administrative approval. This source
+checkout deliberately contains no new prebuilt DLL.
 
 ## Automatic numerical capacity and reported cost
 
-The default screening and structural search start with two estimators, five
-leaves and depth three. After the program is frozen, `n_trials='auto'` runs two
-Optuna trials. Unless `capacity` explicitly supplies `n_estimators`, their
-estimator domain depends on input shape and the configured time and memory
-allowances. It is bounded by the existing 4,096-estimator parameter contract.
-This is a maximum for a candidate, not a limit on input rows or a fixed default
-model size. The 150-second minimum automatic allowance and the allocation of
-45% of its initial value to numerical candidates and refit can make that upper
-bound reachable on small inputs. The domain uses no target values or scores.
-An automatic deadline extension covers the resulting work forecast; it does
-not expand the domain again. These are workload heuristics, not guarantees of
-execution time, generalization or optimal model size.
+With default capacity, screening starts at two estimators, five leaves and
+depth three. After freeze, two numerical trials are the automatic default.
+An explicit `capacity={"n_estimators": 8}` fixes the estimator count.
+Otherwise the planner sets the numerical upper bound from input shape and
+available memory and time, up to 4,096 estimators. It uses 45% of the initial
+time allowance for numerical candidates and refit. Automatic time starts at a
+minimum of 150 seconds. Extending the forecast leaves the chosen domain fixed.
 
-`report()['scalar_trees']` and `cost_report()['completed_scalar_trees']` describe
-the cumulative training work across screening, OOF, descendants, numerical
-trials and final refit. They are not the number of trees in the selected model.
-For multiclass tasks, each boosting round contributes one scalar tree per class.
-The selected model's numerical settings appear in `best_params_`,
-`get_recipe()` and `available_variants()`. The phase events in `report()` give
-the actual breakdown; `cost_report()` reads those events without new training.
+`report()["scalar_trees"]` totals the scalar trees reserved by all training
+phases. `cost_report()["completed_scalar_trees"]` totals recorded completions.
+The two agree in a completed fit. A multiclass round contributes one scalar
+tree per class. The final model can therefore contain far fewer trees than the
+reported cumulative work. Its parameters appear in `best_params_` and
+`get_recipe()`. Use `available_variants()` to inspect retained states.
+`save(path, variant="selected")` writes only the selected state. The default
+bundle also stores available pure/tuned variants, deduplicated weight packets
+and training history. [Capacity comparisons](CAPACITY.md)
 
-An independent review reported 6,650 completed scalar trees for a binary fit of
-180 rows and about 1.17 MB of saved JSON. Those totals alone do not demonstrate
-a defect. For example, 12 structural/OOF trees, numerical trials of 2,999 and
-640 trees, and a final 2,999-tree refit sum to 6,650 within the existing rules.
-This is a possible accounting example, not a reconstruction of that particular
-run: its feature shape, resource plan, seed, trial parameters and receipts were
-not supplied with the observation. No new training was run for this review.
+## Native arithmetic and inference
 
-The ordinary `save()` bundle includes the selected model and any genuinely
-retained `pure`/`tuned` variants, distinct weight packets only once, plus the
-recorded history and diagnostics. JSON size therefore is neither peak RAM nor
-the size of every model trained during search, and cannot be inferred solely
-from the cumulative tree counter. A selected-only export is already available
-through `save(path, variant='selected')` when only that state is needed.
+The native binding validates buffer types, sizes, indices and tree graphs.
+It checks the library and source identities before calling the C kernels.
+The binding uses `ctypes.PyDLL`. A lock protects its 4 MiB packed-tree cache,
+whose keys include the bitwise node contents. Batches below 128 rows use
+Python traversal. Supported larger native batches use the C kernel.
+The build uses MSVC `/fp:strict` or GCC `-fno-fast-math -ffp-contract=off`.
+Historical exact-arithmetic comparisons use the same OS and interpreter.
+Differences between platform math libraries can affect cross-OS results.
+[Historical measurements](NATIVE_MEASUREMENTS.json)
 
-Possible future work includes studying a more conservative numerical domain on
-small data, validated stopping rules, and lossless storage reductions. Changing
-capacity or stopping rules can change predictions, selection and generalization;
-it requires a separately approved scientific comparison. This corrective delivery
-changes no capacity default, Optuna rule, mutation or acceptance criterion.
+## Two different exports
+
+`export_python()` writes a fitted predictor. `export_algorithm()` writes a
+qualified frozen learning algorithm that can train without MorphTree. Exporting
+that algorithm does not export the adaptive discovery, Optuna or refit-selection
+policy. Applicability and fidelity checks remain mandatory; see
+[AUTONOMOUS_EXPORT.md](AUTONOMOUS_EXPORT.md).

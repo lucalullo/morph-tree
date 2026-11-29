@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 365" role="img">
+<title>Mean rank on 222 common allocations</title>
+<rect width="820" height="365" fill="#fff"/>
+<text x="24" y="34" font-size="21" font-weight="bold" fill="#182534">Mean rank on 222 common allocations</text>
+<text x="24" y="57" font-size="13" fill="#475569">Lower is better; exact ties receive the average rank.</text>
+<text x="24" y="100" font-size="15" fill="#182534">CatBoost</text>
+<rect x="210" y="83" width="510" height="25" rx="3" fill="#edf1f5"/>
+<rect x="210" y="83" width="199.86" height="25" rx="3" fill="#8193a7"/>
+<text x="732" y="100" font-size="14" font-weight="bold" fill="#182534">2.35</text>
+<text x="24" y="142" font-size="15" fill="#182534">Random Forest</text>
+<rect x="210" y="125" width="510" height="25" rx="3" fill="#edf1f5"/>
+<rect x="210" y="125" width="283.72" height="25" rx="3" fill="#8193a7"/>
+<text x="732" y="142" font-size="14" font-weight="bold" fill="#182534">3.34</text>
+<text x="24" y="184" font-size="15" fill="#182534">MorphTree 2.2.0</text>
+<rect x="210" y="167" width="510" height="25" rx="3" fill="#edf1f5"/>
+<rect x="210" y="167" width="290.23" height="25" rx="3" fill="#176e69"/>
+<text x="732" y="184" font-size="14" font-weight="bold" fill="#182534">3.41</text>
+<text x="24" y="226" font-size="15" fill="#182534">LightGBM</text>
+<rect x="210" y="209" width="510" height="25" rx="3" fill="#edf1f5"/>
+<rect x="210" y="209" width="309.94" height="25" rx="3" fill="#8193a7"/>
+<text x="732" y="226" font-size="14" font-weight="bold" fill="#182534">3.65</text>
+<text x="24" y="268" font-size="15" fill="#182534">HistGradientBoosting</text>
+<rect x="210" y="251" width="510" height="25" rx="3" fill="#edf1f5"/>
+<rect x="210" y="251" width="336.75" height="25" rx="3" fill="#8193a7"/>
+<text x="732" y="268" font-size="14" font-weight="bold" fill="#182534">3.96</text>
+<text x="24" y="310" font-size="15" fill="#182534">XGBoost</text>
+<rect x="210" y="293" width="510" height="25" rx="3" fill="#edf1f5"/>
+<rect x="210" y="293" width="364.50" height="25" rx="3" fill="#8193a7"/>
+<text x="732" y="310" font-size="14" font-weight="bold" fill="#182534">4.29</text>
+<text x="24" y="350" font-size="12" fill="#475569">Exploratory FIT/SEARCH holdout; no Optuna; not independent EVAL/P9.</text></svg>

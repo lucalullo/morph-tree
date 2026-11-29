@@ -5,9 +5,9 @@ from pathlib import Path, PurePosixPath
 
 ROOT=Path(__file__).resolve().parents[1]
 REPOSITORY='lucalullo/morph-tree'
-VERSION='2.1.0'
+VERSION='2.2.0'
 TESTPYPI='https://test.pypi.org/legacy/'
-CONFIRMATION='PUBLISH morphtree 2.1.0 TO TESTPYPI'
+CONFIRMATION='PUBLISH morphtree 2.2.0 TO TESTPYPI'
 PROFILES={f'zero-fit-{s}-{v}' for s in ('windows-latest','ubuntu-24.04') for v in ('3.12','3.13','3.14')}
 ARTIFACTS={f'morphtree-{s}-{v}' for s in ('windows-latest','ubuntu-24.04') for v in ('3.12','3.13','3.14')}
 
@@ -37,7 +37,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def get_json(url,token=None):
     if not(url.startswith('https://api.github.com/repos/'+REPOSITORY+'/') or url==f'https://test.pypi.org/pypi/morphtree/{VERSION}/json'):
         fail('Verification URL outside allowed services')
-    headers={'Accept':'application/json','User-Agent':'MorphTree-release-verifier/2.1.0'}
+    headers={'Accept':'application/json','User-Agent':'MorphTree-release-verifier/2.2.0'}
     if token:
         if not url.startswith('https://api.github.com/'):fail('Do not forward GitHub credentials')
         headers.update(Authorization='Bearer '+token,**{'X-GitHub-Api-Version':'2022-11-28'})

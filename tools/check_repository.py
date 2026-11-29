@@ -1,14 +1,23 @@
 """Validate the reviewed source inventory without importing MorphTree."""
-import hashlib, json
+import hashlib, json, os, stat
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED = {'.git', '__pycache__', '.native-builds', 'dist', 'build', '.venv', 'env'}
 def inventory():
-    return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(ROOT.rglob('*')) if p.is_file()
-            and not EXCLUDED.intersection(p.relative_to(ROOT).parts)
-            and p.relative_to(ROOT).as_posix() != 'SOURCE_MANIFEST.json'
-            and p.suffix not in ('.pyc', '.pyo')}
+    result = {}
+    for directory, dirs, files in os.walk(ROOT, followlinks=False):
+        dirs[:] = sorted(name for name in dirs if name not in EXCLUDED)
+        for name in dirs + files:
+            info = (Path(directory) / name).lstat()
+            if getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0) or stat.S_ISLNK(info.st_mode):
+                raise ValueError('Source inventory refuses links/reparse points')
+        for name in sorted(files):
+            p = Path(directory) / name
+            relative = p.relative_to(ROOT).as_posix()
+            if relative == 'SOURCE_MANIFEST.json' or p.suffix in ('.pyc', '.pyo'):
+                continue
+            result[relative] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return result
 def check():
     expected = json.loads((ROOT/'SOURCE_MANIFEST.json').read_text('utf8'))['files']
     actual = inventory()

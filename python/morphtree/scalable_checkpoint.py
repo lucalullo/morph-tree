@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import tempfile
 
 from .persistence import atomic_text, decode_json_bytes, LoadLimits, read_regular_bytes
@@ -13,12 +14,30 @@ from .temporary import directory as bounded_directory
 
 
 def _safe_directory(path):
-    path = Path(path)
-    if path.is_symlink() or getattr(path, 'is_junction', lambda: False)():
-        raise ValueError('Checkpoint directory cannot be a link')
+    path = Path(path).absolute()
+    # Resolving only the last component silently accepts a redirected parent.
+    # Inspect each component without following links before resolving the path.
+    for component in (path,*path.parents):
+        try:info=component.lstat()
+        except FileNotFoundError:continue
+        if stat.S_ISLNK(info.st_mode)or getattr(info,'st_file_attributes',0)&0x400:
+            raise ValueError('Checkpoint directory and ancestors cannot be links or reparse points')
     if not path.is_dir():
         raise ValueError('Checkpoint parent directory must exist')
     return path.resolve()
+
+
+def checkpoint_parent(value,*,create=False):
+    """Validate the destination before learning;create only at publication."""
+    if value is None:return None
+    if value=='auto':
+        parent=_safe_directory(tempfile.gettempdir())/'morphtree-checkpoints'
+        if create:parent.mkdir(exist_ok=True)
+        else:
+            try:parent.lstat()
+            except FileNotFoundError:return parent
+    else:parent=Path(value)
+    return _safe_directory(parent)
 
 
 def _workspace(value, resources):
@@ -52,9 +71,19 @@ def commit(estimator, model, classes, resources, *, final):
     report = estimator.last_attempt_
     events = report['events']
     verify(events)
+    source_role='TRAIN'
     if final:
         if report['status'] != 'COMPLETED' or events[-1]['event'] != 'FINAL_MODEL':
             raise ValueError('Final checkpoint requires completed finalization')
+        if type(events[-1]['refit_full'])is not bool:
+            raise ValueError('Final checkpoint requires the actual retained-model role')
+        from .scalable_receipts import validate_selected_parameters
+        from .refit_safety import validate_selected_weights
+        validate_selected_parameters(report,model)
+        validate_selected_weights(report,model)
+        # A complete procedure may retain TRAIN through its explicit refit
+        # guard. Constructor intent is not the provenance of the saved weights.
+        source_role='TRAIN_FULL'if events[-1]['refit_full']else'TRAIN'
     elif digest(model) != report['last_verified_anchor']['model_sha256']:
         raise ValueError('Checkpoint must match verified TRAIN anchor')
     wanted = {event['parent_sha256'] for event in events if event['event'] == 'DIAGNOSIS'}
@@ -72,12 +101,7 @@ def commit(estimator, model, classes, resources, *, final):
     resources.reserve(estimate + len(text) * 8, 'Encoded durable checkpoint workspace')
     directory = getattr(estimator, '_active_checkpoint_dir_', None)
     if directory is None:
-        if estimator.checkpoint_dir == 'auto':
-            parent = _safe_directory(tempfile.gettempdir()) / 'morphtree-checkpoints'
-            parent.mkdir(exist_ok=True)
-        else:
-            parent = Path(estimator.checkpoint_dir)
-        parent = _safe_directory(parent)
+        parent = checkpoint_parent(estimator.checkpoint_dir,create=True)
         directory = Path(bounded_directory(prefix='fit-', dir=parent))
         estimator._active_checkpoint_dir_ = directory
         estimator._checkpoint_sequence_ = 0
@@ -90,7 +114,7 @@ def commit(estimator, model, classes, resources, *, final):
     if target.exists():
         raise FileExistsError('An existing fitted checkpoint cannot be overwritten')
     atomic_text(target, text)
-    record = dict(schema='SCALABLE_CHECKPOINT_POINTER_1', path=name, sha256=hashlib.sha256(text.encode('ascii')).hexdigest(), call_id=events[0]['call_id'], source_role='TRAIN_FULL' if final and estimator.refit_full else 'TRAIN', final=final)
+    record = dict(schema='SCALABLE_CHECKPOINT_POINTER_1', path=name, sha256=hashlib.sha256(text.encode('ascii')).hexdigest(), call_id=events[0]['call_id'], source_role=source_role, final=final)
     if not final:
         atomic_text(directory / 'SELECTED.json', json.dumps(record, sort_keys=True) + '\n')
     atomic_text(directory / 'CURRENT.json', json.dumps(record, sort_keys=True) + '\n')
@@ -117,7 +141,13 @@ def read_pointer(directory, resources, *, stage='current'):
     if set(record) != required or record['schema'] != 'SCALABLE_CHECKPOINT_POINTER_1':
         raise ValueError('Exact checkpoint pointer schema required')
     name = record['path']
-    if type(name) is not str or len(name) != 15 or not name.startswith('model-') or not name.endswith('.json') or not name[6:10].isdigit():
+    if type(name) is not str or not name.startswith('model-') or not name.endswith('.json'):
+        raise ValueError('Checkpoint pointer must name a local numbered model')
+    digits = name[6:-5]
+    # :04d is a minimum writer width,not a maximum sequence length. Keep
+    # canonical ASCII numbering and reject traversal/non-writer spellings.
+    if (len(digits) < 4 or not digits.isascii() or not digits.isdigit()
+            or len(digits) > 4 and digits.startswith('0')):
         raise ValueError('Checkpoint pointer must name a local numbered model')
     if type(record['sha256']) is not str or len(record['sha256']) != 64 or any(c not in '0123456789abcdef' for c in record['sha256']) or type(record['call_id']) is not str or not record['call_id'] or type(record['final']) is not bool or record['source_role'] not in ('TRAIN', 'TRAIN_FULL') or not record['final'] and record['source_role'] != 'TRAIN':
         raise ValueError('Invalid checkpoint identity or source role')

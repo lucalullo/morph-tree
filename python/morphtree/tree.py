@@ -170,6 +170,9 @@ class HistogramTree:
         return best
 
     def fit(self, Xb, g, h, r, u, rng, *, indices=None, sizes=None):
+        if self.genome.growth_policy == "composed":
+            from .growth_program import compile_growth
+            return compile_growth(self, Xb, g, h, r, u, rng, indices=indices, sizes=sizes)
         n_features = len(Xb)
         features = sorted(rng.sample(range(n_features), max(1, math.ceil(n_features * self.params.feature_fraction))))
         ids = list(range(len(g))) if indices is None else list(indices)

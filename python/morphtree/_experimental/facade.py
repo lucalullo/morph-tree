@@ -33,7 +33,8 @@ class Control(Previous):
                     raise ValueError('Finite integer structural capacity required')
 
     def get_params(self, deep=True):
-        return copy.deepcopy({k: getattr(self, k) for k in (*PARAMS, 'capacity')})
+        params = {k: getattr(self, k) for k in (*PARAMS, 'capacity')}
+        return copy.deepcopy(params) if deep else params
 
     def set_params(self, **values):
         if set(values) - set(self.get_params()):
@@ -59,7 +60,7 @@ class Control(Previous):
         v = self._variants[name]
         if not v['exportable']:
             raise VariantUnavailable('Software replay cannot be exported as a newly trained pure/tuned variant')
-        obj = Previous(**{k: v for k, v in self.get_params().items() if k != 'capacity'})
+        obj = Previous(**Previous.get_params(self))
         for k in ('encoder_', 'task_', 'n_features_in_', 'classes_', 'feature_names_in_'):
             if hasattr(self, k):
                 setattr(obj, k, copy.deepcopy(getattr(self, k)))
@@ -91,7 +92,7 @@ class Control(Previous):
                 obj.save(p)
                 packed[name] = read_json(p, LoadLimits(max_bytes=32 * 1024 ** 2))
                 origins[name] = {'origin': self._variants[name]['origin'], 'evidence': self._variants[name]['evidence']}
-        body = {'schema': {'comp009-frozen-form-v1': 'comp009-native-control-v1', 'comp003-frozen-form-v1': 'comp003-native-control-v1', 'comp002-frozen-form-v1': 'comp002-native-control-v1', 'product002-frozen-form-v1': 'product002-native-control-v1', 'product003-frozen-form-v1': 'product003-native-control-v1', 'product006-frozen-form-v1': 'product006-native-control-v1'}.get(next(iter(packed.values()))['recipe']['schema'], 'morph027-native-control-v1'), 'constructor': self.get_params(), 'selected_variant': self._selected_variant if self._selected_variant in names else names[0], 'variants': packed, 'origins': origins}
+        body = {'schema': {'comp009-frozen-form-v1': 'comp009-native-control-v1', 'comp003-frozen-form-v1': 'comp003-native-control-v1', 'comp002-frozen-form-v1': 'comp002-native-control-v1', 'product002-frozen-form-v1': 'product002-native-control-v1', 'product003-frozen-form-v1': 'product003-native-control-v1', 'product006-frozen-form-v1': 'product006-native-control-v1'}.get(next(iter(packed.values()))['recipe']['schema'], 'morph027-native-control-v1'), 'constructor': Control.get_params(self), 'selected_variant': self._selected_variant if self._selected_variant in names else names[0], 'variants': packed, 'origins': origins}
         if len(json.dumps(body, allow_nan=False).encode('utf8')) > 32 * 1024 ** 2:
             raise ValueError('Bounded total variant payload required')
         path = artifact_path(path)

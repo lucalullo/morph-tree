@@ -1,3 +1,32 @@
+# 2.2.0 — automatic structural evolution and autonomous learning-algorithm export
+
+- Select applicable Frontier/partitions32 and typed Boost-regression programs
+  through the ordinary public fit, with genuine child training and genealogy.
+- Preserve screening, multigenerational acceptance and rollback, structural
+  freeze before numerical Optuna, refit and bounded resource handling.
+- Learn OOF preprocessing within each training fold and retain declared schemas.
+- Preserve saved-model compatibility, class order, selected weights and
+  deterministic cold checkpoint recovery.
+- Validate 80 native/autonomous pairs and 41 V2 parameter-family contracts for
+  the public algorithm exporter. Preserve exact-profile and V1 export contracts.
+- Reuse completed acquisitions with verified input, program, backend and member
+  identities. A matched synthetic comparison retains an inconclusive time result.
+- Correct automatic finalization-time forecasting and record its receipt without
+  altering the structural program or numerical search domain. Complete the Wine
+  source check through both post-freeze trials, full refit and qualified exports.
+- Include authentic preliminary and direct no-external-tuning benchmark results,
+  including all non-completions and exclusions. Record a distinct prospective
+  P9 partial EVAL evaluation: 2,626/3,370 main slots frozen, 234 complete
+  all-ten comparisons, 240 A parity checks and 72 B retrainings; no claim of
+  systematic evolutionary superiority or original-P9 completion.
+- Record successful six-profile pre-editorial package qualification, manylinux
+  audit, native fits and applicable exports; correct the zero-fit test requiring
+  refusal of unqualified trainer export. Runtime Python/C and certificates are
+  unchanged. Final reviewed artifact builds and publication approval remain open.
+- Stage the exact reviewed portable source for sdist builds, rejecting native
+  binaries in the source inventory; retain strict publication payload checks.
+  Install the optional test dependencies in final hosted CI.
+
 #2.1.0 — native Python+C delivery,30October2026
 
 The current README has an explicitly authorized editorial revision, with standard
@@ -128,4 +157,4 @@ The Python-only reference and its release notes below remain historical evidence
 - Supply a documented research archive retaining negative, failed and inconclusive experiments and the canonical product specification.
 - Target Windows x64 and CPython 3.12 initially; document limits and the manual hosted-CI verification gate.
 
-This historical section describes the **first public release**. Earlier experimental labels were local research and packaging checkpoints. The original development records are preserved privately; see the [public research summary](research/README.md) for the scope of distributed evidence.
+This historical section describes the **first public release**. Earlier experimental labels were local research and packaging checkpoints. The original development records are preserved privately; see the [benchmark overview](benchmarks/README.md) for the scope of distributed evidence.

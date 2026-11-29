@@ -13,7 +13,7 @@ class ReleaseMetadata(unittest.TestCase):
         return json.loads((Path(morphtree.__file__).parent/'_experimental/manifest.json').read_text('utf8'))
 
     def test_distribution_package_api_and_manifest_version_agree(self):
-        self.assertEqual(importlib.metadata.version('morphtree'), '2.1.0')
+        self.assertEqual(importlib.metadata.version('morphtree'), '2.2.0')
         self.assertEqual(morphtree.__version__, PUBLIC_USER_RUNTIME)
         self.assertEqual(PUBLIC_USER_RUNTIME, self.manifest()['version'])
         verify_source_identity()

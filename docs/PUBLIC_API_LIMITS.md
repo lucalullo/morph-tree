@@ -37,8 +37,9 @@ are rejected explicitly. See [API](API.md) and [architecture](ARCHITECTURE.md).
   scalable class, with resource observers and receipt wrappers around the
   original native learner. These wrappers did not bypass admission or replace
   the algorithm. Source identity is required to reuse those results.
-- VERSION121/122 cover the current2.1.0 runtime on25,003×7 under Windows and
-  Ubuntu24.04WSL2/Python3.12. Later packaging-only changes do not become new fits.
+- VERSION121/122 cover the historical 2.1.0 runtime on 25,003 × 7 under Windows
+  and Ubuntu 24.04 WSL2 with Python 3.12. The original runs and their
+  environments are recorded in [the training summary](TRAINING_SUMMARY210.json).
 - Deterministic tests can stop before column allocation or the first learner
   body to verify that a large shape passes admission. Such tests are **zero fit**;
   they do not demonstrate successful training, prediction accuracy or peak RAM

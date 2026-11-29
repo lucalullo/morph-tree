@@ -1,8 +1,11 @@
-# Official PyPI — owner-controlled MorphTree 2.1.0 publication
+> **2.2.0 preparation:** these are future owner-executed steps, not current publication approval. Private hosted CI passed all six package profiles on the source pinned before this final documentation reconciliation. The qualified 2.2 runtime reference is now pinned to those exact bytes; a new official CI on the final reviewed commit and owner publication approval are still required. Historical 2.1.0 evidence remains valid only for its original bytes and environments. See [current qualification](QUALIFICATION.md).
 
-Preparation is not permission to upload. The owner reports successful TestPyPI
-publication and an existing protected `pypi` environment and Pending Trusted
-Publisher. The preparation agent has not checked these services online.
+# Official PyPI — owner-controlled MorphTree 2.2.0 publication
+
+The owner reported a successful TestPyPI publication for version 2.1.0 and an
+existing protected `pypi` environment and Pending Trusted Publisher. For 2.2.0,
+the owner still needs to publish the reviewed TestPyPI artifacts and confirm
+the current environment settings before the official PyPI preflight.
 `publish.yml` remains the separate, unchanged TestPyPI workflow. Official PyPI
 uses **only `publish-pypi.yml`**, without a permanent token or password.
 
@@ -79,9 +82,7 @@ The already qualified local packages are preserved, not rebuilt or replaced by
 this preparation. Fresh CI builds from the new commit. The new source archives
 include the workflow/tools/docs and necessarily differ from the old TestPyPI
 sdist. Do not describe those new archives as already installed from TestPyPI.
-`docs/PYPI_RUNTIME_REFERENCE.json` pins the qualified Python/C source, README
-and build configuration; preflight rejects drift. Never update that reference
-silently. The TestPyPI metadata check proves release existence, not binary
+`docs/PYPI_RUNTIME_REFERENCE_210_ARCHIVE.json` retains the historical 2.1.0 reference. The active `docs/PYPI_RUNTIME_REFERENCE.json` now pins the exact 2.2.0 Python/README/build files from private six-profile CI run 46286171597. This is a candidate for owner review, not automatic publication authorization. The current editorial README and sdist inclusion list differ from that pinned reference. Official CI and a separate maintainer review of the reference must qualify the final commit before production preflight can pass. The TestPyPI metadata check proves release existence, not binary
 equivalence or installation of the newly built CI artifacts. Review them.
 
 ## Preflight without upload
@@ -91,7 +92,7 @@ manually on the same unchanged `main` commit, with:
 
 | Input | Value |
 |---|---|
-| `expected_version` | `2.1.0` |
+| `expected_version` | `2.2.0` |
 | `reviewed_commit` | Full new final commit SHA |
 | `reviewed_build_run` | New successful `test.yml` run ID |
 | `reviewed_build_attempt` | Its exact attempt, normally `1` |
@@ -103,8 +104,8 @@ manually on the same unchanged `main` commit, with:
 Only preflight runs and it cannot request OIDC. It checks repository, branch,
 workflow/commit/run/attempt, six successful jobs, artifacts, reviewer and branch
 policy, version, runtime reference, source inventory, metadata and SHA-256.
-It requires published non-yanked TestPyPI 2.1.0 evidence and HTTP404 from official
-PyPI's 2.1.0 metadata endpoint. Existing version, redirects, timeout or
+It requires published non-yanked TestPyPI 2.2.0 evidence and HTTP404 from official
+PyPI's 2.2.0 metadata endpoint. Existing version, redirects, timeout or
 inconclusive responses stop the run.
 
 Inspect logs and `pypi-approved-<run>-<attempt>`. The sealed bundle contains two
@@ -119,7 +120,7 @@ unchanged commit**, using the same CI run/attempt and manifest hashes. Set:
 
 ```text
 publish_pypi: true
-approval: PUBLISH morphtree 2.1.0 TO PYPI
+approval: PUBLISH morphtree 2.2.0 TO PYPI
 ```
 
 Preflight runs again. Then explicitly approve deployment to the `pypi`
@@ -139,7 +140,7 @@ The legacy TestPyPI tool still rejects `--target pypi`.
 If `main` changes, repeat CI and review its new manifests. Do not automatically
 retry a partially uploaded release: inspect the actual files first. Do not
 overwrite files, change the version, reuse old provenance or weaken checks.
-TestPyPI 2.1.0 also must not be uploaded again or replaced.
+Any existing TestPyPI release, including 2.1.0, must not be uploaded again or replaced.
 
 ## Owner verification after publication
 

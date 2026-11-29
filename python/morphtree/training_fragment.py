@@ -18,17 +18,30 @@ def _validate(spec):
     fields={'schema','task','family','genome','parameters','encoder','classes','seed','runtime_manifest_sha256','scope'}
     if type(spec) is not dict or set(spec)!=fields or spec['schema']!='SCALABLE_FROZEN_TRAINING_1' or spec['scope']!='FROZEN_FAMILY_NOT_END_TO_END_SEARCH':raise ValueError('Exact frozen training fragment required')
     if spec['runtime_manifest_sha256']!=_ENGINE_SHA256:raise ValueError('Training fragment requires its exact source runtime')
-    if spec['task'] not in ('binary','multiclass','regression') or spec['family'] not in ('boost','bag') or type(spec['seed']) is not int:raise ValueError('Known native task/family and resolved seed required')
+    if spec['task'] not in ('binary','multiclass','regression') or spec['family'] not in ('boost','bag') or type(spec['seed']) is not int or not 0<=spec['seed']<2**32:raise ValueError('Known native task/family and resolved seed required')
+    classes=spec['classes']
+    if type(classes)is not list or len(classes)>10000:raise ValueError('Bounded frozen class roster required')
+    if spec['task']=='regression':
+        if classes:raise ValueError('Regression frozen program has no classes')
+    else:
+        from .scalable_target import label_scalar
+        normalized=[label_scalar(v)for v in classes]
+        if (any(type(v)is bool for v in classes)or any(v is None or type(v)not in(int,float,str)for v in normalized)
+                or not(all(type(v)is str for v in normalized)or all(type(v)in(int,float)for v in normalized))
+                or normalized!=sorted(set(normalized))or normalized!=classes
+                or spec['task']=='binary'and len(classes)!=2 or spec['task']=='multiclass'and len(classes)<3):
+            raise ValueError('Canonical unique task-compatible frozen class labels required')
     genome=AlgorithmGenome(**spec['genome']);params=HyperParams(**spec['parameters'])
     validate_task_genome(spec['task'],genome)
     return genome,params
 
 
 def export_algorithm(estimator,path):
-    from .scalable import digest,verify_source_identity,_ENGINE_SHA256
+    from .scalable import Family,digest,verify_source_identity,_ENGINE_SHA256
     from .persistence import atomic_text
     verify_source_identity()
     if not hasattr(estimator,'model_'):raise RuntimeError('Not fitted')
+    if type(estimator.model_)is not Family:raise ValueError('This executable family has no faithful native training-fragment exporter')
     res=estimator._serialization_resources('Frozen training program')
     seeds=[e['seed'] for e in estimator.report_.get('events',()) if e['event']=='NATIVE_FIT_STARTED']
     seed=estimator.report_.get('effective_seed',seeds[0] if seeds else estimator.random_state)
@@ -71,13 +84,13 @@ def train_encoded_fragment(spec,expected_sha256,X,y,*,identity,memory_budget='au
     from ._experimental.sampling import bootstrap
     # Admission/context checks precede input traversal or a native component.
     if type(spec) is not dict or check is not None and not callable(check):raise ValueError('Typed fragment and optional resource callback required')
+    if digest(spec)!=expected_sha256:raise ValueError('Changed exported training program')
+    genome,params=_validate(spec)
     obj=(MorphTreeRegressor if spec.get('task')=='regression' else MorphTreeClassifier)(
         random_state=spec.get('seed'),memory_budget=memory_budget,time_budget=time_budget,
         use_optuna=False,n_trials=0,max_mutations=0,refit_full=False,checkpoint_dir=None)
     obj._ordinary_context_guard()
     backend_factory=bind_backend()
-    if digest(spec)!=expected_sha256:raise ValueError('Changed exported training program')
-    genome,params=_validate(spec)
     if not isinstance(X,Encoded):raise ValueError('Explicit compact encoded TRAIN required')
     from .source_markers import controlled_source
     if controlled_source(X) or controlled_source(X.source) or controlled_source(y):raise ValueError('Controlled data require their original context')
@@ -105,11 +118,10 @@ def train_encoded_fragment(spec,expected_sha256,X,y,*,identity,memory_budget='au
     obj._event('PROGRAM_FROZEN',genome_sha256=digest(genome.to_dict()))
     prepared=BinCache(min(32*1024**2,res.bytes_limit//8),res.check);models=[]
     try:
-        for member in range(1 if spec['family']=='boost' else params.n_estimators):
-            res.check();seed=spec['seed'];actual=params if spec['family']=='boost' else replace(params,n_estimators=1,learning_rate=1.)
-            if spec['family']=='bag':
-                ids=bootstrap(y,spec['task'],seed+member+1);table=X.source.take(ids);yy=array(y.typecode,(y[i] for i in ids));xx=enc.transform(table)
-            else:table=X.source;xx=X;yy=y
+        from .family_training import member_inputs
+        seed=spec['seed']
+        for member,actual,xx,yy in member_inputs(spec['family'],spec['task'],params,seed,X.source,y,enc,X,res.check):
+            table=xx.source
             data=data_identity(X.source,y,'TRAIN');preprocessing=encoder_digest(enc)
             key=digest(dict(data=data,preprocessing_sha256=preprocessing,task=spec['task'],family=spec['family'],genome=genome.to_dict(),params=asdict(params),seed=seed,engine_sha256=_ENGINE_SHA256))
             rows=hashlib.sha256(memoryview(table.indices)).hexdigest() if table.indices is not None else digest(dict(range_start=0,range_stop=len(table)))
@@ -119,7 +131,11 @@ def train_encoded_fragment(spec,expected_sha256,X,y,*,identity,memory_budget='au
             obj._event('NATIVE_FIT_STARTED',ordinal=member+1,phase='FROZEN_TRAIN',rows=len(yy),source_rows=len(X),family=spec['family'],cache_key=key,component_key=component,effective_rows_sha256=rows,effective_labels_sha256=labels,seed=seed+member,params_sha256=digest(asdict(actual)),preprocessing_sha256=preprocessing,program_sha256=digest(genome.to_dict()),role='TRAIN',reserved_scalar_trees=count)
             model=BinaryHistogramBooster(genome,actual,seed+member,backend_factory(xx._nominal_sizes),memory_enabled=False,objective='softmax' if spec['task']=='multiclass' else 'squared_error' if spec['task']=='regression' else 'binary_logloss',n_classes=k if spec['task']=='multiclass' else None)
             token=prepared.bind(xx,dict(source_sha256=data['source_sha256'],schema_sha256=data['schema_sha256'],effective_rows_sha256=rows,effective_labels_sha256=labels,preprocessing_sha256=preprocessing,engine_sha256=_ENGINE_SHA256),'TRAIN')
-            tick=time.perf_counter();model.fit(xx,yy,callback=lambda *_:res.check() or True,prepared_data=token)
+            tick=time.perf_counter()
+            if genome.growth_program:
+                from .growth_program import operation_scope
+                with operation_scope(res.check):model.fit(xx,yy,callback=lambda *_:res.check() or True,prepared_data=token)
+            else:model.fit(xx,yy,callback=lambda *_:res.check() or True,prepared_data=token)
             if len(model.trees)!=count:raise ValueError('Incomplete frozen native component')
             obj._event('NATIVE_FIT_COMPLETED',ordinal=member+1,phase='FROZEN_TRAIN',seconds=time.perf_counter()-tick,component_key=component,actual_scalar_trees=len(model.trees));models.append(model)
         obj.model_=Family(spec['task'],genome,params,enc,models,spec['family']);obj.classes_=list(spec['classes']);obj.task_=spec['task'];obj.n_features_in_=X.width;obj.best_family_=spec['family'];obj.best_params_=asdict(params)

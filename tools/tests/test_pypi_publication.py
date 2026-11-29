@@ -27,14 +27,14 @@ class Production(unittest.TestCase):
         (root/'SOURCE_MANIFEST.json').write_text(json.dumps(dict(files={p.relative_to(root).as_posix():gate.shared.sha(p) for p in root.rglob('*') if p.is_file() and p.name!='SOURCE_MANIFEST.json'})))
         return root
     def indices(self,url,*args):
-        if url==gate.TEST_JSON:return dict(info=dict(name='morphtree',version='2.1.0'),urls=[dict(digests=dict(sha256='f'*64),yanked=False)])
+        if url==gate.TEST_JSON:return dict(info=dict(name='morphtree',version='2.2.0'),urls=[dict(digests=dict(sha256='f'*64),yanked=False)])
         if url==gate.PYPI_JSON:raise urllib.error.HTTPError(url,404,'fixture',{},None)
         raise AssertionError('Unexpected verification URL')
     def test_exact_protected_origin_and_context(self):
         origin=self.origin();self.assertEqual(origin['protected_environment'],'pypi');self.assertTrue(origin['pypi_policy_verified'])
         gate.require_context(COMMIT,self.env)
     def test_old_commit_workflow_branch_or_fork_rejected(self):
-        for key,value in [('GITHUB_SHA','b'*40),('GITHUB_WORKFLOW_REF',gate.shared.REPOSITORY+'/.github/workflows/publish.yml@refs/heads/main'),('GITHUB_REF','refs/tags/v2.1.0'),('GITHUB_EVENT_NAME','push'),('GITHUB_REPOSITORY','other/fork')]:
+        for key,value in [('GITHUB_SHA','b'*40),('GITHUB_WORKFLOW_REF',gate.shared.REPOSITORY+'/.github/workflows/publish.yml@refs/heads/main'),('GITHUB_REF','refs/tags/v2.2.0'),('GITHUB_EVENT_NAME','push'),('GITHUB_REPOSITORY','other/fork')]:
             with self.subTest(key=key),self.assertRaises(ValueError):gate.require_context(COMMIT,{**self.env,key:value})
     def test_wrong_environment_reviewer_rejected(self):
         original=copy.deepcopy(self.environment)
@@ -58,15 +58,15 @@ class Production(unittest.TestCase):
             self.base.jobs[0]['conclusion']=conclusion
             with self.assertRaises(ValueError):self.origin()
     def test_prepared_policy_keeps_legacy_publication_flags_false(self):
-        root=self.fixture();gate.require_policy('2.1.0',root)
+        root=self.fixture();gate.require_policy('2.2.0',root)
         self.assertFalse(gate.shared.read(root/'docs/RELEASE_STATUS.json')['publication_approved'])
-        with self.assertRaises(ValueError):gate.require_policy('2.2.0',root)
-        with self.assertRaises(ValueError):gate.shared.require_policy('pypi','2.1.0',root)
+        with self.assertRaises(ValueError):gate.require_policy('9.9.9',root)
+        with self.assertRaises(ValueError):gate.shared.require_policy('pypi','2.2.0',root)
     def test_changed_runtime_or_missing_policy_rejected(self):
         root=self.fixture();(root/'README.md').write_text('changed')
-        with self.assertRaises(ValueError):gate.require_policy('2.1.0',root)
+        with self.assertRaises(ValueError):gate.require_policy('2.2.0',root)
         (root/'docs/RELEASE_STATUS.json').write_text('{}')
-        with self.assertRaises((ValueError,KeyError)):gate.require_policy('2.1.0',root)
+        with self.assertRaises((ValueError,KeyError)):gate.require_policy('2.2.0',root)
     def test_existing_test_release_and_absent_production_only(self):
         self.assertTrue(gate.require_indices(self.indices)['testpypi_release_verified'])
         with self.assertRaises(ValueError):gate.require_indices(lambda url:self.indices(gate.TEST_JSON))
@@ -76,7 +76,7 @@ class Production(unittest.TestCase):
                 raise urllib.error.HTTPError(url,status,'fixture',{},None)
             with self.assertRaises(urllib.error.HTTPError):gate.require_indices(failed)
     def test_missing_wrong_version_or_yanked_test_release_rejected(self):
-        for release in (dict(info=dict(name='other',version='2.1.0'),urls=[{}]),dict(info=dict(name='morphtree',version='2.0.0'),urls=[{}]),dict(info=dict(name='morphtree',version='2.1.0'),urls=[]),dict(info=dict(name='morphtree',version='2.1.0'),urls=[dict(yanked=True,digests=dict(sha256='f'*64))])):
+        for release in (dict(info=dict(name='other',version='2.2.0'),urls=[{}]),dict(info=dict(name='morphtree',version='2.0.0'),urls=[{}]),dict(info=dict(name='morphtree',version='2.2.0'),urls=[]),dict(info=dict(name='morphtree',version='2.2.0'),urls=[dict(yanked=True,digests=dict(sha256='f'*64))])):
             with self.subTest(release=release),self.assertRaises(ValueError):gate.require_indices(lambda url:release)
         def absent(url):raise urllib.error.HTTPError(url,404,'fixture',{},None)
         with self.assertRaises(urllib.error.HTTPError):gate.require_indices(absent)
@@ -114,9 +114,9 @@ class Workflow(unittest.TestCase):
         code=self.workflow()['jobs']['publish-pypi']['steps'][-2]['run']
         with tempfile.TemporaryDirectory() as temporary:
             folder=Path(temporary);packages=folder/'reviewed/packages';packages.mkdir(parents=True)
-            names=['morphtree-2.1.0-py3-none-win_amd64.whl','morphtree-2.1.0-py3-none-manylinux_2_17_x86_64.whl','morphtree-2.1.0.tar.gz']
+            names=['morphtree-2.2.0-py3-none-win_amd64.whl','morphtree-2.2.0-py3-none-manylinux_2_17_x86_64.whl','morphtree-2.2.0.tar.gz']
             for name in names:(packages/name).write_bytes(name.encode())
-            receipt=dict(schema='MORPHTREE_PYPI_APPROVAL_1',repository=gate.shared.REPOSITORY,commit=COMMIT,build_run_id=123,build_run_attempt=1,target='pypi',version='2.1.0',repository_url=gate.PYPI,testpypi_release_verified=True,publication_workflow='.github/workflows/publish-pypi.yml',files={n:gate.shared.sha(packages/n) for n in names})
+            receipt=dict(schema='MORPHTREE_PYPI_APPROVAL_1',repository=gate.shared.REPOSITORY,commit=COMMIT,build_run_id=123,build_run_attempt=1,target='pypi',version='2.2.0',repository_url=gate.PYPI,testpypi_release_verified=True,publication_workflow='.github/workflows/publish-pypi.yml',files={n:gate.shared.sha(packages/n) for n in names})
             path=folder/'reviewed/APPROVED.json';path.write_text(json.dumps(receipt))
             env=dict(REQUESTED='true',APPROVAL=gate.CONFIRMATION,APPROVED_MANIFEST_SHA256=gate.shared.sha(path),GITHUB_REPOSITORY=gate.shared.REPOSITORY,GITHUB_SHA=COMMIT,REVIEWED_COMMIT=COMMIT,REVIEWED_RUN='123',REVIEWED_ATTEMPT='1',GITHUB_WORKFLOW_REF=gate.shared.REPOSITORY+'/.github/workflows/publish-pypi.yml@refs/heads/main',GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME='workflow_dispatch')
             def execute(updates=None,index=404):

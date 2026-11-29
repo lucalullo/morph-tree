@@ -1,0 +1,11 @@
+method,common_allocations,mean_rank,first_places_ties_included
+morphtree_220,234,5.38888888889,51
+morphtree_220_previous,234,5.37393162393,48
+morphtree_210,234,5.37393162393,48
+morphtree_static_parent,234,5.35256410256,41
+morphtree_blind,234,5.39957264957,51
+xgboost,234,6.44017094017,12
+lightgbm,234,6.2264957265,20
+catboost,234,3.8547008547,74
+random_forest,234,5.11538461538,43
+hist_gradient_boosting,234,6.47435897436,20

@@ -10,7 +10,7 @@ from numbers import Real
 VERSION = "0.6.0.dev0"
 SPEC_VERSION = 1
 POLICIES = {
-    "growth_policy": ("leafwise", "depthwise", "lookahead"),
+    "growth_policy": ("leafwise", "depthwise", "lookahead", "composed"),
     "binning_policy": ("quantile", "uniform"),
     "missing_policy": ("learned", "left", "right"),
     "leaf_policy": ("newton", "smoothed", "clipped", "uncertainty"),
@@ -87,6 +87,7 @@ class AlgorithmGenome:
     local_policy: str = "none"
     update_policy: str = "constant"
     split_program: tuple[str, ...] = ("OBJECTIVE_GAIN",)
+    growth_program: tuple[str, ...] = ()
 
     def __post_init__(self):
         for name, choices in POLICIES.items():
@@ -94,6 +95,8 @@ class AlgorithmGenome:
                 raise ValueError(f"Invalid {name}")
         validate_program(self.split_program)
         object.__setattr__(self, "split_program", tuple(self.split_program))
+        from .growth_program import validate
+        object.__setattr__(self, "growth_program", validate(self.growth_policy, self.growth_program))
 
     def mutate(self, **changes):
         return replace(self, **changes)
@@ -101,6 +104,11 @@ class AlgorithmGenome:
     def to_dict(self):
         data = asdict(self)
         data["split_program"] = list(self.split_program)
+        if self.growth_program:
+            data["growth_program"] = list(self.growth_program)
+        else:
+            # Existing model/program identities remain byte-for-byte unchanged.
+            data.pop("growth_program")
         return data
 
     def fingerprint(self):
@@ -124,7 +132,7 @@ class AlgorithmGenome:
 
     def complexity(self):
         base = AlgorithmGenome()
-        return sum(getattr(self, k) != getattr(base, k) for k in POLICIES) + len(self.split_program) - 1
+        return sum(getattr(self, k) != getattr(base, k) for k in POLICIES) + len(self.split_program) - 1 + len(self.growth_program)
 
 
 @dataclass(frozen=True)
@@ -246,7 +254,7 @@ TASK_GROWTH_FORMATS = {'regression':'MorphTreeRegressionGrowthV2',
 def validate_task_genome(task, genome):
     if task not in ('binary','multiclass','regression') or not isinstance(genome,AlgorithmGenome):
         raise ValueError('Known task and native AlgorithmGenome required')
-    if task!='binary' and (genome.split_program not in (("OBJECTIVE_GAIN",),("OBJECTIVE_GAIN","BALANCE","MUL")) or genome!=AlgorithmGenome(growth_policy=genome.growth_policy,split_program=genome.split_program)):
+    if task!='binary' and (genome.split_program not in (("OBJECTIVE_GAIN",),("OBJECTIVE_GAIN","BALANCE","MUL")) or genome!=AlgorithmGenome(growth_policy=genome.growth_policy,split_program=genome.split_program,growth_program=genome.growth_program)):
         raise ValueError('ADV001 laboratory admits growth and objective-times-balance only; not a public format qualification')
     return genome
 

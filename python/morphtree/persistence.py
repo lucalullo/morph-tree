@@ -276,7 +276,7 @@ def decode_species(data):
     if data["capabilities"] != ["numeric_dense", "missing", "split_dsl_v1", "local_gates_v1"]:
         raise ValueError("Unsupported species capabilities")
     try:
-        require_keys(data["genome"], [field.name for field in fields(AlgorithmGenome)])
+        require_keys(data["genome"], [field.name for field in fields(AlgorithmGenome) if field.name != "growth_program"], ("growth_program",))
         require_keys(data["parameters"], [field.name for field in fields(HyperParams)])
         genome, params = AlgorithmGenome(**data["genome"]), HyperParams(**data["parameters"])
     except (TypeError, KeyError) as exc:
@@ -378,6 +378,9 @@ def decode_booster(data, genome, params, backend, limits=None, *, objective='bin
             raise ValueError("Unreachable tree nodes")
         tree = HistogramTree(genome, params, backend)
         tree.nodes = tuple(TreeNode(**{**node, "value": finite(node["value"], "leaf value")}) for node in nodes)
+        if genome.growth_program:
+            from .growth_program import validate_loaded
+            validate_loaded(genome, params, n_features, getattr(backend, 'nominal_sizes', {}), tree.nodes)
         decoded.append(tree)
     booster = BinaryHistogramBooster(genome, params, backend=backend,
                                      memory_enabled=objective != 'squared_error', objective=objective)

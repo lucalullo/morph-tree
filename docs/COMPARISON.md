@@ -1,3 +1,5 @@
+> **2.2.0 preparation:** the corrected source has a completed exploratory direct comparison in [BENCHMARKS.md](../BENCHMARKS.md). Final editorial artifact review remains open. Historical 2.1.0 results below apply to their original artifacts and environments. See [current qualification](QUALIFICATION.md).
+
 # Measured comparisons and limits
 The scalar-conversion engineering change in the frozen native engine produced
 1.55–2.23× inference speedups in recorded profiles. This is not a universal

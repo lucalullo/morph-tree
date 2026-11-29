@@ -13,6 +13,7 @@ from numbers import Real
 import sys
 import time
 from .source_markers import controlled_source
+from .operation_limits import OperationDeadlineExceeded,OperationReservationExceeded
 
 
 def scalar(v,*,preserve_integral=False):
@@ -107,7 +108,7 @@ class Resources:
         if type(seconds) not in (int,float) or not math.isfinite(seconds) or seconds<=0:raise ValueError('Positive finite resource allowance')
         self.deadline=self.started+seconds
     def check(self):
-        if time.monotonic()>self.deadline:raise TimeoutError('Finite scalable operation deadline')
+        if time.monotonic()>self.deadline:raise OperationDeadlineExceeded('Finite scalable operation deadline',owner=self)
         if time.monotonic()-self.last_memory_check>.05:
             self.last_memory_check=time.monotonic();rss=resident_bytes()
             if rss is not None:
@@ -120,8 +121,14 @@ class Resources:
                     if self.base_commit is not None and commit-self.base_commit>self.bytes_limit:raise MemoryError('Observed process committed-memory increase exceeds operation allowance; no rows were sampled')
                 if observation['effective_available_bytes']<=0:raise MemoryError('Active RAM/commit/address-space headroom exhausted; no rows were sampled')
         if self.external:self.external()
+    def physical_boundary(self):
+        # Original ordinary checks stay at their call sites; add a fresh read only for the
+        # explicitly typed filesystem observer. Arbitrary callbacks are not
+        # throttled and retain their original invocation behavior.
+        from .stop_observer import FileStopObserver
+        if isinstance(self.external,FileStopObserver):self.external.physical_boundary()
     def reserve(self,n,description):
-        if n>self.bytes_limit:raise MemoryError(f'{description} requires estimated {n} bytes, allowance {self.bytes_limit}; no rows were sampled')
+        if n>self.bytes_limit:raise OperationReservationExceeded(f'{description} requires estimated {n} bytes, allowance {self.bytes_limit}; no rows were sampled',owner=self)
         self.check()
 
 

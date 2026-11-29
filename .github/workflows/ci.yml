@@ -116,7 +116,7 @@ jobs:
                   subprocess.run(list(map(str, args)), check=True, timeout=240, cwd=os.environ['RUNNER_TEMP'])
               run([sys.executable, '-I', '-B', '-m', 'venv', prefix])
               python = prefix / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
-              run([python, '-I', '-B', '-m', 'pip', '--isolated', 'install', artifact])
+              run([python, '-I', '-B', '-m', 'pip', '--isolated', 'install', artifact, 'numpy==2.5.4', 'pandas==3.1.1', 'scikit-learn==1.9.1'])
               run([python, '-I', '-B', '-m', 'pip', 'check'])
               run([python, '-I', '-B', root / 'tools/check_installed.py', '--ci-current-readme'])
       - name: Recheck source inventory

@@ -1,0 +1,559 @@
+{
+  "allocations": 248,
+  "eval_targets_used": false,
+  "excluded_allocations": {
+    "BLOCKED_RECIPE_OR_CONTRACT": 3,
+    "NOT_ADMITTED": 31,
+    "NOT_RUN_TEMPORAL_OR_RESTRICTED": 55
+  },
+  "independent_source_confirmation": false,
+  "metric_scope": "MSE regression, log-loss classification; ranks on common completed allocations; repeated allocations are not independent sources; timings descriptive, not equal compute or universal speed comparisons",
+  "optuna": false,
+  "paired": [
+    {
+      "competitor": "xgboost",
+      "mean_relative_loss_reduction_by_source": -0.04519863129643386,
+      "morphtree_losses": 43,
+      "morphtree_wins": 49,
+      "paired_allocations": 92,
+      "paired_sources": 47,
+      "relative_effect_sources": 47,
+      "task": "regression",
+      "ties": 0
+    },
+    {
+      "competitor": "lightgbm",
+      "mean_relative_loss_reduction_by_source": -0.10152940752299108,
+      "morphtree_losses": 54,
+      "morphtree_wins": 38,
+      "paired_allocations": 92,
+      "paired_sources": 47,
+      "relative_effect_sources": 47,
+      "task": "regression",
+      "ties": 0
+    },
+    {
+      "competitor": "catboost",
+      "mean_relative_loss_reduction_by_source": -0.2909484917836505,
+      "morphtree_losses": 61,
+      "morphtree_wins": 31,
+      "paired_allocations": 92,
+      "paired_sources": 47,
+      "relative_effect_sources": 47,
+      "task": "regression",
+      "ties": 0
+    },
+    {
+      "competitor": "random_forest",
+      "mean_relative_loss_reduction_by_source": -0.17754500064750015,
+      "morphtree_losses": 59,
+      "morphtree_wins": 33,
+      "paired_allocations": 92,
+      "paired_sources": 47,
+      "relative_effect_sources": 47,
+      "task": "regression",
+      "ties": 0
+    },
+    {
+      "competitor": "hist_gradient_boosting",
+      "mean_relative_loss_reduction_by_source": -0.10145694629077831,
+      "morphtree_losses": 56,
+      "morphtree_wins": 36,
+      "paired_allocations": 92,
+      "paired_sources": 47,
+      "relative_effect_sources": 47,
+      "task": "regression",
+      "ties": 0
+    },
+    {
+      "competitor": "xgboost",
+      "mean_relative_loss_reduction_by_source": -0.13147365537130004,
+      "morphtree_losses": 13,
+      "morphtree_wins": 48,
+      "paired_allocations": 61,
+      "paired_sources": 31,
+      "relative_effect_sources": 31,
+      "task": "binary",
+      "ties": 0
+    },
+    {
+      "competitor": "lightgbm",
+      "mean_relative_loss_reduction_by_source": -103.86494550802946,
+      "morphtree_losses": 22,
+      "morphtree_wins": 39,
+      "paired_allocations": 61,
+      "paired_sources": 31,
+      "relative_effect_sources": 31,
+      "task": "binary",
+      "ties": 0
+    },
+    {
+      "competitor": "catboost",
+      "mean_relative_loss_reduction_by_source": -0.3823467152563461,
+      "morphtree_losses": 42,
+      "morphtree_wins": 19,
+      "paired_allocations": 61,
+      "paired_sources": 31,
+      "relative_effect_sources": 31,
+      "task": "binary",
+      "ties": 0
+    },
+    {
+      "competitor": "random_forest",
+      "mean_relative_loss_reduction_by_source": -0.47321446774992787,
+      "morphtree_losses": 39,
+      "morphtree_wins": 22,
+      "paired_allocations": 61,
+      "paired_sources": 31,
+      "relative_effect_sources": 31,
+      "task": "binary",
+      "ties": 0
+    },
+    {
+      "competitor": "hist_gradient_boosting",
+      "mean_relative_loss_reduction_by_source": -225.95127867055479,
+      "morphtree_losses": 22,
+      "morphtree_wins": 39,
+      "paired_allocations": 61,
+      "paired_sources": 31,
+      "relative_effect_sources": 31,
+      "task": "binary",
+      "ties": 0
+    },
+    {
+      "competitor": "xgboost",
+      "mean_relative_loss_reduction_by_source": -0.00724554300795047,
+      "morphtree_losses": 26,
+      "morphtree_wins": 43,
+      "paired_allocations": 69,
+      "paired_sources": 36,
+      "relative_effect_sources": 36,
+      "task": "multiclass",
+      "ties": 0
+    },
+    {
+      "competitor": "lightgbm",
+      "mean_relative_loss_reduction_by_source": 0.1500799722304712,
+      "morphtree_losses": 15,
+      "morphtree_wins": 54,
+      "paired_allocations": 69,
+      "paired_sources": 36,
+      "relative_effect_sources": 36,
+      "task": "multiclass",
+      "ties": 0
+    },
+    {
+      "competitor": "catboost",
+      "mean_relative_loss_reduction_by_source": -0.18573170573922707,
+      "morphtree_losses": 37,
+      "morphtree_wins": 32,
+      "paired_allocations": 69,
+      "paired_sources": 36,
+      "relative_effect_sources": 36,
+      "task": "multiclass",
+      "ties": 0
+    },
+    {
+      "competitor": "random_forest",
+      "mean_relative_loss_reduction_by_source": 0.10876272261396525,
+      "morphtree_losses": 33,
+      "morphtree_wins": 36,
+      "paired_allocations": 69,
+      "paired_sources": 36,
+      "relative_effect_sources": 36,
+      "task": "multiclass",
+      "ties": 0
+    },
+    {
+      "competitor": "hist_gradient_boosting",
+      "mean_relative_loss_reduction_by_source": 0.22875258465751447,
+      "morphtree_losses": 14,
+      "morphtree_wins": 55,
+      "paired_allocations": 69,
+      "paired_sources": 36,
+      "relative_effect_sources": 36,
+      "task": "multiclass",
+      "ties": 0
+    }
+  ],
+  "per_task": [
+    {
+      "failed_or_skipped": 9,
+      "mean_fit_s": 0.18206254456523488,
+      "mean_predict_s": 0.0021526434782340007,
+      "method": "morphtree_220",
+      "success": 92,
+      "task": "regression",
+      "terminal": 101
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.06601426237625224,
+      "mean_predict_s": 0.0010469782178118988,
+      "method": "xgboost",
+      "success": 101,
+      "task": "regression",
+      "terminal": 101
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.016426649504916832,
+      "mean_predict_s": 0.0008365128712964656,
+      "method": "lightgbm",
+      "success": 101,
+      "task": "regression",
+      "terminal": 101
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.8719641514850929,
+      "mean_predict_s": 0.0019555099010253032,
+      "method": "catboost",
+      "success": 101,
+      "task": "regression",
+      "terminal": 101
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.09694563069306601,
+      "mean_predict_s": 0.003812056435642919,
+      "method": "random_forest",
+      "success": 101,
+      "task": "regression",
+      "terminal": 101
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.055801452475218026,
+      "mean_predict_s": 0.0009243455445308013,
+      "method": "hist_gradient_boosting",
+      "success": 101,
+      "task": "regression",
+      "terminal": 101
+    },
+    {
+      "failed_or_skipped": 11,
+      "mean_fit_s": 0.2750929819671947,
+      "mean_predict_s": 0.0050554524590641775,
+      "method": "morphtree_220",
+      "success": 61,
+      "task": "binary",
+      "terminal": 72
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.05616990277780095,
+      "mean_predict_s": 0.0015718402777654067,
+      "method": "xgboost",
+      "success": 72,
+      "task": "binary",
+      "terminal": 72
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.016513805555588432,
+      "mean_predict_s": 0.0014589069444481437,
+      "method": "lightgbm",
+      "success": 72,
+      "task": "binary",
+      "terminal": 72
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 1.774065097222231,
+      "mean_predict_s": 0.0027306694444999063,
+      "method": "catboost",
+      "success": 72,
+      "task": "binary",
+      "terminal": 72
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.0699325138888393,
+      "mean_predict_s": 0.006261075000000776,
+      "method": "random_forest",
+      "success": 72,
+      "task": "binary",
+      "terminal": 72
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.04483968611111777,
+      "mean_predict_s": 0.00154830972221968,
+      "method": "hist_gradient_boosting",
+      "success": 72,
+      "task": "binary",
+      "terminal": 72
+    },
+    {
+      "failed_or_skipped": 6,
+      "mean_fit_s": 2.0407754550724877,
+      "mean_predict_s": 0.009277060869612467,
+      "method": "morphtree_220",
+      "success": 69,
+      "task": "multiclass",
+      "terminal": 75
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.1727176466666606,
+      "mean_predict_s": 0.002552865333388278,
+      "method": "xgboost",
+      "success": 75,
+      "task": "multiclass",
+      "terminal": 75
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.10779482933336415,
+      "mean_predict_s": 0.006427993333354607,
+      "method": "lightgbm",
+      "success": 75,
+      "task": "multiclass",
+      "terminal": 75
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 32.573863699999954,
+      "mean_predict_s": 0.004591605333307598,
+      "method": "catboost",
+      "success": 75,
+      "task": "multiclass",
+      "terminal": 75
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.08965518000003006,
+      "mean_predict_s": 0.0071511093333113725,
+      "method": "random_forest",
+      "success": 75,
+      "task": "multiclass",
+      "terminal": 75
+    },
+    {
+      "failed_or_skipped": 0,
+      "mean_fit_s": 0.4018711453333132,
+      "mean_predict_s": 0.008973705333328325,
+      "method": "hist_gradient_boosting",
+      "success": 75,
+      "task": "multiclass",
+      "terminal": 75
+    }
+  ],
+  "performance": [
+    {
+      "median_fit_wall_s": 0.22386759999994865,
+      "median_peak_working_set_mib": 167.125,
+      "median_predict_wall_s": 0.003162500000144064,
+      "method": "morphtree_220",
+      "planned": 248,
+      "success": 222,
+      "version": "2.2.0"
+    },
+    {
+      "median_fit_wall_s": 1.0562594499999705,
+      "median_peak_working_set_mib": 164.935546875,
+      "median_predict_wall_s": 0.0025526999997964595,
+      "method": "catboost",
+      "planned": 248,
+      "success": 248,
+      "version": "1.2.10"
+    },
+    {
+      "median_fit_wall_s": 0.07620069999961743,
+      "median_peak_working_set_mib": 153.34375,
+      "median_predict_wall_s": 0.005736049999995885,
+      "method": "random_forest",
+      "planned": 248,
+      "success": 248,
+      "version": "1.9.1"
+    },
+    {
+      "median_fit_wall_s": 0.017570449999766424,
+      "median_peak_working_set_mib": 149.853515625,
+      "median_predict_wall_s": 0.0011490000001685985,
+      "method": "lightgbm",
+      "planned": 248,
+      "success": 248,
+      "version": "4.7.0"
+    },
+    {
+      "median_fit_wall_s": 0.048103800000035335,
+      "median_peak_working_set_mib": 152.52734375,
+      "median_predict_wall_s": 0.0012507499998264393,
+      "method": "hist_gradient_boosting",
+      "planned": 248,
+      "success": 248,
+      "version": "1.9.1"
+    },
+    {
+      "median_fit_wall_s": 0.062022499999784486,
+      "median_peak_working_set_mib": 151.462890625,
+      "median_predict_wall_s": 0.0014456500000505912,
+      "method": "xgboost",
+      "planned": 248,
+      "success": 248,
+      "version": "3.4.1"
+    }
+  ],
+  "plan_sha256": "1d4ce57caad4b7076c589730b81f70fedd5ed2fe11a16ef60bc82de29be4a953",
+  "planned": 1488,
+  "rankings": {
+    "all": {
+      "common_allocations": 222,
+      "methods": [
+        {
+          "first_places_including_ties": 72,
+          "mean_midrank": 2.3513513513513513,
+          "method": "catboost"
+        },
+        {
+          "first_places_including_ties": 41,
+          "mean_midrank": 3.3378378378378377,
+          "method": "random_forest"
+        },
+        {
+          "first_places_including_ties": 59,
+          "mean_midrank": 3.4144144144144146,
+          "method": "morphtree_220"
+        },
+        {
+          "first_places_including_ties": 22,
+          "mean_midrank": 3.6463963963963963,
+          "method": "lightgbm"
+        },
+        {
+          "first_places_including_ties": 24,
+          "mean_midrank": 3.9617117117117115,
+          "method": "hist_gradient_boosting"
+        },
+        {
+          "first_places_including_ties": 9,
+          "mean_midrank": 4.288288288288288,
+          "method": "xgboost"
+        }
+      ]
+    },
+    "binary": {
+      "common_allocations": 61,
+      "methods": [
+        {
+          "first_places_including_ties": 19,
+          "mean_midrank": 2.2459016393442623,
+          "method": "catboost"
+        },
+        {
+          "first_places_including_ties": 15,
+          "mean_midrank": 3.0655737704918034,
+          "method": "random_forest"
+        },
+        {
+          "first_places_including_ties": 12,
+          "mean_midrank": 3.262295081967213,
+          "method": "morphtree_220"
+        },
+        {
+          "first_places_including_ties": 9,
+          "mean_midrank": 3.6639344262295084,
+          "method": "lightgbm"
+        },
+        {
+          "first_places_including_ties": 8,
+          "mean_midrank": 3.9262295081967213,
+          "method": "hist_gradient_boosting"
+        },
+        {
+          "first_places_including_ties": 1,
+          "mean_midrank": 4.836065573770492,
+          "method": "xgboost"
+        }
+      ]
+    },
+    "multiclass": {
+      "common_allocations": 69,
+      "methods": [
+        {
+          "first_places_including_ties": 23,
+          "mean_midrank": 1.9420289855072463,
+          "method": "catboost"
+        },
+        {
+          "first_places_including_ties": 27,
+          "mean_midrank": 2.8115942028985508,
+          "method": "morphtree_220"
+        },
+        {
+          "first_places_including_ties": 4,
+          "mean_midrank": 3.5217391304347827,
+          "method": "xgboost"
+        },
+        {
+          "first_places_including_ties": 11,
+          "mean_midrank": 3.8260869565217392,
+          "method": "random_forest"
+        },
+        {
+          "first_places_including_ties": 3,
+          "mean_midrank": 4.043478260869565,
+          "method": "lightgbm"
+        },
+        {
+          "first_places_including_ties": 1,
+          "mean_midrank": 4.855072463768116,
+          "method": "hist_gradient_boosting"
+        }
+      ]
+    },
+    "regression": {
+      "common_allocations": 92,
+      "methods": [
+        {
+          "first_places_including_ties": 30,
+          "mean_midrank": 2.7282608695652173,
+          "method": "catboost"
+        },
+        {
+          "first_places_including_ties": 15,
+          "mean_midrank": 3.152173913043478,
+          "method": "random_forest"
+        },
+        {
+          "first_places_including_ties": 15,
+          "mean_midrank": 3.3152173913043477,
+          "method": "hist_gradient_boosting"
+        },
+        {
+          "first_places_including_ties": 10,
+          "mean_midrank": 3.3369565217391304,
+          "method": "lightgbm"
+        },
+        {
+          "first_places_including_ties": 20,
+          "mean_midrank": 3.967391304347826,
+          "method": "morphtree_220"
+        },
+        {
+          "first_places_including_ties": 4,
+          "mean_midrank": 4.5,
+          "method": "xgboost"
+        }
+      ]
+    }
+  },
+  "report_sha256": "7e7990716811bc2b9ebd770b525a519c5dfa4c3d65095de58f39f9d1871de2e0",
+  "runner_sha256": "db6e42f6469ce02530531bd4cd9ea990f60b6275d32bf89ebfed3c6f6c47ed33",
+  "runtime_manifest_sha256": "42311b6c4138199fbda8bf2f041b68bc34e83721cb9dd3958cca247a5f0f5141",
+  "schema": "MORPHTREE_DIRECT_NO_EXTERNAL_TUNING_PUBLIC_1",
+  "scope": "Fresh no-external-tuning comparison of all 1488 planned slots; same 248 outer FIT/SEARCH allocations and original seeds; no reuse of older benchmark outcomes. MorphTree use_optuna=False, structural search/refit unchanged. Five vendors fixed original presets; native MorphTree vs train-only median/one-hot vendor representation. Single thread, identical worker wall and Job caps; not equal actual computation. Joint grouped inner split uses FIT only; safe two-role path permitted only if runtime does not request unavailable OOF. EVAL untouched; 89 allocations excluded, not official P9.",
+  "source_archive_sha256": "5c033db8aed11db69c3c19b7a9f0a342d388d6cf2879cf623cc9937647376f73",
+  "source_manifest_sha256": "54feb4eb3b660483be6d85d11b9e1428a111f27d0a8353ae237ee9df076aff4d",
+  "sources": 127,
+  "status_counts": {
+    "FIT_OR_SCORE_ERROR": 12,
+    "PASS": 1462,
+    "PRE_FIT_ERROR": 14
+  },
+  "structural_acceptances": 151,
+  "success": 1462,
+  "terminal": 1488
+}

@@ -1,0 +1,1384 @@
+{
+  "cases": {
+    "breast_cancer": {
+      "case": {
+        "data_kind": "HISTORICAL_BUNDLED_REAL_PRELIMINARY",
+        "episode": "preliminary-A",
+        "group_unit": "original_records_with_exact_feature_duplicates_united",
+        "imbalance": "as_published",
+        "missing": false,
+        "native_categorical": false,
+        "seed": 20261127,
+        "source": "breast_cancer",
+        "source_exposure": "PUBLIC_BUNDLED_PREVIOUS_EXPOSURE_NOT_INDEPENDENT_CONFIRMATION",
+        "task": "binary"
+      },
+      "data": {
+        "sha256": "dcce818fc07f4c656ed81bd66af5730f3df3e74e4cf4b332c4ad7bae400d3056"
+      },
+      "evaluation_groups_sha256": "03db21dfc6c184eebdee8bedcb61c17c07165f3f7ca7daf4c8af06c2eaa24083",
+      "evaluation_protocol_sha256_by_method": {
+        "catboost": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "hist_gradient_boosting": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "lightgbm": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_210": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_220": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_blind": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_static_parent": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "random_forest": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "xgboost": "2785c47bfc4e94f2b675ffafb0dcd584d02d5eac3e66af034c8a817768756430"
+      },
+      "evaluation_rows_sha256": "36820b5b0e4c0dd0de3adfdd972e3432f1be84f32a37f0ce767261c5f1603c78",
+      "input_contract": null,
+      "input_contract_sha256": "b76918d5d63885b7355ad6b5c907a37a4b9fff824c0b998ac9b5fbc25ec567c3",
+      "input_signature": {
+        "TRAIN_X": {
+          "features": 30,
+          "names": null,
+          "rows": 341,
+          "sha256": "86a68adf3f7accfb2b52967f7aed254bdc093f55859080978bfe14f0a74aab6e"
+        },
+        "TRAIN_y": {
+          "features": null,
+          "names": null,
+          "rows": 341,
+          "sha256": "2770661c68c0d3ab3e7c59d4920d5832cb74a7abc64593be0ff6787836e4dbe8"
+        },
+        "evaluation_X": {
+          "features": 30,
+          "names": null,
+          "rows": 114,
+          "sha256": "b72d747ee24f1e37f1edc605379c8209fc8872a29006f2b30448a40989fbc41f"
+        },
+        "schema": "P9_ACTUAL_INPUTS_1"
+      }
+    },
+    "diabetes": {
+      "case": {
+        "data_kind": "HISTORICAL_BUNDLED_REAL_PRELIMINARY",
+        "episode": "preliminary-A",
+        "group_unit": "original_records_with_exact_feature_duplicates_united",
+        "imbalance": "as_published",
+        "missing": false,
+        "native_categorical": false,
+        "seed": 20261127,
+        "source": "diabetes",
+        "source_exposure": "PUBLIC_BUNDLED_PREVIOUS_EXPOSURE_NOT_INDEPENDENT_CONFIRMATION",
+        "task": "regression"
+      },
+      "data": {
+        "sha256": "ed616f2899896fccab064d2a6f4cfbc79f6cef39cea2bfd8d43980d86398c104"
+      },
+      "evaluation_groups_sha256": "d508fbcfa16e6f8f47bdedc33628f8a57e04839bedb90e33c410763a10bb8e98",
+      "evaluation_protocol_sha256": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+      "evaluation_protocol_sha256_by_method": {
+        "catboost": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "hist_gradient_boosting": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "lightgbm": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_210": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_220": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_blind": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_static_parent": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "random_forest": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "xgboost": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde"
+      },
+      "evaluation_rows_sha256": "699c47248cfb1f1b39d16a0dc14ea52cd1b09b3980d85427673553d13fab49bb",
+      "input_contract": null,
+      "input_contract_sha256": "0db9c0276bdba904273c82d6801221395a205c2c6c04fcba78433e6f18f8e630",
+      "input_signature": {
+        "TRAIN_X": {
+          "features": 10,
+          "names": null,
+          "rows": 265,
+          "sha256": "55764050d7791ef1cc7026bb90756e917b0bdef7fd697dbfa4031d05c94b627f"
+        },
+        "TRAIN_y": {
+          "features": null,
+          "names": null,
+          "rows": 265,
+          "sha256": "677f064f21a70134cfb3ae2da0179cde507b5386a9a4e84180892d16a9e29016"
+        },
+        "evaluation_X": {
+          "features": 10,
+          "names": null,
+          "rows": 89,
+          "sha256": "4960cf320bdc5eebb4a58b0edff83c1c4dd3e10b27293839d9649639fb3275d2"
+        },
+        "schema": "P9_ACTUAL_INPUTS_1"
+      }
+    },
+    "iris": {
+      "case": {
+        "data_kind": "HISTORICAL_BUNDLED_REAL_PRELIMINARY",
+        "episode": "preliminary-A",
+        "group_unit": "original_records_with_exact_feature_duplicates_united",
+        "imbalance": "as_published",
+        "missing": false,
+        "native_categorical": false,
+        "seed": 20261127,
+        "source": "iris",
+        "source_exposure": "PUBLIC_BUNDLED_PREVIOUS_EXPOSURE_NOT_INDEPENDENT_CONFIRMATION",
+        "task": "multiclass"
+      },
+      "data": {
+        "sha256": "eab829487aefed7e8a45f189b275adec132cbcb60f4d2447236f0bcec6c3cbba"
+      },
+      "evaluation_groups_sha256": "212072a3ac92be7c83ff7af1827e3794847a3e1178e732dbb38c9133fe589220",
+      "evaluation_protocol_sha256_by_method": {
+        "catboost": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "hist_gradient_boosting": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "lightgbm": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_210": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_220": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_blind": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_static_parent": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "random_forest": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "xgboost": "2785c47bfc4e94f2b675ffafb0dcd584d02d5eac3e66af034c8a817768756430"
+      },
+      "evaluation_rows_sha256": "db34ef7f5af37f3a1626be9a2f2cf48bc49ac79acab91636947f78a68399e7b9",
+      "input_contract": null,
+      "input_contract_sha256": "ff14d7a746e24d72cffb910a09d0c8203c1481afe9b1f39c39831df963dde56c",
+      "input_signature": {
+        "TRAIN_X": {
+          "features": 4,
+          "names": null,
+          "rows": 90,
+          "sha256": "c72c1b1fb0720246755ffa3c8ade4a2642e4280d8f2b6db850158e7430f2996d"
+        },
+        "TRAIN_y": {
+          "features": null,
+          "names": null,
+          "rows": 90,
+          "sha256": "a0ad52cf8489d5c4b1de8e06bd53d7264469c508afe4a99480d1582ea16656e3"
+        },
+        "evaluation_X": {
+          "features": 4,
+          "names": null,
+          "rows": 30,
+          "sha256": "03335fd2368f5154f35aa7f737fbc1c92ac30bf89f3234f05727413713bb1b29"
+        },
+        "schema": "P9_ACTUAL_INPUTS_1"
+      }
+    },
+    "wine": {
+      "case": {
+        "data_kind": "HISTORICAL_BUNDLED_REAL_PRELIMINARY",
+        "episode": "preliminary-A",
+        "group_unit": "original_records_with_exact_feature_duplicates_united",
+        "imbalance": "as_published",
+        "missing": false,
+        "native_categorical": false,
+        "seed": 20261127,
+        "source": "wine",
+        "source_exposure": "PUBLIC_BUNDLED_PREVIOUS_EXPOSURE_NOT_INDEPENDENT_CONFIRMATION",
+        "task": "multiclass"
+      },
+      "data": {
+        "sha256": "6f877f00e398fddb49933a0951fede7553d07528d5e5b3c8f0208866cd7acac2"
+      },
+      "evaluation_groups_sha256": "71eccb74061b998f7cae5fb667fac56ffa5a46641a1336335267aaa2f0aa905c",
+      "evaluation_protocol_sha256_by_method": {
+        "catboost": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "hist_gradient_boosting": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "lightgbm": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_210": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_220": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_blind": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "morphtree_static_parent": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "random_forest": "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde",
+        "xgboost": "2785c47bfc4e94f2b675ffafb0dcd584d02d5eac3e66af034c8a817768756430"
+      },
+      "evaluation_rows_sha256": "df2c15f4c04e931f536a78ce69e9dbfdb6c959e1179ba87afb63d403a09a5761",
+      "input_contract": null,
+      "input_contract_sha256": "acc0de41402f8a82949969e964afff98745ea1ab0621b3ec760ffffb7c5b047b",
+      "input_signature": {
+        "TRAIN_X": {
+          "features": 13,
+          "names": null,
+          "rows": 106,
+          "sha256": "e5cc12590074def917bef978717ae892db4445738e72ae30fa0d3de71c2567e6"
+        },
+        "TRAIN_y": {
+          "features": null,
+          "names": null,
+          "rows": 106,
+          "sha256": "af2c04bb24e6e5adeb20a4b019b08da3e04c1a15558313d034e3d5c3dc4f3570"
+        },
+        "evaluation_X": {
+          "features": 13,
+          "names": null,
+          "rows": 36,
+          "sha256": "6d5ed504a3df25b58896ecb189a534a9d688936e14e13a558d7433f660d9c659"
+        },
+        "schema": "P9_ACTUAL_INPUTS_1"
+      }
+    }
+  },
+  "constructors": {
+    "breast_cancer__catboost": {
+      "blind_order": null,
+      "class_name": "CatBoostClassifier",
+      "implementation": {
+        "module_sha256": "6bc0a210b7f62e3c1553682636a7ba2363ad0c71f6974a1030817e7d9754921e",
+        "package_version": "1.2.10"
+      },
+      "module": "catboost.core",
+      "parameters": {
+        "allow_writing_files": false,
+        "random_seed": 20261127,
+        "thread_count": 1,
+        "verbose": false
+      }
+    },
+    "breast_cancer__hist_gradient_boosting": {
+      "blind_order": null,
+      "class_name": "HistGradientBoostingClassifier",
+      "implementation": {
+        "module_sha256": "81c75d3e4a3653b8bd8a63572e7caba4af8414ed68dcbe4c1fad1b6c15d2a60d",
+        "package_version": "1.9.1"
+      },
+      "module": "sklearn.ensemble._hist_gradient_boosting.gradient_boosting",
+      "parameters": {
+        "categorical_features": "from_dtype",
+        "class_weight": null,
+        "early_stopping": "auto",
+        "interaction_cst": null,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.1,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 100,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": 20261127,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "breast_cancer__lightgbm": {
+      "blind_order": null,
+      "class_name": "LGBMClassifier",
+      "implementation": {
+        "module_sha256": "ec64d905151f568c1e2cd288521d7c3abef65326bbe7d78a198d6631021746ed",
+        "package_version": "4.7.0"
+      },
+      "module": "lightgbm.sklearn",
+      "parameters": {
+        "boosting_type": "gbdt",
+        "class_weight": null,
+        "colsample_bytree": 1.0,
+        "importance_type": "split",
+        "learning_rate": 0.1,
+        "max_depth": -1,
+        "min_child_samples": 20,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "num_leaves": 31,
+        "objective": null,
+        "random_state": 20261127,
+        "reg_alpha": 0.0,
+        "reg_lambda": 0.0,
+        "subsample": 1.0,
+        "subsample_for_bin": 200000,
+        "subsample_freq": 0,
+        "verbosity": -1
+      }
+    },
+    "breast_cancer__morphtree_210": {
+      "blind_order": null,
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "bed96c724ca3be9c10973f307b98eae3fb33866abc5b38fb72ca2e406b03333d",
+        "package_version": "2.1.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "breast_cancer__morphtree_220": {
+      "blind_order": null,
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "breast_cancer__morphtree_blind": {
+      "blind_order": [
+        "growth_policy",
+        "split_program"
+      ],
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "breast_cancer__morphtree_static_parent": {
+      "blind_order": null,
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 0,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "breast_cancer__random_forest": {
+      "blind_order": null,
+      "class_name": "RandomForestClassifier",
+      "implementation": {
+        "module_sha256": "8c7941e9ce1a282138750833eef26ebc2d44715857281a5ed5a369d0887290b4",
+        "package_version": "1.9.1"
+      },
+      "module": "sklearn.ensemble._forest",
+      "parameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "oob_score": false,
+        "random_state": 20261127,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "breast_cancer__xgboost": {
+      "blind_order": null,
+      "class_name": "XGBClassifier",
+      "implementation": {
+        "module_sha256": "2a3b9f343272afd9f297d8b41e4fdb864446dfbd117c8bcc847c1b6fd0d06a27",
+        "package_version": "3.4.1"
+      },
+      "module": "xgboost.sklearn",
+      "parameters": {
+        "base_score": null,
+        "booster": null,
+        "callbacks": null,
+        "colsample_bylevel": null,
+        "colsample_bynode": null,
+        "colsample_bytree": null,
+        "device": null,
+        "early_stopping_rounds": null,
+        "enable_categorical": true,
+        "eval_metric": null,
+        "feature_types": null,
+        "feature_weights": null,
+        "gamma": null,
+        "grow_policy": null,
+        "importance_type": null,
+        "interaction_constraints": null,
+        "learning_rate": null,
+        "max_bin": null,
+        "max_cat_threshold": null,
+        "max_cat_to_onehot": null,
+        "max_delta_step": null,
+        "max_depth": null,
+        "max_leaves": null,
+        "min_child_weight": null,
+        "missing": {
+          "__P9_MISSING_FLOAT__": "NaN"
+        },
+        "monotone_constraints": null,
+        "multi_strategy": null,
+        "n_estimators": null,
+        "n_jobs": 1,
+        "num_parallel_tree": null,
+        "objective": "binary:logistic",
+        "random_state": 20261127,
+        "reg_alpha": null,
+        "reg_lambda": null,
+        "sampling_method": null,
+        "scale_pos_weight": null,
+        "subsample": null,
+        "tree_method": null,
+        "validate_parameters": null,
+        "verbosity": 0
+      }
+    },
+    "diabetes__catboost": {
+      "blind_order": null,
+      "class_name": "CatBoostRegressor",
+      "implementation": {
+        "module_sha256": "6bc0a210b7f62e3c1553682636a7ba2363ad0c71f6974a1030817e7d9754921e",
+        "package_version": "1.2.10"
+      },
+      "module": "catboost.core",
+      "parameters": {
+        "allow_writing_files": false,
+        "loss_function": "RMSE",
+        "random_seed": 20261127,
+        "thread_count": 1,
+        "verbose": false
+      }
+    },
+    "diabetes__hist_gradient_boosting": {
+      "blind_order": null,
+      "class_name": "HistGradientBoostingRegressor",
+      "implementation": {
+        "module_sha256": "81c75d3e4a3653b8bd8a63572e7caba4af8414ed68dcbe4c1fad1b6c15d2a60d",
+        "package_version": "1.9.1"
+      },
+      "module": "sklearn.ensemble._hist_gradient_boosting.gradient_boosting",
+      "parameters": {
+        "categorical_features": "from_dtype",
+        "early_stopping": "auto",
+        "interaction_cst": null,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.1,
+        "loss": "squared_error",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 100,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "quantile": null,
+        "random_state": 20261127,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "diabetes__lightgbm": {
+      "blind_order": null,
+      "class_name": "LGBMRegressor",
+      "implementation": {
+        "module_sha256": "ec64d905151f568c1e2cd288521d7c3abef65326bbe7d78a198d6631021746ed",
+        "package_version": "4.7.0"
+      },
+      "module": "lightgbm.sklearn",
+      "parameters": {
+        "boosting_type": "gbdt",
+        "class_weight": null,
+        "colsample_bytree": 1.0,
+        "importance_type": "split",
+        "learning_rate": 0.1,
+        "max_depth": -1,
+        "min_child_samples": 20,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "num_leaves": 31,
+        "objective": null,
+        "random_state": 20261127,
+        "reg_alpha": 0.0,
+        "reg_lambda": 0.0,
+        "subsample": 1.0,
+        "subsample_for_bin": 200000,
+        "subsample_freq": 0,
+        "verbosity": -1
+      }
+    },
+    "diabetes__morphtree_210": {
+      "blind_order": null,
+      "class_name": "MorphTreeRegressor",
+      "implementation": {
+        "module_sha256": "bed96c724ca3be9c10973f307b98eae3fb33866abc5b38fb72ca2e406b03333d",
+        "package_version": "2.1.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "diabetes__morphtree_220": {
+      "blind_order": null,
+      "class_name": "MorphTreeRegressor",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "diabetes__morphtree_blind": {
+      "blind_order": [
+        "growth_policy",
+        "split_program"
+      ],
+      "class_name": "MorphTreeRegressor",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "diabetes__morphtree_static_parent": {
+      "blind_order": null,
+      "class_name": "MorphTreeRegressor",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 0,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "diabetes__random_forest": {
+      "blind_order": null,
+      "class_name": "RandomForestRegressor",
+      "implementation": {
+        "module_sha256": "8c7941e9ce1a282138750833eef26ebc2d44715857281a5ed5a369d0887290b4",
+        "package_version": "1.9.1"
+      },
+      "module": "sklearn.ensemble._forest",
+      "parameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "criterion": "squared_error",
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "oob_score": false,
+        "random_state": 20261127,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "diabetes__xgboost": {
+      "blind_order": null,
+      "class_name": "XGBRegressor",
+      "implementation": {
+        "module_sha256": "2a3b9f343272afd9f297d8b41e4fdb864446dfbd117c8bcc847c1b6fd0d06a27",
+        "package_version": "3.4.1"
+      },
+      "module": "xgboost.sklearn",
+      "parameters": {
+        "base_score": null,
+        "booster": null,
+        "callbacks": null,
+        "colsample_bylevel": null,
+        "colsample_bynode": null,
+        "colsample_bytree": null,
+        "device": null,
+        "early_stopping_rounds": null,
+        "enable_categorical": true,
+        "eval_metric": null,
+        "feature_types": null,
+        "feature_weights": null,
+        "gamma": null,
+        "grow_policy": null,
+        "importance_type": null,
+        "interaction_constraints": null,
+        "learning_rate": null,
+        "max_bin": null,
+        "max_cat_threshold": null,
+        "max_cat_to_onehot": null,
+        "max_delta_step": null,
+        "max_depth": null,
+        "max_leaves": null,
+        "min_child_weight": null,
+        "missing": {
+          "__P9_MISSING_FLOAT__": "NaN"
+        },
+        "monotone_constraints": null,
+        "multi_strategy": null,
+        "n_estimators": null,
+        "n_jobs": 1,
+        "num_parallel_tree": null,
+        "objective": "reg:squarederror",
+        "random_state": 20261127,
+        "reg_alpha": null,
+        "reg_lambda": null,
+        "sampling_method": null,
+        "scale_pos_weight": null,
+        "subsample": null,
+        "tree_method": null,
+        "validate_parameters": null,
+        "verbosity": 0
+      }
+    },
+    "iris__catboost": {
+      "blind_order": null,
+      "class_name": "CatBoostClassifier",
+      "implementation": {
+        "module_sha256": "6bc0a210b7f62e3c1553682636a7ba2363ad0c71f6974a1030817e7d9754921e",
+        "package_version": "1.2.10"
+      },
+      "module": "catboost.core",
+      "parameters": {
+        "allow_writing_files": false,
+        "random_seed": 20261127,
+        "thread_count": 1,
+        "verbose": false
+      }
+    },
+    "iris__hist_gradient_boosting": {
+      "blind_order": null,
+      "class_name": "HistGradientBoostingClassifier",
+      "implementation": {
+        "module_sha256": "81c75d3e4a3653b8bd8a63572e7caba4af8414ed68dcbe4c1fad1b6c15d2a60d",
+        "package_version": "1.9.1"
+      },
+      "module": "sklearn.ensemble._hist_gradient_boosting.gradient_boosting",
+      "parameters": {
+        "categorical_features": "from_dtype",
+        "class_weight": null,
+        "early_stopping": "auto",
+        "interaction_cst": null,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.1,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 100,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": 20261127,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "iris__lightgbm": {
+      "blind_order": null,
+      "class_name": "LGBMClassifier",
+      "implementation": {
+        "module_sha256": "ec64d905151f568c1e2cd288521d7c3abef65326bbe7d78a198d6631021746ed",
+        "package_version": "4.7.0"
+      },
+      "module": "lightgbm.sklearn",
+      "parameters": {
+        "boosting_type": "gbdt",
+        "class_weight": null,
+        "colsample_bytree": 1.0,
+        "importance_type": "split",
+        "learning_rate": 0.1,
+        "max_depth": -1,
+        "min_child_samples": 20,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "num_leaves": 31,
+        "objective": null,
+        "random_state": 20261127,
+        "reg_alpha": 0.0,
+        "reg_lambda": 0.0,
+        "subsample": 1.0,
+        "subsample_for_bin": 200000,
+        "subsample_freq": 0,
+        "verbosity": -1
+      }
+    },
+    "iris__morphtree_210": {
+      "blind_order": null,
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "bed96c724ca3be9c10973f307b98eae3fb33866abc5b38fb72ca2e406b03333d",
+        "package_version": "2.1.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "iris__morphtree_220": {
+      "blind_order": null,
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "iris__morphtree_blind": {
+      "blind_order": [
+        "growth_policy",
+        "split_program"
+      ],
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "iris__morphtree_static_parent": {
+      "blind_order": null,
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 0,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "iris__random_forest": {
+      "blind_order": null,
+      "class_name": "RandomForestClassifier",
+      "implementation": {
+        "module_sha256": "8c7941e9ce1a282138750833eef26ebc2d44715857281a5ed5a369d0887290b4",
+        "package_version": "1.9.1"
+      },
+      "module": "sklearn.ensemble._forest",
+      "parameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "oob_score": false,
+        "random_state": 20261127,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "iris__xgboost": {
+      "blind_order": null,
+      "class_name": "XGBClassifier",
+      "implementation": {
+        "module_sha256": "2a3b9f343272afd9f297d8b41e4fdb864446dfbd117c8bcc847c1b6fd0d06a27",
+        "package_version": "3.4.1"
+      },
+      "module": "xgboost.sklearn",
+      "parameters": {
+        "base_score": null,
+        "booster": null,
+        "callbacks": null,
+        "colsample_bylevel": null,
+        "colsample_bynode": null,
+        "colsample_bytree": null,
+        "device": null,
+        "early_stopping_rounds": null,
+        "enable_categorical": true,
+        "eval_metric": null,
+        "feature_types": null,
+        "feature_weights": null,
+        "gamma": null,
+        "grow_policy": null,
+        "importance_type": null,
+        "interaction_constraints": null,
+        "learning_rate": null,
+        "max_bin": null,
+        "max_cat_threshold": null,
+        "max_cat_to_onehot": null,
+        "max_delta_step": null,
+        "max_depth": null,
+        "max_leaves": null,
+        "min_child_weight": null,
+        "missing": {
+          "__P9_MISSING_FLOAT__": "NaN"
+        },
+        "monotone_constraints": null,
+        "multi_strategy": null,
+        "n_estimators": null,
+        "n_jobs": 1,
+        "num_parallel_tree": null,
+        "objective": "binary:logistic",
+        "random_state": 20261127,
+        "reg_alpha": null,
+        "reg_lambda": null,
+        "sampling_method": null,
+        "scale_pos_weight": null,
+        "subsample": null,
+        "tree_method": null,
+        "validate_parameters": null,
+        "verbosity": 0
+      }
+    },
+    "wine__catboost": {
+      "blind_order": null,
+      "class_name": "CatBoostClassifier",
+      "implementation": {
+        "module_sha256": "6bc0a210b7f62e3c1553682636a7ba2363ad0c71f6974a1030817e7d9754921e",
+        "package_version": "1.2.10"
+      },
+      "module": "catboost.core",
+      "parameters": {
+        "allow_writing_files": false,
+        "random_seed": 20261127,
+        "thread_count": 1,
+        "verbose": false
+      }
+    },
+    "wine__hist_gradient_boosting": {
+      "blind_order": null,
+      "class_name": "HistGradientBoostingClassifier",
+      "implementation": {
+        "module_sha256": "81c75d3e4a3653b8bd8a63572e7caba4af8414ed68dcbe4c1fad1b6c15d2a60d",
+        "package_version": "1.9.1"
+      },
+      "module": "sklearn.ensemble._hist_gradient_boosting.gradient_boosting",
+      "parameters": {
+        "categorical_features": "from_dtype",
+        "class_weight": null,
+        "early_stopping": "auto",
+        "interaction_cst": null,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.1,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 100,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": 20261127,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "wine__lightgbm": {
+      "blind_order": null,
+      "class_name": "LGBMClassifier",
+      "implementation": {
+        "module_sha256": "ec64d905151f568c1e2cd288521d7c3abef65326bbe7d78a198d6631021746ed",
+        "package_version": "4.7.0"
+      },
+      "module": "lightgbm.sklearn",
+      "parameters": {
+        "boosting_type": "gbdt",
+        "class_weight": null,
+        "colsample_bytree": 1.0,
+        "importance_type": "split",
+        "learning_rate": 0.1,
+        "max_depth": -1,
+        "min_child_samples": 20,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "num_leaves": 31,
+        "objective": null,
+        "random_state": 20261127,
+        "reg_alpha": 0.0,
+        "reg_lambda": 0.0,
+        "subsample": 1.0,
+        "subsample_for_bin": 200000,
+        "subsample_freq": 0,
+        "verbosity": -1
+      }
+    },
+    "wine__morphtree_210": {
+      "blind_order": null,
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "bed96c724ca3be9c10973f307b98eae3fb33866abc5b38fb72ca2e406b03333d",
+        "package_version": "2.1.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "wine__morphtree_220": {
+      "blind_order": null,
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "wine__morphtree_blind": {
+      "blind_order": [
+        "growth_policy",
+        "split_program"
+      ],
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 2,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "wine__morphtree_static_parent": {
+      "blind_order": null,
+      "class_name": "MorphTreeClassifier",
+      "implementation": {
+        "module_sha256": "7b8704b60cfebb1e7d477cdbd3df86808027967bccd7a302371d721eebd561e2",
+        "package_version": "2.2.0"
+      },
+      "module": "morphtree.scalable",
+      "parameters": {
+        "checkpoint_location_reset": false,
+        "parameters": {
+          "capacity": null,
+          "checkpoint_dir": null,
+          "max_mutations": 0,
+          "memory_budget": 536870912,
+          "mode": "adaptive",
+          "n_jobs": 1,
+          "n_trials": "auto",
+          "operators": null,
+          "random_state": 20261127,
+          "refit_full": true,
+          "time_budget": "auto",
+          "use_optuna": true,
+          "verbosity": 0
+        },
+        "schema": "SCALABLE_REFIT_CONFIGURATION_2",
+        "scope": "FUTURE_REFIT_SETTINGS_AT_SNAPSHOT"
+      }
+    },
+    "wine__random_forest": {
+      "blind_order": null,
+      "class_name": "RandomForestClassifier",
+      "implementation": {
+        "module_sha256": "8c7941e9ce1a282138750833eef26ebc2d44715857281a5ed5a369d0887290b4",
+        "package_version": "1.9.1"
+      },
+      "module": "sklearn.ensemble._forest",
+      "parameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "oob_score": false,
+        "random_state": 20261127,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "wine__xgboost": {
+      "blind_order": null,
+      "class_name": "XGBClassifier",
+      "implementation": {
+        "module_sha256": "2a3b9f343272afd9f297d8b41e4fdb864446dfbd117c8bcc847c1b6fd0d06a27",
+        "package_version": "3.4.1"
+      },
+      "module": "xgboost.sklearn",
+      "parameters": {
+        "base_score": null,
+        "booster": null,
+        "callbacks": null,
+        "colsample_bylevel": null,
+        "colsample_bynode": null,
+        "colsample_bytree": null,
+        "device": null,
+        "early_stopping_rounds": null,
+        "enable_categorical": true,
+        "eval_metric": null,
+        "feature_types": null,
+        "feature_weights": null,
+        "gamma": null,
+        "grow_policy": null,
+        "importance_type": null,
+        "interaction_constraints": null,
+        "learning_rate": null,
+        "max_bin": null,
+        "max_cat_threshold": null,
+        "max_cat_to_onehot": null,
+        "max_delta_step": null,
+        "max_depth": null,
+        "max_leaves": null,
+        "min_child_weight": null,
+        "missing": {
+          "__P9_MISSING_FLOAT__": "NaN"
+        },
+        "monotone_constraints": null,
+        "multi_strategy": null,
+        "n_estimators": null,
+        "n_jobs": 1,
+        "num_parallel_tree": null,
+        "objective": "binary:logistic",
+        "random_state": 20261127,
+        "reg_alpha": null,
+        "reg_lambda": null,
+        "sampling_method": null,
+        "scale_pos_weight": null,
+        "subsample": null,
+        "tree_method": null,
+        "validate_parameters": null,
+        "verbosity": 0
+      }
+    }
+  },
+  "evaluation_runners": {
+    "2785c47bfc4e94f2b675ffafb0dcd584d02d5eac3e66af034c8a817768756430": {
+      "completed_results": 3,
+      "primary": {
+        "binary": "log_loss",
+        "multiclass": "log_loss",
+        "regression": "MSE"
+      },
+      "same_frozen_class_order": true,
+      "schema": "P9_COMMON_PROPER_LOSS_1",
+      "scope": "Runner used for the three completed XGBoost classification results. It checks probability dtype, class order, finiteness and range, and supports bounded float32 simplex normalization. It can persist a trained model before predicting.",
+      "scorer_file_sha256": "bf15827d5bb923f0fb234c5b74ce8e5e95154df53959fd558a93687b751845e8"
+    },
+    "75eec1f9d1fa3cf0567e215d324e36c518e05aafe6588c97a1c1bc9476d42fde": {
+      "completed_results": 33,
+      "primary": {
+        "binary": "log_loss",
+        "multiclass": "log_loss",
+        "regression": "MSE"
+      },
+      "same_frozen_class_order": true,
+      "schema": "P9_COMMON_PROPER_LOSS_1",
+      "scope": "Original runner used for all nine Diabetes fits and the eight original results on each classification dataset.",
+      "scorer_file_sha256": "cecd64bc91f71cf616fe4878bc073d7ffbd6914b0865844150843145d09bbead"
+    }
+  },
+  "exposed_evaluation_exploratory": true,
+  "freeze_before_evaluation": true,
+  "new_scoring_performed": false,
+  "one_worker": true,
+  "original_bundle_sha256": "017217293cea5932afc79a3efc43cd57f6a8725c177facc40b48ceb426226153",
+  "scope": "Previous qualified reference12d3,NOT the new assembled1dc engine",
+  "seed": 20261127,
+  "version": "2.2.0",
+  "versions": {
+    "catboost": "1.2.10",
+    "hist_gradient_boosting": "1.9.1",
+    "lightgbm": "4.7.0",
+    "morphtree_210": "2.1.0",
+    "morphtree_220": "2.2.0",
+    "morphtree_blind": "2.2.0",
+    "morphtree_static_parent": "2.2.0",
+    "random_forest": "1.9.1",
+    "xgboost": "3.4.1"
+  }
+}

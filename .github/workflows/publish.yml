@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       expected_version:
-        description: Approved version (2.1.0 only)
+        description: Approved version (2.2.0 only)
         required: true
-        default: '2.1.0'
+        default: '2.2.0'
         type: string
       reviewed_commit:
         description: Full SHA of this exact main-branch commit and its successful CI run
@@ -34,14 +34,14 @@ on:
         default: false
         type: boolean
       approval:
-        description: For upload enter exactly PUBLISH morphtree 2.1.0 TO TESTPYPI
+        description: For upload enter exactly PUBLISH morphtree 2.2.0 TO TESTPYPI
         required: false
         default: ''
         type: string
 permissions:
   contents: read
 concurrency:
-  group: morphtree-testpypi-2.1.0
+  group: morphtree-testpypi-2.2.0
   cancel-in-progress: false
 env:
   PYTHONDONTWRITEBYTECODE: '1'
@@ -70,7 +70,7 @@ jobs:
         shell: python
         run: |
           import os
-          assert os.environ['REQUESTED'] == 'false' or os.environ['APPROVAL'] == 'PUBLISH morphtree 2.1.0 TO TESTPYPI'
+          assert os.environ['REQUESTED'] == 'false' or os.environ['APPROVAL'] == 'PUBLISH morphtree 2.2.0 TO TESTPYPI'
       - run: python -I -B tools/check_repository.py
       - name: Verify CI commit, six jobs, artifacts and environment protection
         env:
@@ -128,7 +128,7 @@ jobs:
           retention-days: 7
   publish-testpypi:
     needs: preflight
-    if: ${{ inputs.publish_testpypi && inputs.approval == 'PUBLISH morphtree 2.1.0 TO TESTPYPI' && needs.preflight.result == 'success' }}
+    if: ${{ inputs.publish_testpypi && inputs.approval == 'PUBLISH morphtree 2.2.0 TO TESTPYPI' && needs.preflight.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:
@@ -156,7 +156,7 @@ jobs:
           import hashlib, json, os, pathlib, re, urllib.error, urllib.request
           def require(condition, message):
               if not condition: raise RuntimeError(message)
-          require(os.environ['REQUESTED'] == 'true' and os.environ['APPROVAL'] == 'PUBLISH morphtree 2.1.0 TO TESTPYPI', 'Explicit upload approval missing')
+          require(os.environ['REQUESTED'] == 'true' and os.environ['APPROVAL'] == 'PUBLISH morphtree 2.2.0 TO TESTPYPI', 'Explicit upload approval missing')
           path = pathlib.Path('reviewed/APPROVED.json')
           require(path.is_file() and not path.is_symlink(), 'Missing or unsafe approval receipt')
           require(re.fullmatch('[0-9a-f]{64}', os.environ['APPROVED_MANIFEST_SHA256']), 'Invalid approval SHA-256')
@@ -166,12 +166,12 @@ jobs:
           require(value['repository'] == os.environ['GITHUB_REPOSITORY'] == 'lucalullo/morph-tree', 'Wrong repository')
           require(re.fullmatch('[0-9a-f]{40}', value['commit']) and value['commit'] == os.environ['GITHUB_SHA'] == os.environ['REVIEWED_COMMIT'], 'Wrong commit')
           require(str(value['build_run_id']) == os.environ['REVIEWED_RUN'] and str(value['build_run_attempt']) == os.environ['REVIEWED_ATTEMPT'], 'Wrong reviewed CI run or attempt')
-          require(value['target'] == 'testpypi' and value['version'] == '2.1.0', 'Only TestPyPI version 2.1.0 allowed')
+          require(value['target'] == 'testpypi' and value['version'] == '2.2.0', 'Only TestPyPI version 2.2.0 allowed')
           require(value['repository_url'] == 'https://test.pypi.org/legacy/', 'Official PyPI is blocked')
           root = pathlib.Path('reviewed/packages')
           require(root.is_dir() and not root.is_symlink(), 'Unsafe package directory')
           require({p.name for p in root.iterdir()} == set(value['files']) and len(value['files']) == 3, 'Unexpected package membership')
-          require(sum(name.endswith('.whl') for name in value['files']) == 2 and 'morphtree-2.1.0.tar.gz' in value['files'], 'Expected two wheels and one source archive')
+          require(sum(name.endswith('.whl') for name in value['files']) == 2 and 'morphtree-2.2.0.tar.gz' in value['files'], 'Expected two wheels and one source archive')
           for name, pin in value['files'].items():
               require(pathlib.Path(name).name == name and '\\' not in name, 'Unsafe filename')
               artifact = root / name
@@ -181,7 +181,7 @@ jobs:
               def redirect_request(self, *args, **kwargs):
                   raise RuntimeError('Unexpected index redirect')
           try:
-              urllib.request.build_opener(NoRedirect).open('https://test.pypi.org/pypi/morphtree/2.1.0/json', timeout=20).close()
+              urllib.request.build_opener(NoRedirect).open('https://test.pypi.org/pypi/morphtree/2.2.0/json', timeout=20).close()
           except urllib.error.HTTPError as error:
               require(error.code == 404, 'Index availability not verified')
           else:

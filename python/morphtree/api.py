@@ -21,7 +21,7 @@ from ._experimental.execution_v2 import require_session, ACTIVE, Session, PUBLIC
 
 _USER_RUN_LOCK=threading.Lock()
 PUBLIC_USER_ENABLED=True  # Enabled only by the explicitly versioned product build.
-PUBLIC_USER_RUNTIME='2.1.0'
+PUBLIC_USER_RUNTIME='2.2.0'
 
 
 def _user_identity(package, q):
@@ -233,6 +233,10 @@ class MorphTree(Integrated):
         self._evolving_program=(not self._research_growth and self.families=='auto' and self.morphing=='auto')
         self._max_mutations=max_mutations
 
+    @classmethod
+    def research(cls, *, operators, **kwargs):
+        return cls(mode='research', operators=operators, **kwargs)
+
     def fit(self, X, y):
         if ACTIVE.get() is not None:
             # An invalid/expired/STOP scientific context MUST raise here, never
@@ -312,6 +316,21 @@ class MorphTree(Integrated):
     def export_algorithm(self,path):
         with self._public_output(path) as p:return super().export_algorithm(p)
 
+    def get_params(self, deep=True):
+        """Return constructor options sufficient to recreate the current policy."""
+        options = super().get_params(deep=deep)
+        options['max_mutations'] = self._max_mutations
+        if self._research_growth:
+            options.pop('families')
+            options.pop('morphing')
+            options.update(mode='research', operators=('growth_policy:depthwise',))
+        return options
+
+    def __sklearn_clone__(self):
+        # The legacy constructor defensively copies its capacity dictionary.
+        # Rebuild an unfitted estimator from its complete public configuration.
+        return type(self)(**self.get_params())
+
     def set_params(self, **values):
         """Update implemented public controls without resetting evolution limits.
 
@@ -321,14 +340,12 @@ class MorphTree(Integrated):
         projection; executed evolution limits remain in the persisted trace.
         Validation is transactional: an invalid change preserves fitted state.
         """
-        options=super().get_params()
-        allowed=set(options)|{'mode','operators','verbosity','use_optuna','max_mutations'}
+        if not values:
+            return self
+        options=self.get_params()
+        allowed=set(options)|{'mode','operators','verbosity','use_optuna','families','morphing'}
         if set(values)-allowed:
             raise ValueError('Unknown estimator parameter: '+', '.join(sorted(set(values)-allowed)))
-        options['max_mutations']=self._max_mutations
-        if self._research_growth:
-            options.pop('families');options.pop('morphing')
-            options.update(mode='research',operators=('growth_policy:depthwise',))
         # Remove an inherited legacy spelling only when it was not supplied
         # explicitly in the same update. Explicit conflicts remain errors.
         for canonical,legacy in [('verbosity','verbose'),('use_optuna','tuning')]:

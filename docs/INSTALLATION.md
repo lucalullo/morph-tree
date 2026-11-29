@@ -1,3 +1,5 @@
+> **2.2.0 preparation:** the assembled source is under final qualification. Historical 2.1.0 results below apply to their original artifacts and environments. See [current qualification](QUALIFICATION.md).
+
 # Installation
 
 ## Standard installation
@@ -6,16 +8,17 @@
 pip install morphtree
 ```
 
-This selects the latest compatible release available on PyPI. To select this
-release explicitly, use `python -m pip install morphtree==2.1.0` once its
-compatible artifacts are available. Index availability is a separate release
-check; local package validation does not establish publication.
+This selects the latest compatible release available on PyPI. After the owner
+publishes 2.2.0, use `python -m pip install morphtree==2.2.0` to select that
+version explicitly. For private review, use the approved local artifact below.
 
-Use CPython 3.12, 3.13 or 3.14 on a supported x86-64 Windows or Linux platform.
-A compatible prebuilt wheel includes the native C library: no C compiler,
-manual backend configuration or runtime compilation is required. Optuna 5.0.0
-and NumPy are installed as core dependencies. pandas and scikit-learn are
-optional; the README dataset examples use both.
+The 2.2.0 target matrix covers CPython 3.12, 3.13 and 3.14 on x86-64 Windows
+and Linux. The pre-editorial wheel and rebuilt sdist passed the six hosted
+profiles; final reviewed distribution hashes remain pending. Unsigned native
+code may be refused by Windows application-control policy; use an authorized
+environment. No bypass or security-policy change is required.
+Installing a prebuilt wheel requires no compiler. Core dependencies include
+Optuna 5.0.0 and NumPy. Examples that load scikit-learn datasets require the optional scikit-learn package.
 
 An isolated environment is recommended:
 
@@ -43,18 +46,22 @@ See [the API](API.md) for fit, NumPy predictions, persistence and exports.
 
 ## Install a reviewed local artifact
 
-For offline review or before publication, substitute the absolute wheel path:
+For an offline review, use the reviewed wheel and a local directory containing
+the compatible dependency wheels. Run these commands with the interpreter
+from the fresh environment:
 
 ```text
-python -m pip install /absolute/path/to/morphtree-2.1.0-<compatible-tags>.whl
+python -m pip install --no-index --find-links /absolute/path/to/dependency-wheels /absolute/path/to/morphtree-2.2.0-<compatible-tags>.whl
 python -m pip check
-python -I -c "from morphtree._native.loader import runtime_info; print(runtime_info())"
+python -I -c "import morphtree; print(morphtree.__version__, morphtree.__file__)"
 ```
 
-Replace the placeholder with the actual wheel filename. Windows wheels use
-`win_amd64`; delivered Linux wheels carry audited manylinux x86-64 tags. Check
-the delivery SHA-256 before installation. Use a fresh environment to isolate dependencies and verify the
-installed artifact against the reviewed delivery manifest.
+Replace both paths and the filename with the reviewed delivery paths. Check
+the wheel SHA-256 against the delivery manifest before installation. Verify
+that `morphtree.__file__` is inside the selected environment. The Windows
+native wheel target is `win_amd64`. For Linux, use the tags on the actual
+audited wheel. Progress on final 2.2.0 artifacts is recorded in
+[the release checklist](../release/RELEASE_CHECKLIST.md).
 
 ## Build from source and develop
 
@@ -71,22 +78,24 @@ python -I -B tools/build_artifacts.py
 ```
 
 Builds use a separate source copy and write wheel and sdist to `dist/`. Install
-each artifact in its own clean environment. The sdist includes native sources
-and build tools. After installation, use that interpreter to execute
+each artifact in its own clean environment. The sdist contains the exact reviewed source inventory, including the historical
+native manifest but no compiled library. The wheel build hook compiles the C
+sources for the target and refreshes its own native identity. After installation, use that interpreter to execute
 `python -I -B tools/check_installed.py` from the source checkout. The checker
 copies tests to a separate directory, prohibits learner/tree fits and repeats
 the suite; it is a software check, not a new training benchmark.
 
 ## Linux wheel audit and runtime qualification
 
-The delivered Linux wheel is audited with auditwheel 6.8.2. Its C library uses
+The historical 2.1.0 Linux wheel was audited with auditwheel 6.8.2. Its C library uses
 only GLIBC_2.2.5 versioned symbols from libc and requires no additional shared
 libraries. Repair adds compatible manylinux tags, including manylinux2014 and
 manylinux_2_17, while checking that code and ELF payloads remain identical.
 This ABI/symbol/ISA audit does not establish whole-pipeline execution on every
-older glibc distribution. Runtime qualification is Windows x64 and Ubuntu
-24.04 WSL2 x86-64/glibc 2.39 with CPython 3.12–3.14; see [qualification](QUALIFICATION.md).
-Python 3.15, macOS and other architectures are not in that verified scope.
+older glibc distribution. Historical runtime qualification covered Windows x64 and
+Ubuntu 24.04 WSL2 x86-64/glibc 2.39 with CPython 3.12–3.14. The 2.2.0 results
+are listed in [qualification](QUALIFICATION.md). Python 3.15, macOS and other
+architectures fall outside the declared matrix.
 
 Linux builders can install development-only auditwheel==6.8.2,
 pyelftools==0.33, packaging==26.3 and patchelf==0.19.1.0 in an isolated build

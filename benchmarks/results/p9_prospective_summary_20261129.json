@@ -1,0 +1,231 @@
+{
+  "autonomous_status_counts": {
+    "A_NOT_APPLICABLE_NO_EXPORTED_PARENT": 97,
+    "A_PARITY_PASS": 240,
+    "B_FROZEN_AUTONOMOUS": 72,
+    "B_NOT_APPLICABLE_NO_DISJOINT_SIBLING_SOURCE": 168,
+    "B_NOT_APPLICABLE_NO_EXPORTED_PARENT": 97
+  },
+  "date": "2026-11-29",
+  "evidence_archives": {
+    "closure_zip_sha256": "604fc1dd545b25e27a080e30c1bc8946331b92917a8ac08fdb15cef6c0641900",
+    "note": "Original private archives retained separately; no raw tables, predictions, models, individual source IDs or local paths embedded in this repository.",
+    "phase1_zip_sha256": "f0a6239d710a8ab9583667a3a71171ef7167d6ccfc41662730a36da65f5f684f"
+  },
+  "interpretation": {
+    "candidate_universally_superior": false,
+    "catboost_best_mean_rank_on_all_ten_common": true,
+    "completion": "PARTIAL_NOT_ORIGINAL_P9",
+    "morph_evolution_systematic_advantage_demonstrated": false,
+    "post_evaluation_changes_require_new_protocol_and_fresh_EVAL": true,
+    "raw_EVAL_labels_in_public_repo": false
+  },
+  "main_status_counts": {
+    "FIT_OR_FREEZE_ERROR": 44,
+    "FROZEN": 2626,
+    "NOT_RUN_LAG_AVAILABILITY_UNQUALIFIED": 170,
+    "NOT_RUN_NO_ADMITTED_INPUT": 340,
+    "NOT_RUN_NO_FORWARD_OOF": 190
+  },
+  "paired_all_tasks_vs_morphtree_220": [
+    {
+      "allocations": 234,
+      "descriptive_hi": 0.005972186437753912,
+      "descriptive_lo": -0.02191151766942893,
+      "losses": 20,
+      "method": "morphtree_220_previous",
+      "source_weighted_relative_advantage": -0.005782649004749772,
+      "sources": 120,
+      "ties": 194,
+      "wins": 20
+    },
+    {
+      "allocations": 234,
+      "descriptive_hi": 0.005972186437753912,
+      "descriptive_lo": -0.02191151766942893,
+      "losses": 20,
+      "method": "morphtree_210",
+      "source_weighted_relative_advantage": -0.005782649004749772,
+      "sources": 120,
+      "ties": 194,
+      "wins": 20
+    },
+    {
+      "allocations": 239,
+      "descriptive_hi": 0.008679773222628724,
+      "descriptive_lo": -0.02881726513658712,
+      "losses": 57,
+      "method": "morphtree_static_parent",
+      "source_weighted_relative_advantage": -0.009229897755806389,
+      "sources": 124,
+      "ties": 125,
+      "wins": 57
+    },
+    {
+      "allocations": 239,
+      "descriptive_hi": 0.0037181385718647567,
+      "descriptive_lo": -0.00237394460223782,
+      "losses": 5,
+      "method": "morphtree_blind",
+      "source_weighted_relative_advantage": 0.0009158548996532962,
+      "sources": 124,
+      "ties": 226,
+      "wins": 8
+    },
+    {
+      "allocations": 239,
+      "descriptive_hi": 0.10245335136864951,
+      "descriptive_lo": -0.04017520167940651,
+      "losses": 102,
+      "method": "xgboost",
+      "source_weighted_relative_advantage": 0.0329575870211971,
+      "sources": 124,
+      "ties": 0,
+      "wins": 137
+    },
+    {
+      "allocations": 239,
+      "descriptive_hi": 0.12132884172604587,
+      "descriptive_lo": -0.016239127538262878,
+      "losses": 97,
+      "method": "lightgbm",
+      "source_weighted_relative_advantage": 0.053433865278831844,
+      "sources": 124,
+      "ties": 0,
+      "wins": 142
+    },
+    {
+      "allocations": 239,
+      "descriptive_hi": -0.09810018663951814,
+      "descriptive_lo": -0.22253320166896812,
+      "losses": 148,
+      "method": "catboost",
+      "source_weighted_relative_advantage": -0.15889083077164906,
+      "sources": 124,
+      "ties": 0,
+      "wins": 91
+    },
+    {
+      "allocations": 239,
+      "descriptive_hi": 0.05712921163279521,
+      "descriptive_lo": -0.08864582073578668,
+      "losses": 131,
+      "method": "random_forest",
+      "source_weighted_relative_advantage": -0.015329925374340417,
+      "sources": 124,
+      "ties": 0,
+      "wins": 108
+    },
+    {
+      "allocations": 239,
+      "descriptive_hi": 0.13732324657957917,
+      "descriptive_lo": -0.01862768192457241,
+      "losses": 94,
+      "method": "hist_gradient_boosting",
+      "source_weighted_relative_advantage": 0.05740445020836695,
+      "sources": 124,
+      "ties": 0,
+      "wins": 145
+    }
+  ],
+  "ranking_all_ten_common": [
+    {
+      "common_allocations": 234,
+      "first_places_ties_included": 51,
+      "mean_rank": 5.388888888888889,
+      "method": "morphtree_220"
+    },
+    {
+      "common_allocations": 234,
+      "first_places_ties_included": 48,
+      "mean_rank": 5.3739316239316235,
+      "method": "morphtree_220_previous"
+    },
+    {
+      "common_allocations": 234,
+      "first_places_ties_included": 48,
+      "mean_rank": 5.3739316239316235,
+      "method": "morphtree_210"
+    },
+    {
+      "common_allocations": 234,
+      "first_places_ties_included": 41,
+      "mean_rank": 5.352564102564102,
+      "method": "morphtree_static_parent"
+    },
+    {
+      "common_allocations": 234,
+      "first_places_ties_included": 51,
+      "mean_rank": 5.39957264957265,
+      "method": "morphtree_blind"
+    },
+    {
+      "common_allocations": 234,
+      "first_places_ties_included": 12,
+      "mean_rank": 6.44017094017094,
+      "method": "xgboost"
+    },
+    {
+      "common_allocations": 234,
+      "first_places_ties_included": 20,
+      "mean_rank": 6.226495726495727,
+      "method": "lightgbm"
+    },
+    {
+      "common_allocations": 234,
+      "first_places_ties_included": 74,
+      "mean_rank": 3.8547008547008548,
+      "method": "catboost"
+    },
+    {
+      "common_allocations": 234,
+      "first_places_ties_included": 43,
+      "mean_rank": 5.115384615384615,
+      "method": "random_forest"
+    },
+    {
+      "common_allocations": 234,
+      "first_places_ties_included": 20,
+      "mean_rank": 6.4743589743589745,
+      "method": "hist_gradient_boosting"
+    }
+  ],
+  "schema": "MORPHTREE_P9_PROSPECTIVE_PARTIAL_PUBLIC_SUMMARY_1",
+  "scope": {
+    "all_ten_common_evaluated_allocations": 234,
+    "all_ten_common_sources": 120,
+    "allocations_planned": 337,
+    "autonomous_slots_planned": 674,
+    "evaluated_allocations": 285,
+    "first_phase_frozen_without_EVAL_read": true,
+    "fit_repetitions_from_first_phase": 0,
+    "frozen_main_slots": 2626,
+    "label_evaluation_scope": "Prospective EVAL scoring after model/prediction freeze; limited to eligible allocations; NOT confirmation of full original P9.",
+    "main_slots_planned": 3370,
+    "methods_planned": 10,
+    "original_P9_reproduced": false,
+    "original_indices_recovered": false,
+    "prospective_protocol": true,
+    "temporal_vendor_only_allocations": 38
+  },
+  "score_status_counts": {
+    "NOT_RUN_NO_FROZEN_MODELS": 51,
+    "SCORED": 285,
+    "UNSEEN_EVAL_CLASS_NO_CLOSED_SET_SCORE": 1
+  },
+  "source_files_in_private_evidence": [
+    "REPORT.json",
+    "FREEZE.json",
+    "PIN.json",
+    "MAIN.csv",
+    "AUTONOMI.csv",
+    "METRICHE.csv",
+    "CLASSIFICA.csv",
+    "CONFRONTI_APPAIATI.csv"
+  ],
+  "time_qualification": {
+    "lagged_feature_availability_contract": false,
+    "unrestricted_temporal_morphtree_arms": false
+  },
+  "version": "2.2.0"
+}

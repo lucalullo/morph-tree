@@ -1,51 +1,215 @@
 {
-  "TestPyPI_owner_report": {
-    "date": "2026-11-01",
-    "independently_verified_by_preparation": false,
-    "publication_success_reported": true,
-    "version": "2.1.0"
+  "autonomous_export": {
+    "V1_parameter_families": 3,
+    "V2_parameter_families": 41,
+    "adaptive_search_or_guard_policy_export": false,
+    "exact_keys": 44,
+    "exports": "Frozen learning program and preprocessing procedure",
+    "final_installed_artifact_validation": "PASS_PRIVATE_CI_CERTIFIED_WINDOWS_312_ONLY_OTHER_EXPORTS_EXPECTED_REFUSAL",
+    "named_historical_profiles": 36,
+    "native_autonomous_pairs": 80,
+    "pre_editorial_installed_validation": "PASS_IN_CERTIFIED_SCOPE",
+    "qualified_environment": {
+      "NumPy": "2.5.4",
+      "OS": "Windows x64",
+      "Python": "3.12.10",
+      "backend": "Python"
+    },
+    "registry_sha256": "79cdc7c3e4a59a23e8e8bb2c6ccce11620a69ee68a9517a5e5ecb3551df9003a"
+  },
+  "benchmarks": {
+    "definitive": {
+      "allocations": 337,
+      "completed": false,
+      "conditional_standalone_slots": 674,
+      "disposition": "OWNER_REVISED_RELEASE_SCOPE_ACCEPTED_20261129_ORIGINAL_P9_INCOMPLETE",
+      "independent_EVAL_completed": false,
+      "main_fit_slots": 3370,
+      "methods": 10,
+      "sources": 200
+    },
+    "direct_exploratory": {
+      "allocations_candidate": 248,
+      "completed": true,
+      "excluded_allocations": 89,
+      "external_tuning": false,
+      "independent_source_confirmation": false,
+      "main_fit_slots": 1488,
+      "methods": 6,
+      "morphtree_success": 222,
+      "non_completions": 26,
+      "results_path": "../benchmarks/results/direct_no_optuna_20261129.json",
+      "scope": "Same outer FIT/SEARCH rows, EVAL unused; separate from definitive protocol",
+      "sources": 127,
+      "sources_candidate": 127,
+      "successful_slots": 1462,
+      "terminal_slots": 1488
+    },
+    "preliminary": {
+      "assembled_final_candidate": false,
+      "datasets": 4,
+      "methods": 9,
+      "results": 36,
+      "results_path": "../benchmarks/results/preliminary_reference_20261127.json"
+    },
+    "prospective_partial": {
+      "all_ten_scored_allocations": 234,
+      "allocation_plan": 337,
+      "autonomous_A_parity_pass": 240,
+      "autonomous_B_frozen": 72,
+      "catboost_best_mean_rank_all_ten": 3.8547008547008548,
+      "completed_in_original_scope": false,
+      "eligible_eval_allocations_scored": 285,
+      "fit_or_freeze_error_slots": 44,
+      "frozen_main_slots": 2626,
+      "lag_availability_unqualified_slots": 170,
+      "main_slots": 3370,
+      "morphtree_220_mean_rank_all_ten": 5.388888888888889,
+      "no_admitted_input_slots": 340,
+      "no_forward_oof_slots": 190,
+      "original_p9_completed": false,
+      "owner_decision_receipt_sha256": "b3e6f731d6219957ec313df4e7d2bb144701a247e9fbf9897da6c2139d16cedd",
+      "owner_scope_revised": true,
+      "private_closure_archive_sha256": "604fc1dd545b25e27a080e30c1bc8946331b92917a8ac08fdb15cef6c0641900",
+      "private_first_phase_archive_sha256": "f0a6239d710a8ab9583667a3a71171ef7167d6ccfc41662730a36da65f5f684f",
+      "source_archive_path": "../benchmarks/results/p9_prospective_summary_20261129.json",
+      "structural_introspection_systematic_gain_demonstrated": false,
+      "study_disposition": "PROSPECTIVE_STUDY_CLOSED_WITH_DECLARED_LIMITATIONS",
+      "study_type": "PROSPECTIVE_NOT_ORIGINAL_INDICES",
+      "temporal_vendor_only_scored_allocations": 38,
+      "unseen_eval_class_allocations": 1
+    }
   },
   "current_distribution_training_verified": true,
-  "historical_2_0_models_checked": 18,
-  "index_version_check": "See public index check;recheck immediately before upload",
+  "editorial_changes_scope": "README, public documentation layout and sdist inclusion list; no learner or native changes",
+  "editorial_reference_review_required": true,
+  "engine": {
+    "acceptance": "Internal SEARCH comparison",
+    "experimental_guidance": "Not enabled; measured predictive benefit unestablished",
+    "families": [
+      "Boost",
+      "Bag"
+    ],
+    "frontier_root_selection": "partitions32",
+    "numeric_optimization": "Optuna after structural freeze",
+    "operators": "auto",
+    "refit": "Configured full-data refit",
+    "typed_compositions": "Supported Boost regression configurations"
+  },
+  "final_artifacts": {
+    "clean_installation": "PASS_PRIVATE_CI_SIX_PROFILES_FOR_PINNED_SOURCE; FINAL_COMMIT_CI_REQUIRED",
+    "new_documentation_source_requires_fresh_official_ci": true,
+    "private_ci_artifact_sha256": {
+      "morphtree-2.2.0-py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl": "a5fbca676965ab150eee4c6f2da9fbf9b1213cb3b90d10a711a39643f98aada6",
+      "morphtree-2.2.0-py3-none-win_amd64.whl": "7e6281545e5c3ebf15b00e9d944f35b386e9ca66b524a24fd1e903270e31f167",
+      "morphtree-2.2.0.tar.gz": "90a84b811f731cd067150bb94e725473610e2f01995b8416b7e4ab7224cb0064"
+    },
+    "private_ci_run_id": "46286171597",
+    "private_ci_source_sha256": "1b81e95faf5c666f681f09fef4132eeb78dcc2412eaa7fe7f14c83d0e683f2d6",
+    "sdist": "PASS_PRIVATE_CI_FOR_PINNED_SOURCE; NEW_EDITORIAL_SDIST_REBUILD_REQUIRED",
+    "wheel": "PASS_PRIVATE_CI_FOR_UNCHANGED_RUNTIME; OFFICIAL_SAME_COMMIT_BUILD_REQUIRED"
+  },
+  "final_commit_release_gate": {
+    "artifact_build_manifests_required": true,
+    "new_official_six_profile_ci_required": true,
+    "owner_signoff_required": true,
+    "publication_authorized": false,
+    "reviewed_commit_required": true
+  },
+  "known_limits": [
+    "Predictive improvement from structural evolution is dataset dependent.",
+    "Internal SEARCH improvement does not establish independent predictive benefit.",
+    "Refit can increase external loss; the optional SOURCE guard is not a generalization guarantee.",
+    "Autonomous export requires a matching structural, numerical and environment contract.",
+    "Recovery tests cover the recorded application boundaries and do not establish power-loss safety."
+  ],
   "local_technical_status": "GO_SCOPED_LOCAL_DELIVERY",
-  "offline_installed_profiles": 12,
+  "measured_examples": {
+    "Wine": {
+      "Frontier2_logloss": 0.20783028834215614,
+      "Frontier3_logloss": 0.1870534811177448,
+      "SEARCH_rows": 25,
+      "evidence": "WINE_QUALIFICATION.json",
+      "optuna_trial_0_logloss": 0.18867832200355725,
+      "optuna_trial_1_logloss": 0.11218850531683429,
+      "parent_logloss": 0.23927774938855367,
+      "refit_rows": 106,
+      "scope": "Completed integrated Python source fit with replay, both numerical trials, full refit and exports; no independent evaluation",
+      "status": "PASS_WINE_PUBLIC_POST_FREEZE_OPTUNA_AND_REFIT"
+    },
+    "shared_acquisition_cache": {
+      "cold_warm_release_wall_s": 1.6931691000063438,
+      "net_time_benefit": "INCONCLUSIVE_MIXED",
+      "outputs_and_decisions_equal": true,
+      "scope": "One synthetic regression input, four public fits",
+      "two_uncached_fits_wall_s": 1.8081598999997368,
+      "warm_new_training_components": 0,
+      "warm_reuses": 5
+    }
+  },
+  "p9_release_decision": {
+    "original_p9_complete": false,
+    "owner_approval_phrase": "APPROVO CHIUSURA P9 CON LIMITI DOCUMENTATI",
+    "receipt_sha256": "b3e6f731d6219957ec313df4e7d2bb144701a247e9fbf9897da6c2139d16cedd",
+    "revised_scope_accepted": true,
+    "study": "PROSPECTIVE_STUDY_CLOSED_WITH_DECLARED_LIMITATIONS"
+  },
+  "persistence": {
+    "atomic_writes": "Four model/pointer replacement boundaries verified on Windows",
+    "cold_restart": "Verified recovery and deterministic restart in the tested Python scope",
+    "incomplete_refit_recovery": "Python handler verified using saved TRAIN weights and an injected resource refusal",
+    "incremental_continuation": false,
+    "schema": 4
+  },
+  "platforms": {
+    "Windows_C": "PASS on authorized Windows Server 2025 runner; host Smart App Control restriction remains",
+    "current_final_artifacts_qualified": false,
+    "declared": [
+      "Windows x64 CPython 3.12",
+      "Windows x64 CPython 3.13",
+      "Windows x64 CPython 3.14",
+      "Linux x64 CPython 3.12",
+      "Linux x64 CPython 3.13",
+      "Linux x64 CPython 3.14"
+    ],
+    "pre_editorial_artifacts_qualified": true,
+    "private_six_profile_pinned_runtime_qualified": true
+  },
+  "pre_editorial_distribution_training_verified": true,
+  "pre_editorial_package_qualification": "PACKAGE_QUALIFICATION_20261129.json",
+  "preprocessing": {
+    "OOF": "Fold-local training preprocessing, with explicit input schemas preserved",
+    "automatic_family_selection_matched_comparisons": 5,
+    "classification_perturbation_comparisons": 8,
+    "fixed_family_fold_parity": 8
+  },
+  "public_api": {
+    "binary": true,
+    "final_installed_artifact_validation": "PASS_PRIVATE_CI_SIX_INSTALLED_PROFILES_PINNED_SOURCE",
+    "multiclass": true,
+    "pre_editorial_installed_validation": "PASS",
+    "regression": true
+  },
   "publication_approved": false,
   "pypi_upload_enabled": false,
   "pypi_workflow": {
-    "deployment_branch": "main",
     "environment": "pypi",
-    "legacy_flags": "Remain false; only dedicated protected manual workflow may authorize an upload at runtime",
     "prepared": true,
     "publication_approved_by_preparation": false,
-    "required_reviewer": "lucalullo",
-    "runtime_dispatch_confirmation": "PUBLISH morphtree 2.1.0 TO PYPI"
+    "runtime_dispatch_confirmation": "PUBLISH morphtree 2.2.0 TO PYPI"
   },
-  "remaining": [
-    "Owner transfer and new final commit containing publish-pypi.yml",
-    "Fresh six-profile test.yml CI on that new commit",
-    "Owner review of new run/attempt/BUILD_PROVENANCE.json hashes",
-    "PyPI preflight with upload disabled; no reuse of older commit references",
-    "Separate explicit PyPI dispatch and protected environment approval",
-    "Owner verification of actual official-index artifacts and installations"
-  ],
-  "repeated_public_test_executions": 1128,
-  "retained_native_test_executions": 432,
-  "schema": "MORPHTREE_DELIVERY_GATE_1",
-  "status": "NO_GO_PUBLICATION",
+  "qualified_pre_editorial_runtime_manifest_sha256": "42311b6c4138199fbda8bf2f041b68bc34e83721cb9dd3958cca247a5f0f5141",
+  "qualified_runtime_reference": "docs/PYPI_RUNTIME_REFERENCE.json",
+  "qualified_runtime_reference_status": "PRIVATE_6_PROFILE_CI_PASS_FOR_PRIOR_BYTES_NEW_EDITORIAL_REFERENCE_REVIEW_REQUIRED",
+  "release_ready": false,
+  "research_p9_owner_requirement": "SATISFIED_BY_EXPLICIT_REVISED_PROSPECTIVE_SCOPE_WITH_LIMITS_20261129_ORIGINAL_INCOMPLETE",
+  "runtime_manifest_sha256": "7ef11ef1b475138f45d11ffc8d5b912aad653ad5ef5b014eb2af5047774094d2",
+  "schema": "MORPHTREE_PRODUCT_QUALIFICATION_1",
+  "state": "FINAL_EDITORIAL_REVIEW_CANDIDATE",
   "testpypi_workflow": {
-    "artifact_approval": "Owner-reviewed Windows/Linux BUILD_PROVENANCE.json SHA-256 inputs",
-    "environment": "testpypi",
-    "official_PyPI": "HARD_BLOCKED",
     "prepared": true,
-    "publication_approved_by_preparation": false,
-    "required_reviewers": true,
-    "requires_same_verified_commit": true,
-    "requires_six_successful_CI_profiles": true,
-    "runtime_dispatch_confirmation": "PUBLISH morphtree 2.1.0 TO TESTPYPI",
-    "trusted_publishing": "OIDC;job-scoped id-token: write"
+    "publication_approved_by_preparation": false
   },
-  "training_evidence_distribution_version": "2.1.0",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "version_approved": true
 }

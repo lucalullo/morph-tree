@@ -45,8 +45,36 @@ def main(argv=None):
             v=decode_json_bytes(raw,LoadLimits(max_bytes=max(1,res.bytes_limit//12)+9),reserve=res.reserve)
             if positional:v=v['rows']
             x=_NamedRows(v['rows'],v['columns']) if type(v) is dict and set(v)=={'columns','rows'} else v
-            v={'prediction':m.predict(x).tolist()}
-            if m.task_!='regression':v['probabilities']=m.predict_proba(x).tolist()
+            v=_predict_document(m,x)
         print(json.dumps(v,ensure_ascii=False,allow_nan=False));return 0
     except (ValueError,TypeError,OSError,RuntimeError,ImportError,MemoryError) as e:p.exit(2,type(e).__name__+': '+str(e)+'\n')
+
+
+def _predict_document(model, rows):
+    if model.task_ == 'regression':
+        return {'prediction': model.predict(rows).tolist()}
+
+    from .scalable import _Scalable
+    if isinstance(model, _Scalable) and not hasattr(model, '_historical_model'):
+        from .prediction_output import prediction_array
+
+        probabilities = model.predict_proba(rows)
+        labels = prediction_array(model.classes_).tolist()
+        if model.task_ == 'binary':
+            # Keep the public binary decision at exactly 0.5.
+            choices = (probabilities[:, 1] >= .5).astype(int)
+        else:
+            choices = probabilities.argmax(axis=1)
+        return {
+            'prediction': [labels[index] for index in choices],
+            'probabilities': probabilities.tolist(),
+        }
+
+    # Historical artifacts delegate to their original prediction rules.
+    return {
+        'prediction': model.predict(rows).tolist(),
+        'probabilities': model.predict_proba(rows).tolist(),
+    }
+
+
 if __name__=='__main__':raise SystemExit(main())

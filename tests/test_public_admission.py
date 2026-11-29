@@ -1,12 +1,25 @@
 """Scalable public dispatch and metadata admission; no learner or tree fits."""
 from array import array
 import unittest
+from importlib.util import find_spec
 from unittest.mock import patch
 import morphtree
 from morphtree import scalable
 from morphtree.scalable_data import Resources,Table
 
 class PublicAdmission(unittest.TestCase):
+    @unittest.skipUnless(find_spec('sklearn'), 'scikit-learn is optional')
+    def test_clone_preserves_legacy_research_policy(self):
+        from sklearn.base import clone
+
+        operators = ('growth_policy:depthwise',)
+        model = morphtree.MorphTree.research(operators=operators, max_mutations=1)
+        duplicate = clone(model)
+        self.assertEqual(duplicate.mode, 'research')
+        self.assertEqual(duplicate.get_params()['max_mutations'], 1)
+        self.assertEqual(duplicate.get_params()['operators'], operators)
+        self.assertFalse(duplicate._evolving_program)
+
     def test_public_names_select_the_scalable_implementation(self):
         self.assertIs(morphtree.MorphTreeClassifier,scalable.MorphTreeClassifier)
         self.assertIs(morphtree.MorphTreeRegressor,scalable.MorphTreeRegressor)

@@ -1,136 +1,149 @@
-# Qualification — MorphTree 2.1.0
-2.1.0 is the owner-selected native package version. Local qualification does
-not establish package-index availability or publication approval.
-Learning implementation and C sources are identical to the frozen native092
-engine except package/API version literals and reviewed metadata. Separate RC
-installed checks and any new training are recorded in RELEASE_STATUS.json.
+# MorphTree 2.2.0 qualification
 
-Historical integrated lineage:Windowsx64 CPython3.12 three tasks at10,003×15,
-25,003×7,200,003×15;Windows3.13/3.14 and Ubuntu24.04WSL2x64/glibc2.39
-3.12–3.14 three tasks at25,003×7. These are retained results,not new RC fits.
-092 installed wheel/sdist and historical-model checks cover Windows/Linux
-3.12–3.14. SCIENCE099 ran45controlled pipelines across three synthetic
-distributions/three seeds; it did not establish general evolutionary superiority.
-REAL108 and PREDICTIVE110 are frozen stellar results. Capacity8 improved only
-the reported VALIDATION; four proposed structural changes all rolled back.
-OBSERVATION112 acquired two genuine OOF models/48trees with exact old pointloss;
-STARinM had low recall but no stable aggregate STARgradient bias in those folds.
-PREDICTIVE089 had incomplete preflight; subsequent checks do not repair it.
+MorphTree 2.2.0 remains a release candidate awaiting owner approval. The private final-package CI succeeded on six Windows/Linux CPython 3.12-3.14 profiles for source SHA-256 `1b81e95faf5c666f681f09fef4132eeb78dcc2412eaa7fe7f14c83d0e683f2d6` (run 46286171597). The later documentation reconciliation changes source/sdist bytes but not learning code. Fresh same-commit official CI and artifact review remain prerequisites to publication. [Machine-readable scope](RELEASE_STATUS.json) and [final reconciliation](FINAL_RELEASE_RECONCILIATION_20261129.md).
 
-Historical APIs,save/load,standalone,exports,refit and automatic backend have
-scoped LIVE evidence. Reuse depends on source identity; metadata-only version
-updates do not by themselves qualify a new physical fit. Fresh RC zero-fit
-checks must verify actual installed artifacts and historical models separately.
-Cross-OS tiny differences from CRT/glibc math.exp are known; exact comparisons
-use the same OS/interpreter. Million-row inference is a retained Windows3.12
-check,not million-row training. Compatible wheels need no compiler; sdist does.
+## Learning and structural evolution
 
-Unqualified:Python3.15,authentic macOS,other Linux/manylinux,Linux large training,
-million-row training,hosted Kaggle,arbitrary concurrent model mutation,universal
-accuracy or speed superiority. Local checks do not replace future hosted CI on
-the final transferred commit. Publication approval remains false.
+The public classifier and regressor screen Boost and Bag, diagnose the selected
+parent, train compatible structural mutations and compare them on SEARCH.
+The selected program is frozen before numerical Optuna and the configured
+refit. Automatic operators include Frontier with partitions32 and supported
+typed Boost-regression compositions. Genealogies retain acceptances, rollbacks
+and stop reasons.
 
-## Fresh RC116/RC117 completion
-Three default installedRCfits perOS,Windows3.12.10/UbuntuWSL23.12.3 completed.
-PerOS3calls,34fit including10OOF,6Optunatrials,291scalar trees. Weights,split
-programs,diagnoses,lineage,accept/rollback,probabilities and predictions are
-exact against retained same-OSPython2.1references. Every25003input row is
-accounted for in final refit;Optuna begins after freeze. Save/load,variants,
-score,recipe,training export and standalone inference passed. No reference
-retraining or tolerance relaxation. See RC_TRAINING_SUMMARY.json.
+The integrated Wine source check is complete on Windows x64, CPython 3.12.10,
+with the explicit Python backend. Screening selected Boost. Log-loss on 25
+SEARCH rows decreased from 0.239278 to 0.207830 with Frontier2 and to 0.187053
+with Frontier3. Both structural changes were accepted. After program freeze,
+both numerical trials completed; trial 1 selected 884 estimators with SEARCH
+log-loss 0.112189. Full refit on 106 SOURCE rows completed, with persistence,
+predictor export and qualified V2 trainer export. Five earlier components were
+reused and two new components (5,304 scalar trees) were trained. No EVAL
+targets were opened. See [Wine evidence](WINE_QUALIFICATION.json). This is a
+source-level integration check, not an independent predictive benchmark or
+qualification of the final installed wheel.
 
-Final source differences after these fits are qualification labels,documentation
-and corresponding test assertions only. Learning code and native binaries are
-unchanged;final artifact checks record that transfer explicitly. FreshRCtraining
-was NOT repeated on3.13/3.14:historical unchanged-engine evidence and freshRC
-installation/inference tests are identified separately.
+The runtime and its embedded manifests are byte-identical to the tested source.
+Historical assembly-status fields in those manifests describe their original
+review; this document and RELEASE_STATUS.json record the later Wine result.
 
-## Definitive2.1.0 version alignment
-RC116/RC117 were physically trained as3.0.0rc1. Their evidence is historical,
-not relabelled as new2.1.0 fits. This successor changes only two package/API
-version literals,identity metadata,tests and documentation. Learning code and
-C binaries remain unchanged. Fresh2.1.0 installs and any separately authorized
-training are recorded explicitly. Historical Python-only2.1.0 remains distinct.
+A separate synthetic regression run evaluated Frontier2 and Frontier3 after
+rollback from the same parent. Their SEARCH MSE values were 0.917631 and
+0.919498, against the parent's 0.917631. Both children were rejected.
+The final weights belonged to the retained parent. Structural execution and
+predictive improvement have separate evidence requirements.
 
-## Linux binary distribution audit
-Auditwheel6.8.2 found onlyGLIBC_2.2.5 versioned symbols fromlibc and no extra
-shared libraries to bundle. The repaired wheel carries manylinux platform tags,
-including manylinux2014/manylinux_2_17. File-by-file validation confirms identical
-MorphTree code and native ELF bytes:only WHEEL/RECORD container metadata changes.
-This is a binary ABI/symbol/ISA audit,not a new complete-pipeline qualification
-on older glibc or other Linux distributions. Actual runtime tests remain the
-documented Ubuntu24.04WSL2x86_64/Python3.12–3.14 profiles. No compiler is needed
-when installing the compatible precompiled wheel.
+## Preprocessing, classification and persistence
 
-Linux builders can install the development-only tools auditwheel==6.8.2,
-pyelftools==0.33,packaging==26.3,patchelf==0.19.1.0 into an isolated environment,
-along with build==1.3.0/hatchling==1.27.0,then run:
+Regression, binary and multiclass Python fits have exercised preprocessing,
+training, probabilities where applicable, numerical selection and refit.
+Changing only held-out features or labels preserved fold preprocessing and
+weights when the training family was fixed. Classification covered eight
+paired perturbations. Automatic screening kept the same family in five
+comparisons; controlled training-family references completed the remaining
+three. These results concern fold isolation within the tested profiles.
 
-    python -I -B tools/build_artifacts.py --manylinux
+Saved models retain the program, numerical settings, preprocessing, class
+order, weights, selected data role and genealogy. Recovery and deterministic
+cold restart have been verified on Windows Python. Continuation without
+recalculating training is outside the supported checkpoint contract.
 
-The build retains its raw wheel and audit logs in its owned temporary copy.
-It refuses repair if any code/library/other file payload changes;no new runtime
-dependency is added. Standard source builds still require a local C toolchain.
+Four application-interruption checks around replacement of a model and its
+CURRENT pointer recovered a complete old or new state. A simulated storage
+shortage and a truncated model preserved access to the previously selected
+weights. A resource refusal in the Python full-refit handler discarded the
+unfinished component and preserved the TRAIN parent. Physical power loss and
+a failure inside the native backend require separate qualification.
 
-## Fresh2.1.0 training completion
-VERSION121/122 each completed3installed facade calls,34native fits including
-10OOF,6trials and291scalar trees. All same-OS reference weights,predictions,
-probabilities,diagnostics and evolutionary decisions are exact. Binary accepts
-two successive generations,multiclass rolls back,regression accepts then rolls
-back. Optuna follows freeze;all25003input rows enter final refit. Save/load,
-variants,score,recipe,training exports and standalone inference pass.
-Final label-only successor changes qualification JSON/test assertions/documents,
-not learning code or compiled libraries;final installed checks bind that transfer.
-No new pipeline fits on3.13/3.14 are implied by their clean installation checks.
+## Refit and predictive limits
 
-## Public task API versus legacy admission
+Refit can change learned cuts, topology and weights while retaining the frozen
+learning program. It can improve or worsen external predictions.
 
-The public package exports the classes in `morphtree.scalable`; its final imports
-supersede the older task wrappers. The 2 MiB/65,536 TRAIN-row/128 encoded-feature
-checks in `api._new_user_session` belong to the separate legacy API. They do not
-limit the current public task classes. The large supervised comparisons called
-those public classes; their wrappers counted native fits, saved receipts and
-checked stop conditions while invoking the original learner. They did not remove
-input caps or replace preprocessing, selection or evolution.
+In the eight-person UCI 301 comparison, the evolved model's log-loss changed
+from 0.849059 before refit to 0.724983 afterwards. The static model changed
+from 0.744601 to 0.774732. The optional SOURCE guard retained both refits.
+The comparison reused exposed evaluation data and remains exploratory.
+The guard's empirical SOURCE rule provides no guarantee of future loss.
 
-## NumPy prediction boundary correction
+The experimental diagnostic ranking has not demonstrated the required
+predictive and economic benefit and is excluded from the default policy.
+Recorded negative and inconclusive results remain part of the evaluation.
 
-Public task prediction outputs now use NumPy arrays, including historical-model
-facades. Learning, splitting, diagnosis, acceptance, numerical tuning and C
-sources are unchanged. Qualification of this correction uses installed zero-fit
-comparisons against retained predictions, exact model packets and genealogy,
-both Python and native inference, serialization and explicit output formats.
-The previous LIVE runs remain historical training evidence; this correction does
-not claim new physical fits. Default dependency-free exports and CLI JSON retain
-their list/JSON contracts; explicit NumPy exports use output_format='numpy'.
+## Autonomous learning-algorithm export
 
-Completed supervised large training, zero-fit admission, metadata-only shape
-tests and ordinary unattended completion are different claims. No additional
-physical training was run for the inventory/documentation correction. See
-[the detailed resource guide](PUBLIC_API_LIMITS.md); retained LIVE evidence stays
-historical and conditional on unchanged runtime source identity.
+The V2 study verified 80 native/autonomous pairs across 36 ordinary, 24
+Frontier and 20 typed programs. It checked preprocessing, structure,
+parameters, weights, predictions and persistence. Classification also checked
+classes and probabilities. The registry contains 41 V2 parameter-family
+descriptors, alongside the historical exact profiles and three V1 contracts.
 
+The qualified V2 environment is 64-bit Windows with CPython 3.12.10,
+NumPy 2.5.4 and the explicit Python backend. Public export checks program,
+numerical and environment applicability. An unsupported trainer reports its
+reason for rejection. Exporting a fitted predictor and exporting a trainer
+are separate capabilities. [Export API](AUTONOMOUS_EXPORT.md)
 
-## Current public description
-The README revision authorized by the owner describes the native implementation and its measured
-limitations without declaring hosted CI or Kaggle qualification. README_REVIEW.md
-records the current source hash, metadata checks and remaining release gates.
-Historical RC labels and qualification records above identify their actual runs;
-they are not relabelled as newly executed final-package training.
+The exporter preserves the frozen learning rules. Adaptive discovery,
+numerical selection and the refit-selection policy remain part of MorphTree.
+The installed pre-editorial wheel and sdist completed 12 exact autonomous retrainings in the certified Windows Python 3.12 profile; 30 expected trainer refusals on other profiles were preserved. This does not expand the certificate.
 
-## CAPACITY132: completed physical training
+## Performance and benchmarks
 
-The installed RELEASE131 native wheel completed 54 complete fits: six datasets,
-three seeds and explicit capacities 2/4/8, on Windows x64 / CPython 3.12.10.
-All three tasks, native histogram use, final refit, OOF, Optuna after program
-freeze and 108 structural decisions (34 acceptances, 74 rollbacks) were recorded.
-Consumption was 980 native fits including 244 OOF, 108 trials and 4,172 scalar
-trees. All 54 models and validation assessments were frozen before TEST.
-See [the comparative results and limitations](CAPACITY.md). No automatic default
-changed and no causal evolutionary gain is inferred without a static control.
+Four matched public fits on one synthetic regression input produced identical
+programs, weights, decisions and predictions with the shared acquisition
+cache disabled, cold or warm. The warm fit reused all five components.
+Two uncached fits took 1.808 s wall. A cold fit, a warm fit and cache release
+took 1.693 s. Subtracting measured receipt I/O gives 1.406 s and 1.474 s.
+The net benefit is inconclusive in this small comparison.
 
-The subsequent README/documentation revision changes no runtime Python or C
-source, default or numerical rule. Its rebuilt artifacts require fresh packaging
-and installed software checks; it does not relabel CAPACITY132 as new Linux
-training or as a fresh fit of a differently named artifact. Runtime equivalence
-and artifact hashes are recorded separately in the local delivery report.
+The preliminary benchmark contains 36 results from four real datasets and
+nine methods. Those measurements belong to the earlier reference candidate.
+The current direct comparison completed all 1,488 terminal slots, including
+1,462 successful scores, on 248 allocations from 127 sources. The 26 remaining
+MorphTree cases were blocked by grouped split/OOF constraints. The direct
+comparison is exploratory, with no independent EVAL and no external tuning.
+A later prospective P9 campaign with ten methods froze 2,626 of 3,370
+planned main model slots, scored EVAL on 285 eligible allocations and
+obtained 234 complete all-ten comparisons. It verified 240 autonomous A
+parities and 72 B retrainings. CatBoost ranked first by mean rank; the
+new MorphTree did not establish a systematic advantage over the static
+parent or prior MorphTree. Another 44 fits failed the split/OOF gate, and
+700 planned main slots were ineligible for input/forward-OOF/lag reasons.
+This is **not completion of the original P9**. The owner expressly closed the prospective study **with declared limitations** on 2026-11-29, revising the scientific release criterion without relabelling the unfinished historical experiment as complete.
+[Methodology and results](../BENCHMARKS.md) · [Prospective evaluation scope](../benchmarks/P9_SCOPE.md)
+
+## Environments and release checks
+
+Six hosted x86-64 profiles passed the wheel and rebuilt-from-sdist checks.
+Each used 76 tests twice per artifact type (304 test executions per profile):
+1,824/1,824 total. The package campaign also completed 36 C fits, six Python
+reference fits and 12 exact standalone retrainings, with 30 expected trainer
+export refusals. The C fits used one Optuna trial and synthetic fixtures for
+regression, binary and multiclass. Standalone predictor parity and persistence
+were checked. The earlier separate Windows native gate passed 57/57; the
+Linux Docker zero-fit campaign passed 456/456. These are different campaigns,
+not independent performance trials.
+
+| Platform | CPython | Wheel / sdist |
+|---|---|---|
+| Windows Server 2025 x64 | 3.12.10, 3.13.17, 3.14.10 | PASS |
+| Hosted Linux x86-64, glibc 2.39 | 3.12.16, 3.13.18, 3.14.10 | PASS |
+
+The manylinux audit of the input Linux wheel preserved its package and ELF
+payload; it is not a runtime test on every older libc. The host Windows 11
+Smart App Control policy and Windows Sandbox blocked native components;
+qualification on an authorized hosted runner did not change those policies.
+See [package evidence](PACKAGE_QUALIFICATION_20261129.json) for exact input,
+rebuilt and audited artifact hashes, environments and scope. The test suite
+was corrected to require refusal of trainer export from an artificial model
+without a freeze receipt; no runtime change was made. Private CI run 46286171597 subsequently qualified the updated README and distributions on the pinned 214-file source. This further documentation-only reconciliation changes the sdist source identity, so a fresh final-commit build and official hosted CI remain required. No publication is authorized.
+
+## Evidence inherited from earlier releases
+
+| Record | Executed scope |
+|---|---|
+| [RC training](RC_TRAINING_SUMMARY.json) | Six installed fits across Windows x64 and Ubuntu 24.04 WSL2 with CPython 3.12. |
+| [2.1.0 training](TRAINING_SUMMARY210.json) | Regression, binary and multiclass on Windows and Linux, with numerical trials and native training. |
+| [Capacity comparison](CAPACITY.md) | Historical 2.1.0 comparison of two, four and eight rounds across six datasets and three seeds. |
+| [Linux wheel audit](LINUX_WHEEL_AUDIT.json) | Historical symbol and payload audit. Whole-pipeline support depends on the recorded runtime profile. |

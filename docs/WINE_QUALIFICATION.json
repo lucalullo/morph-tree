@@ -1,0 +1,61 @@
+{
+  "cpu_seconds_residual_including_supervision": 258.828125,
+  "environment": {
+    "backend": "Python",
+    "os": "Windows x64",
+    "python": "3.12.10"
+  },
+  "evaluation_target_reads": 0,
+  "evidence_sha256": {
+    "CLOSED.json": "3c841fa08d1e3911f59918810fd4dc3ba5c74367d01daa4b90f12725dc441347",
+    "EVENTS.jsonl": "4c6331272612554e662c8dfa8376cb6f08285c88df415fcbd92a3e858b0c14eb",
+    "EXPORT_GATE.json": "212f85b0df13d4f671bf61b4528a9637e367b20beadb1e7da4572c293e9f83ca",
+    "RESULT.json": "02b123f0ae70af8aadf166a428cb375c3200d6d78b083b7e69c8099e1ed8d564",
+    "RETURNED_REPORT.json": "a1053bc7b8261dec562a0d38b7dc24067c59cc6bd81d4272a8425b4d62966b89",
+    "algorithm.py": "168f996bd22af95abb4fb1a71f96bf1760c53b17d57cff780ac0f8e6677bfc3c",
+    "predictor.py": "8f1ae524a14cabe52231bc42ed3cf86a268c035faa3dd563fe5a886a0b900aa8",
+    "selected.json": "06157891a0abb7e9223baef29b47c47d7c2c39bb565a3204e01a43d8462c5c91"
+  },
+  "final_active_processes": 0,
+  "final_distribution_artifacts_qualified": false,
+  "frozen_before_numeric": true,
+  "independent_evaluation": null,
+  "new_oof_fits": 0,
+  "new_scalar_trees": 5304,
+  "new_training_components": 2,
+  "observed_job_private_commit_peak_bytes": 85295104,
+  "optuna_trials_completed": 2,
+  "predictor_exported": true,
+  "refit_full": true,
+  "reused_components": 5,
+  "reused_scalar_trees": 3291,
+  "rows": {
+    "features": 13,
+    "fit": 81,
+    "refit": 106,
+    "search": 25
+  },
+  "runtime_manifest_sha256": "42311b6c4138199fbda8bf2f041b68bc34e83721cb9dd3958cca247a5f0f5141",
+  "schema": "MORPHTREE_WINE_SOURCE_QUALIFICATION_1",
+  "scope": "Integrated public fit with verified replay of five completed components, then genuine second numerical trial and full refit. Internal selection only; no independent evaluation.",
+  "search_log_loss": {
+    "Frontier2": 0.20783028834215614,
+    "Frontier3": 0.1870534811177448,
+    "optuna_trial_0": 0.18867832200355725,
+    "optuna_trial_1": 0.11218850531683429,
+    "parent": 0.23927774938855367
+  },
+  "selected_family": "Boost",
+  "selected_parameters": {
+    "l2": 1.3086408823967992,
+    "max_depth": 3,
+    "max_leaves": 5,
+    "n_estimators": 884
+  },
+  "selected_program": "Frontier3",
+  "status": "PASS_WINE_PUBLIC_POST_FREEZE_OPTUNA_AND_REFIT",
+  "trainer_export_contract": "V2 Frontier",
+  "trainer_exported": true,
+  "version": "2.2.0",
+  "wall_seconds_residual_including_supervision": 254.64477829999942
+}

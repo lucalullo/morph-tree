@@ -22,6 +22,15 @@ class Publishing(unittest.TestCase):
         self.environment=dict(name='testpypi',protection_rules=[dict(type='required_reviewers',reviewers=[dict(type='User')])])
     def tearDown(self):self.network.stop();self.temp.cleanup()
     def origin(self):return gate.validate_origin(self.run,self.jobs,self.artifacts,self.environment,COMMIT,123,1)
+    def test_pending_distribution_blocks_publication(self):
+        root=self.fixture()
+        status=gate.read(root/'docs/RELEASE_STATUS.json')
+        status.update(current_distribution_training_verified=False,
+                      local_technical_status='QUALIFICATION_PENDING')
+        (root/'docs/RELEASE_STATUS.json').write_text(json.dumps(status),encoding='utf8')
+        with self.assertRaisesRegex(ValueError,'qualification mismatch'):
+            gate.require_policy('testpypi',gate.VERSION,root)
+
     def test_success_origin(self):self.assertTrue(self.origin()['required_reviewers_verified'])
     def test_reject_wrong_run_source_or_attempt(self):
         for field,value in [('id',124),('run_attempt',2),('head_sha','b'*40),('head_branch','feature'),('path','.github/workflows/other.yml'),('event','pull_request'),('status','in_progress'),('conclusion','failure')]:
@@ -63,21 +72,21 @@ class Publishing(unittest.TestCase):
     def test_index_404_only(self):
         def absent(url):raise urllib.error.HTTPError(url,404,'Not Found',{},None)
         self.assertTrue(gate.require_version_absent(absent)['absent'])
-        with self.assertRaises(ValueError):gate.require_version_absent(lambda url:{'info':{'version':'2.1.0'}})
+        with self.assertRaises(ValueError):gate.require_version_absent(lambda url:{'info':{'version':'2.2.0'}})
         for code in (401,403,429,500):
             def failed(url):raise urllib.error.HTTPError(url,code,'Unavailable',{},None)
             with self.assertRaises(urllib.error.HTTPError):gate.require_version_absent(failed)
         with self.assertRaises(TimeoutError):gate.require_version_absent(lambda url:(_ for _ in ()).throw(TimeoutError()))
     def test_no_redirect_or_token_forwarding(self):
         with self.assertRaises(ValueError):gate.NoRedirect().redirect_request(None,None,None,None,None,None)
-        with self.assertRaises(ValueError):gate.get_json('https://test.pypi.org/pypi/morphtree/2.1.0/json','fake')
+        with self.assertRaises(ValueError):gate.get_json('https://test.pypi.org/pypi/morphtree/2.2.0/json','fake')
         with self.assertRaises(ValueError):gate.get_json('https://example.invalid/')
     def fixture(self):
         root=self.root/'project';(root/'tools').mkdir(parents=True);(root/'docs').mkdir()
         (root/'README.md').write_bytes(b'# MorphTree\n\nExact approved description.\n')
-        (root/'pyproject.toml').write_text('[project]\nname="morphtree"\nversion="2.1.0"\nreadme={file="README.md",content-type="text/markdown"}\n',encoding='utf8')
+        (root/'pyproject.toml').write_text('[project]\nname="morphtree"\nversion="2.2.0"\nreadme={file="README.md",content-type="text/markdown"}\n',encoding='utf8')
         (root/'tools/check_distribution.py').write_bytes((ROOT/'tools/check_distribution.py').read_bytes())
-        status=dict(version='2.1.0',version_approved=True,current_distribution_training_verified=True,local_technical_status='GO_SCOPED_LOCAL_DELIVERY',publication_approved=False,pypi_upload_enabled=False,testpypi_workflow=dict(prepared=True))
+        status=dict(version='2.2.0',version_approved=True,current_distribution_training_verified=True,local_technical_status='GO_SCOPED_LOCAL_DELIVERY',publication_approved=False,pypi_upload_enabled=False,testpypi_workflow=dict(prepared=True))
         (root/'docs/RELEASE_STATUS.json').write_text(json.dumps(status),encoding='utf8')
         source={p.relative_to(root).as_posix():gate.sha(p) for p in root.rglob('*') if p.is_file()}
         gate.publish(root/'SOURCE_MANIFEST.json',dict(files=source))
@@ -85,34 +94,34 @@ class Publishing(unittest.TestCase):
     def buildset(self,root,system):
         folder=self.root/system;folder.mkdir()
         tag='win_amd64' if system=='Windows' else 'manylinux_2_17_x86_64'
-        wheel=folder/('morphtree-2.1.0-py3-none-'+tag+'.whl')
-        metadata=b'Metadata-Version: 2.4\nName: morphtree\nVersion: 2.1.0\nDescription-Content-Type: text/markdown\n\n'+(root/'README.md').read_bytes()
+        wheel=folder/('morphtree-2.2.0-py3-none-'+tag+'.whl')
+        metadata=b'Metadata-Version: 2.4\nName: morphtree\nVersion: 2.2.0\nDescription-Content-Type: text/markdown\n\n'+(root/'README.md').read_bytes()
         with zipfile.ZipFile(wheel,'w') as z:
-            z.writestr('morphtree-2.1.0.dist-info/METADATA',metadata)
+            z.writestr('morphtree-2.2.0.dist-info/METADATA',metadata)
             z.writestr('morphtree/_experimental/manifest.json',json.dumps(dict(public_description=dict(README_sha256=gate.sha(root/'README.md')))))
-        sdist=folder/'morphtree-2.1.0.tar.gz'
+        sdist=folder/'morphtree-2.2.0.tar.gz'
         with tarfile.open(sdist,'w:gz') as t:
             for p in sorted(root.rglob('*')):
                 if p.is_file():
-                    data=p.read_bytes();entry=tarfile.TarInfo('morphtree-2.1.0/'+p.relative_to(root).as_posix());entry.size=len(data);entry.mode=0o644 if system=='Windows' else 0o755;t.addfile(entry,io.BytesIO(data))
-            entry=tarfile.TarInfo('morphtree-2.1.0/PKG-INFO');entry.size=len(metadata);t.addfile(entry,io.BytesIO(metadata))
+                    data=p.read_bytes();entry=tarfile.TarInfo('morphtree-2.2.0/'+p.relative_to(root).as_posix());entry.size=len(data);entry.mode=0o644 if system=='Windows' else 0o755;t.addfile(entry,io.BytesIO(data))
+            entry=tarfile.TarInfo('morphtree-2.2.0/PKG-INFO');entry.size=len(metadata);t.addfile(entry,io.BytesIO(metadata))
         env=dict(GITHUB_SHA=COMMIT,GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_REF='refs/heads/main',GITHUB_WORKFLOW_REF=gate.REPOSITORY+'/.github/workflows/test.yml@refs/heads/main',GITHUB_REPOSITORY=gate.REPOSITORY,GITHUB_RUN_ID='123',GITHUB_RUN_ATTEMPT='1',RUNNER_OS=system)
         value=producer.manifest(env,[wheel,sdist],root,platform=system,python='3.12')
         gate.publish(folder/'BUILD_PROVENANCE.json',value)
         return folder,gate.sha(folder/'BUILD_PROVENANCE.json')
     def test_production_hard_block_even_with_global_go(self):
-        root=self.fixture();gate.require_policy('testpypi','2.1.0',root)
-        with self.assertRaises(ValueError):gate.require_policy('pypi','2.1.0',root)
+        root=self.fixture();gate.require_policy('testpypi','2.2.0',root)
+        with self.assertRaises(ValueError):gate.require_policy('pypi','2.2.0',root)
         with self.assertRaises(ValueError):gate.require_policy('testpypi','3.0.0',root)
-        self.assertFalse(gate.version_allowed('2.1.0','pypi'))
+        self.assertFalse(gate.version_allowed('2.2.0','pypi'))
         with patch.object(sys,'argv',['publish_reviewed.py','--target','pypi']),self.assertRaisesRegex(SystemExit,'hard-blocked'):gate.main()
         with patch.object(sys,'argv',['publish_reviewed.py']),self.assertRaisesRegex(SystemExit,'verification-only'):gate.main()
     def test_valid_platform_sources_and_explicit_canonical_sdist(self):
         root=self.fixture();windows,wsha=self.buildset(root,'Windows');linux,lsha=self.buildset(root,'Linux')
-        self.assertNotEqual(gate.sha(windows/'morphtree-2.1.0.tar.gz'),gate.sha(linux/'morphtree-2.1.0.tar.gz'))
+        self.assertNotEqual(gate.sha(windows/'morphtree-2.2.0.tar.gz'),gate.sha(linux/'morphtree-2.2.0.tar.gz'))
         value=gate.prepare_bundle(windows,linux,wsha,lsha,self.origin(),self.root/'approved',root)
         self.assertEqual(len(value['files']),3)
-        self.assertEqual(value['files']['morphtree-2.1.0.tar.gz'],gate.sha(windows/'morphtree-2.1.0.tar.gz'))
+        self.assertEqual(value['files']['morphtree-2.2.0.tar.gz'],gate.sha(windows/'morphtree-2.2.0.tar.gz'))
         with self.assertRaises(FileExistsError):gate.prepare_bundle(windows,linux,wsha,lsha,self.origin(),self.root/'approved',root)
     def test_reject_unapproved_manifest_artifact_and_extra_file(self):
         root=self.fixture();folder,pin=self.buildset(root,'Windows');origin=self.origin()
@@ -161,9 +170,9 @@ class Workflow(unittest.TestCase):
         code=workflow['jobs']['publish-testpypi']['steps'][-2]['run']
         with tempfile.TemporaryDirectory() as temporary:
             folder=Path(temporary);packages=folder/'reviewed/packages';packages.mkdir(parents=True)
-            names=['morphtree-2.1.0-py3-none-win_amd64.whl','morphtree-2.1.0-py3-none-manylinux_2_17_x86_64.whl','morphtree-2.1.0.tar.gz']
+            names=['morphtree-2.2.0-py3-none-win_amd64.whl','morphtree-2.2.0-py3-none-manylinux_2_17_x86_64.whl','morphtree-2.2.0.tar.gz']
             for name in names:(packages/name).write_bytes(name.encode())
-            receipt=dict(schema='MORPHTREE_TESTPYPI_APPROVAL_1',repository=gate.REPOSITORY,commit=COMMIT,build_run_id=123,build_run_attempt=1,target='testpypi',version='2.1.0',repository_url=gate.TESTPYPI,files={name:gate.sha(packages/name) for name in names})
+            receipt=dict(schema='MORPHTREE_TESTPYPI_APPROVAL_1',repository=gate.REPOSITORY,commit=COMMIT,build_run_id=123,build_run_attempt=1,target='testpypi',version='2.2.0',repository_url=gate.TESTPYPI,files={name:gate.sha(packages/name) for name in names})
             path=folder/'reviewed/APPROVED.json';path.write_text(json.dumps(receipt),encoding='utf8')
             env=dict(REQUESTED='true',APPROVAL=gate.CONFIRMATION,APPROVED_MANIFEST_SHA256=gate.sha(path),GITHUB_REPOSITORY=gate.REPOSITORY,GITHUB_SHA=COMMIT,REVIEWED_COMMIT=COMMIT,REVIEWED_RUN='123',REVIEWED_ATTEMPT='1')
             def execute(updates=None,error=404):
@@ -209,9 +218,11 @@ class Workflow(unittest.TestCase):
                 if step.get('shell')=='python':ast.parse(step['run'])
         text=(ROOT/'.github/workflows/publish.yml').read_text('utf8')
         self.assertNotIn('secrets.',text);self.assertNotIn('twine upload',text)
-        handoff=(ROOT/'docs/LOCAL_HANDOFF.md').read_text('utf8')
-        self.assertIn('PUBLISHING.md',handoff);self.assertIn('pypi_upload_enabled=false',handoff)
-        self.assertNotIn('fails closed while RELEASE_STATUS.json',handoff)
+        publishing=(ROOT/'release/PUBLISHING.md').read_text('utf8')
+        self.assertIn('RELEASE_CHECKLIST.md',publishing)
+        status=gate.read(ROOT/'docs/RELEASE_STATUS.json')
+        self.assertFalse(status['pypi_upload_enabled'])
+        self.assertFalse(status['publication_approved'])
     def test_provenance_emitted_after_metadata_and_tests(self):
         workflow=yaml.load((ROOT/'.github/workflows/test.yml').read_text('utf8'),Loader=yaml.BaseLoader)
         job=workflow['jobs']['scoped-zero-fit'];self.assertEqual(job['name'],'zero-fit-${{ matrix.os }}-${{ matrix.python }}')

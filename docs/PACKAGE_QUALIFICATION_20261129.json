@@ -1,0 +1,230 @@
+{
+  "autonomous_fits": 12,
+  "ci_commit": "7e3acb717094bcfffde5aa03d2109ee35b6aac90",
+  "ci_run_id": "46263350730",
+  "input_sha256": {
+    "morphtree-2.2.0-py3-none-linux_x86_64.whl": "afd1682989854a23bbfa6325b0332b799979d97ad29dc27699cab60920282b5b",
+    "morphtree-2.2.0-py3-none-win_amd64.whl": "6ab090cdb81dd55bac87117668d99ea9e0685ecf0df2a560f08d3994a17fa4bc",
+    "morphtree-2.2.0.tar.gz": "cccee852109f19379838b3138e13d53e1769fd7bc74e103df34308d481063c9e"
+  },
+  "linux_audit_scope": "Audited package/ELF payload unchanged. Runtime observed on hosted glibc 2.39 and separately the recorded Docker profiles; no execution claim for all older glibc systems.",
+  "native_fits": 36,
+  "profiles": [
+    {
+      "audit": {
+        "native_sha256": "5b982b2d9061fec122b79ccfdb84345bf0369279b96aefafa9fcc5c16ee1019c",
+        "sha256": "fdd8065ffa92f44298691d8babb554d08177bcddbf601400ed5a839f340a2d57",
+        "status": "PASS_UNCHANGED_PAYLOAD",
+        "wheel": "morphtree-2.2.0-py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl"
+      },
+      "os": "linux",
+      "python": "3.12.16",
+      "status": "PASS_PACKAGE_PROFILE",
+      "summary_sha256": "81e0d3b8c0a496f1aca1df508231e43852a72099a18abd435ea93b75a1bb1024",
+      "system": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "variants": {
+        "sdist": {
+          "artifact": "morphtree-2.2.0-py3-none-linux_x86_64.whl",
+          "native_fits": 3,
+          "native_sha256": "5b982b2d9061fec122b79ccfdb84345bf0369279b96aefafa9fcc5c16ee1019c",
+          "python_reference_fits": 0,
+          "sha256": "0f8e3d29bea13e3f26330f524213d589a39e43375255ebb52d7e264788819126",
+          "trainer_outcomes": {
+            "EXPECTED_REFUSAL": 3
+          },
+          "zero_fit_test_executions": 152
+        },
+        "wheel": {
+          "artifact": "morphtree-2.2.0-py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl",
+          "native_fits": 3,
+          "native_sha256": "5b982b2d9061fec122b79ccfdb84345bf0369279b96aefafa9fcc5c16ee1019c",
+          "python_reference_fits": 0,
+          "sha256": "fdd8065ffa92f44298691d8babb554d08177bcddbf601400ed5a839f340a2d57",
+          "trainer_outcomes": {
+            "EXPECTED_REFUSAL": 3
+          },
+          "zero_fit_test_executions": 152
+        }
+      }
+    },
+    {
+      "audit": {
+        "native_sha256": "5b982b2d9061fec122b79ccfdb84345bf0369279b96aefafa9fcc5c16ee1019c",
+        "sha256": "4d79d7a75fdf788cae1fba71eaa39d745f79e944af61b3c3db1d7dabf1737714",
+        "status": "PASS_UNCHANGED_PAYLOAD",
+        "wheel": "morphtree-2.2.0-py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl"
+      },
+      "os": "linux",
+      "python": "3.13.18",
+      "status": "PASS_PACKAGE_PROFILE",
+      "summary_sha256": "7745f2079dd0f6aaf9a702045aa42bf4a4bca345db8f8dcff31c64e9a39b58a2",
+      "system": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "variants": {
+        "sdist": {
+          "artifact": "morphtree-2.2.0-py3-none-linux_x86_64.whl",
+          "native_fits": 3,
+          "native_sha256": "5b982b2d9061fec122b79ccfdb84345bf0369279b96aefafa9fcc5c16ee1019c",
+          "python_reference_fits": 0,
+          "sha256": "0f8e3d29bea13e3f26330f524213d589a39e43375255ebb52d7e264788819126",
+          "trainer_outcomes": {
+            "EXPECTED_REFUSAL": 3
+          },
+          "zero_fit_test_executions": 152
+        },
+        "wheel": {
+          "artifact": "morphtree-2.2.0-py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl",
+          "native_fits": 3,
+          "native_sha256": "5b982b2d9061fec122b79ccfdb84345bf0369279b96aefafa9fcc5c16ee1019c",
+          "python_reference_fits": 0,
+          "sha256": "4d79d7a75fdf788cae1fba71eaa39d745f79e944af61b3c3db1d7dabf1737714",
+          "trainer_outcomes": {
+            "EXPECTED_REFUSAL": 3
+          },
+          "zero_fit_test_executions": 152
+        }
+      }
+    },
+    {
+      "audit": {
+        "native_sha256": "5b982b2d9061fec122b79ccfdb84345bf0369279b96aefafa9fcc5c16ee1019c",
+        "sha256": "e35e917dca63de136f274fe8ad08c77ef513f7de8e9218485cc692fbcb9872ca",
+        "status": "PASS_UNCHANGED_PAYLOAD",
+        "wheel": "morphtree-2.2.0-py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl"
+      },
+      "os": "linux",
+      "python": "3.14.10",
+      "status": "PASS_PACKAGE_PROFILE",
+      "summary_sha256": "a6266b8e4db2ee367a88afa2fc379fe9c217ce198ea4bc149a56731c0c24659d",
+      "system": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "variants": {
+        "sdist": {
+          "artifact": "morphtree-2.2.0-py3-none-linux_x86_64.whl",
+          "native_fits": 3,
+          "native_sha256": "5b982b2d9061fec122b79ccfdb84345bf0369279b96aefafa9fcc5c16ee1019c",
+          "python_reference_fits": 0,
+          "sha256": "0f8e3d29bea13e3f26330f524213d589a39e43375255ebb52d7e264788819126",
+          "trainer_outcomes": {
+            "EXPECTED_REFUSAL": 3
+          },
+          "zero_fit_test_executions": 152
+        },
+        "wheel": {
+          "artifact": "morphtree-2.2.0-py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl",
+          "native_fits": 3,
+          "native_sha256": "5b982b2d9061fec122b79ccfdb84345bf0369279b96aefafa9fcc5c16ee1019c",
+          "python_reference_fits": 0,
+          "sha256": "e35e917dca63de136f274fe8ad08c77ef513f7de8e9218485cc692fbcb9872ca",
+          "trainer_outcomes": {
+            "EXPECTED_REFUSAL": 3
+          },
+          "zero_fit_test_executions": 152
+        }
+      }
+    },
+    {
+      "audit": null,
+      "os": "windows",
+      "python": "3.12.10",
+      "status": "PASS_PACKAGE_PROFILE",
+      "summary_sha256": "2c99f26ee01a8879a9eeece977e78c7c38367180eef728d7a96f12347df7dde5",
+      "system": "Windows-2025Server-10.0.26100-SP0",
+      "variants": {
+        "sdist": {
+          "artifact": "morphtree-2.2.0-py3-none-win_amd64.whl",
+          "native_fits": 3,
+          "native_sha256": "4be5aa27fcb2563dd7a430b84036d2a920ad3e64949425a06b442ff20b83c6d2",
+          "python_reference_fits": 3,
+          "sha256": "e7dd1611ec2b5bf54cf164df2ae45087fa923459f320a0445905577580dc5838",
+          "trainer_outcomes": {
+            "EXPORTED_AND_RETRAINED_EXACT": 6
+          },
+          "zero_fit_test_executions": 152
+        },
+        "wheel": {
+          "artifact": "morphtree-2.2.0-py3-none-win_amd64.whl",
+          "native_fits": 3,
+          "native_sha256": "1c577f636a74d873942d31ab81a1278eda8096252531c52520d00db2471d2a14",
+          "python_reference_fits": 3,
+          "sha256": "6ab090cdb81dd55bac87117668d99ea9e0685ecf0df2a560f08d3994a17fa4bc",
+          "trainer_outcomes": {
+            "EXPORTED_AND_RETRAINED_EXACT": 6
+          },
+          "zero_fit_test_executions": 152
+        }
+      }
+    },
+    {
+      "audit": null,
+      "os": "windows",
+      "python": "3.13.17",
+      "status": "PASS_PACKAGE_PROFILE",
+      "summary_sha256": "c6e6ca643de2cc3a9085b65076e7d3e3cb48708e1c953e4acb4529bfd12a2d9c",
+      "system": "Windows-2025Server-10.0.26100-SP0",
+      "variants": {
+        "sdist": {
+          "artifact": "morphtree-2.2.0-py3-none-win_amd64.whl",
+          "native_fits": 3,
+          "native_sha256": "4be5aa27fcb2563dd7a430b84036d2a920ad3e64949425a06b442ff20b83c6d2",
+          "python_reference_fits": 0,
+          "sha256": "e7dd1611ec2b5bf54cf164df2ae45087fa923459f320a0445905577580dc5838",
+          "trainer_outcomes": {
+            "EXPECTED_REFUSAL": 3
+          },
+          "zero_fit_test_executions": 152
+        },
+        "wheel": {
+          "artifact": "morphtree-2.2.0-py3-none-win_amd64.whl",
+          "native_fits": 3,
+          "native_sha256": "1c577f636a74d873942d31ab81a1278eda8096252531c52520d00db2471d2a14",
+          "python_reference_fits": 0,
+          "sha256": "6ab090cdb81dd55bac87117668d99ea9e0685ecf0df2a560f08d3994a17fa4bc",
+          "trainer_outcomes": {
+            "EXPECTED_REFUSAL": 3
+          },
+          "zero_fit_test_executions": 152
+        }
+      }
+    },
+    {
+      "audit": null,
+      "os": "windows",
+      "python": "3.14.10",
+      "status": "PASS_PACKAGE_PROFILE",
+      "summary_sha256": "0ffcc3ab38068cd6008308051159e091e5b06bf9bb75ec29ceefbda6b88db526",
+      "system": "Windows-2025Server-10.0.26100-SP0",
+      "variants": {
+        "sdist": {
+          "artifact": "morphtree-2.2.0-py3-none-win_amd64.whl",
+          "native_fits": 3,
+          "native_sha256": "4be5aa27fcb2563dd7a430b84036d2a920ad3e64949425a06b442ff20b83c6d2",
+          "python_reference_fits": 0,
+          "sha256": "00eeecdccc96905b575ea07379cec40b15bca89677ec25e90033581b08d5c4ac",
+          "trainer_outcomes": {
+            "EXPECTED_REFUSAL": 3
+          },
+          "zero_fit_test_executions": 152
+        },
+        "wheel": {
+          "artifact": "morphtree-2.2.0-py3-none-win_amd64.whl",
+          "native_fits": 3,
+          "native_sha256": "1c577f636a74d873942d31ab81a1278eda8096252531c52520d00db2471d2a14",
+          "python_reference_fits": 0,
+          "sha256": "6ab090cdb81dd55bac87117668d99ea9e0685ecf0df2a560f08d3994a17fa4bc",
+          "trainer_outcomes": {
+            "EXPECTED_REFUSAL": 3
+          },
+          "zero_fit_test_executions": 152
+        }
+      }
+    }
+  ],
+  "python_reference_fits": 6,
+  "runtime_manifest_sha256": "42311b6c4138199fbda8bf2f041b68bc34e83721cb9dd3958cca247a5f0f5141",
+  "schema": "MORPHTREE_220_PACKAGE_QUALIFICATION_PUBLIC_1",
+  "scope": "Pre-editorial qualified artifacts, synthetic technical fixtures; exact new release distributions still require review and final build checks. No fresh scientific claim.",
+  "source_archive_sha256": "482cb9b700f8245662df7b41ae8f9542847b6c9dceef0fb21c99aa1099259031",
+  "source_manifest_sha256": "54feb4eb3b660483be6d85d11b9e1428a111f27d0a8353ae237ee9df076aff4d",
+  "trainer_expected_refusals": 30,
+  "windows_application_control": "Windows Server 2025 hosted runner passed. Host Windows 11 Smart App Control and its Sandbox refused unsigned native components; no policy change.",
+  "zero_fit_test_executions": 1824
+}

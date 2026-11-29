@@ -1,8 +1,9 @@
-"""MorphTree 2.1.0 tabular workflow. Importing does not train.
+"""MorphTree 2.2.0 tabular workflow. Importing does not train.
 
 Install with pip install morphtree. See docs/INSTALLATION.md for supported profiles.
 Callers provide their training data and matching prediction features.
 The returned model retains evolution, final default Optuna, and full-input refit.
+Normal fit uses operators='auto', with applicability checks and rollback.
 """
 from morphtree import MorphTreeClassifier, MorphTreeRegressor
 
@@ -33,3 +34,15 @@ def inspect_model(model):
         'variants': model.available_variants(),
         'cost': model.cost_report(),
     }
+
+
+def export_predictor_and_algorithm(model, predictor_path, algorithm_path):
+    """Export existing weights and the qualified frozen learning implementation.
+
+    This function performs no training. The generated algorithm uses NumPy and
+    the standard library, without MorphTree or Optuna. Unsupported/unqualified
+    programs raise ValueError from export_algorithm; the gate is not bypassed.
+    """
+    predictor = model.export_python(predictor_path)
+    algorithm = model.export_algorithm(algorithm_path)
+    return {'predictor': predictor, 'algorithm': algorithm}

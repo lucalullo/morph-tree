@@ -64,16 +64,21 @@ class SklearnView:
         return self
     def predict(self,X):
         if not self.estimator.__sklearn_is_fitted__():raise RuntimeError('Not fitted')
-        resources=self.estimator._resources()
-        resources.reserve(Input(X).n*64,'Native prediction list plus sklearn output array')
-        values=self.estimator.predict(X);resources.check()
-        return values
+        if '_historical_model'in self.estimator.__dict__:
+            # Historical decoder delegation keeps its original outer budget;
+            # it does not necessarily use the current facade's inference path.
+            resources=self.estimator._resources()
+            resources.reserve(Input(X).n*64,'Native prediction list plus sklearn output array')
+            values=self.estimator.predict(X);resources.check();return values
+        # The native facade already returns and admits the final NumPy array.
+        # No second list/array or independent operation context is created here.
+        return self.estimator.predict(X)
     @_ClassifierMethod
     def predict_proba(self,X):
-        import numpy as np
         if not self.estimator.__sklearn_is_fitted__():raise RuntimeError('Not fitted')
-        resources=self.estimator._resources()
-        resources.reserve(Input(X).n*(len(self.estimator.classes_)*48+64),'Native probability rows plus sklearn output array')
-        values=self.estimator.predict_proba(X);resources.check()
-        return values
+        if '_historical_model'in self.estimator.__dict__:
+            resources=self.estimator._resources()
+            resources.reserve(Input(X).n*(len(self.estimator.classes_)*48+64),'Native probability rows plus sklearn output array')
+            values=self.estimator.predict_proba(X);resources.check();return values
+        return self.estimator.predict_proba(X)
     def score(self,X,y):return self.estimator.score(X,y)
