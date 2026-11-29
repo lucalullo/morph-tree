@@ -26,7 +26,7 @@
     "morphtree/_experimental/facade.py": "16a4b7c2dd29d6f3b3c5d0049104d4c9872ecb0e3db2a976b204a1ed9f59bf78",
     "morphtree/_experimental/integrated.py": "ccaa9ac5441897492d55ce94b47ead55338274ae1b9127ef9a78e23711311e37",
     "morphtree/_experimental/learning.py": "e2e7b68cc27a94451bcc4efa57f9c78d0b8dc3104088a26007a112c255e505c6",
-    "morphtree/_experimental/manifest.json": "ada9f625481052d32d4aff70d8fdbb62d5c8533a05dddbf6acd679dd8d933b2f",
+    "morphtree/_experimental/manifest.json": "14c2967b7af44ffbe5d95c7ef91a1a7415a52a322ea55ac941d40fe724cc90a5",
     "morphtree/_experimental/numeric_fixture.py": "f05fb8cb1757ebb841863f3a32eb331999bd4c4fc2a51bc1f11cc8a52d6508d9",
     "morphtree/_experimental/parameter_contract.py": "261ee3edece961d78ec0bccc0c5c7edc77d0797620d93f916b8fb96bff81fea6",
     "morphtree/_experimental/postfit.py": "493ee24a0c8f5eb6374bf0afbf1f1c083de7d96e9750cad4c7fdc1c759d8d9f4",

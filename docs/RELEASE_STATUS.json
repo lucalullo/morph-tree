@@ -80,8 +80,27 @@
       "unseen_eval_class_allocations": 1
     }
   },
+  "continuity_revision": {
+    "base_commit": "9553ceba0bfa13467806b8a22988cb78dc5f2926",
+    "new_official_ci_required": true,
+    "owner_final_source_review_pending": true,
+    "publication_authorized": false,
+    "reference_sha256": "a0c8518cbf9ab4ffbaa9e80d3723a710616d0094a77c3f4d76cbce415de525b1"
+  },
   "current_distribution_training_verified": true,
-  "editorial_changes_scope": "README, public documentation layout and sdist inclusion list; no learner or native changes",
+  "editorial_changes_scope": "README and public roadmap/research navigation aligned with 2.1.0, source-distribution inclusion list and manifest chain; no learner/native changes",
+  "editorial_reference_review": {
+    "approval_phrase": "APPROVO LA REVISIONE DEI METADATI MORPHTREE 2.2.0",
+    "final_metadata_commit_ci_required": true,
+    "historical_210_reference_restored": true,
+    "prior_reference_sha256": "e4ba46c5c1d26dd98bd9c4835f607a9988775840f4d6a738ce3d4b7b4478fecc",
+    "publication_authorized": false,
+    "reference_sha256": "dd91ddb15b836a16055fd615b8f790c229889a94aee38c5f9898220ac7bab6aa",
+    "review_base_ci_run_id": "46300864092",
+    "review_base_commit": "9553ceba0bfa13467806b8a22988cb78dc5f2926",
+    "reviewed_changed_referenced_files": 4,
+    "unchanged_referenced_files": 117
+  },
   "editorial_reference_review_required": true,
   "engine": {
     "acceptance": "Internal SEARCH comparison",
@@ -200,12 +219,12 @@
   },
   "qualified_pre_editorial_runtime_manifest_sha256": "42311b6c4138199fbda8bf2f041b68bc34e83721cb9dd3958cca247a5f0f5141",
   "qualified_runtime_reference": "docs/PYPI_RUNTIME_REFERENCE.json",
-  "qualified_runtime_reference_status": "PRIVATE_6_PROFILE_CI_PASS_FOR_PRIOR_BYTES_NEW_EDITORIAL_REFERENCE_REVIEW_REQUIRED",
+  "qualified_runtime_reference_status": "OWNER_APPROVED_METADATA_REFERENCE_REVISION; FINAL_METADATA_COMMIT_CI_AND_RELEASE_REVIEW_REQUIRED",
   "release_ready": false,
   "research_p9_owner_requirement": "SATISFIED_BY_EXPLICIT_REVISED_PROSPECTIVE_SCOPE_WITH_LIMITS_20261129_ORIGINAL_INCOMPLETE",
-  "runtime_manifest_sha256": "7ef11ef1b475138f45d11ffc8d5b912aad653ad5ef5b014eb2af5047774094d2",
+  "runtime_manifest_sha256": "ada9f625481052d32d4aff70d8fdbb62d5c8533a05dddbf6acd679dd8d933b2f",
   "schema": "MORPHTREE_PRODUCT_QUALIFICATION_1",
-  "state": "FINAL_EDITORIAL_REVIEW_CANDIDATE",
+  "state": "METADATA_REFERENCE_REVIEWED_FINAL_COMMIT_CI_PENDING",
   "testpypi_workflow": {
     "prepared": true,
     "publication_approved_by_preparation": false

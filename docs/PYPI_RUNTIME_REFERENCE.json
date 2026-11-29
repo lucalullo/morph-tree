@@ -7,11 +7,83 @@
     "tools/audit_linux_wheel.py",
     "tools/build_artifacts.py"
   ],
+  "continuity_revision": {
+    "added_public_paths": [
+      "ROADMAP.md",
+      "research/README.md"
+    ],
+    "base_commit": "9553ceba0bfa13467806b8a22988cb78dc5f2926",
+    "changes": {
+      "README.md": {
+        "base_sha256": "db5abdeb08dc9265ce57a402ee76aee8c8fd469a5b250e319cbe8820c9fbe837",
+        "candidate_sha256": "31c6c4112c83b488c087e3f9982dfd37afcd50389910e1a5931d149f0eac9045"
+      },
+      "pyproject.toml": {
+        "base_sha256": "f9cea8090952bd3d5b8ca10ce3b98c5851de1b1f4f92a4609c4bfd9decba6ce4",
+        "candidate_sha256": "842867125022dc46719c653c6af2129fab693ea08dd8a2679c3d6eb715f59c5c"
+      },
+      "python/SOURCE_MANIFEST.json": {
+        "base_sha256": "01d1688b51b05b1f56f8443a7ce4e028c42a57575fa45d684001da7c3eb29274",
+        "candidate_sha256": "bb358fba7a94b9e289d6ac4a9b54c03d28aeb041cf4381e1717f63d1a26548d9"
+      },
+      "python/morphtree/_experimental/manifest.json": {
+        "base_sha256": "ada9f625481052d32d4aff70d8fdbb62d5c8533a05dddbf6acd679dd8d933b2f",
+        "candidate_sha256": "14c2967b7af44ffbe5d95c7ef91a1a7415a52a322ea55ac941d40fe724cc90a5"
+      }
+    },
+    "final_same_commit_ci_required": true,
+    "owner_final_source_review_pending": true,
+    "owner_request": "dobbiamo pubblicare la 2.2.0 ma struttura repository e Readme coerenti con 2.1.0",
+    "previous_metadata_review_candidate_sha256": "dd91ddb15b836a16055fd615b8f790c229889a94aee38c5f9898220ac7bab6aa",
+    "publication_authorized": false,
+    "unchanged_referenced_files": 117
+  },
+  "editorial_review": {
+    "date": "2026-11-29",
+    "final_metadata_commit_ci_required": true,
+    "historical_210_reference_sha256": "f0315df19762d2c5f1f4cfe5ebf165e33b133fc96cb52647ccc3415e1991a4ed",
+    "official_review_base": {
+      "build_provenance_sha256": {
+        "linux_cp312": "07d2051f139837412c9fdbb142ffe055610d734e61b233d7e760df3a203d1dc4",
+        "windows_cp312": "a886f2dd3532cf79033b7c240b4a59f20e21c502c14813a6898f2a85d0f1c4cc"
+      },
+      "commit": "9553ceba0bfa13467806b8a22988cb78dc5f2926",
+      "run_attempt": 1,
+      "run_id": "46300864092",
+      "six_job_success_evidence": "Owner-provided workflow summary screenshot; two CPython 3.12 build artifacts inspected",
+      "source_manifest_sha256": "076227cd17251677a7aad05d5acf1bd78bff9d3aa6e877bc82c01cedac8b3391"
+    },
+    "owner_approval_phrase": "APPROVO LA REVISIONE DEI METADATI MORPHTREE 2.2.0",
+    "previous_reference_sha256": "e4ba46c5c1d26dd98bd9c4835f607a9988775840f4d6a738ce3d4b7b4478fecc",
+    "private_ci_archive_sha256": "9ac3aa9d5542fd953f336602f5f7904f51aaf25cd664ccaa3195ae6700c37d50",
+    "private_source_manifest_sha256": "1b81e95faf5c666f681f09fef4132eeb78dcc2412eaa7fe7f14c83d0e683f2d6",
+    "publication_authorized": false,
+    "reviewed_changes": {
+      "README.md": {
+        "previous_sha256": "cc53c28d26e01c0e03a8ee1de4665f31fdb9b445ed32bb16e101d1d5e48a3fe7",
+        "reviewed_sha256": "db5abdeb08dc9265ce57a402ee76aee8c8fd469a5b250e319cbe8820c9fbe837"
+      },
+      "pyproject.toml": {
+        "previous_sha256": "da9bffd8858cd8e55823f9ce379dfe5981aa9433ae2e98a86eaaca79d1ae414a",
+        "reviewed_sha256": "f9cea8090952bd3d5b8ca10ce3b98c5851de1b1f4f92a4609c4bfd9decba6ce4"
+      },
+      "python/SOURCE_MANIFEST.json": {
+        "previous_sha256": "cfaae4006969e62adcd071b6391f4d5560c5717afd428d0ec504c7890f2adc8b",
+        "reviewed_sha256": "01d1688b51b05b1f56f8443a7ce4e028c42a57575fa45d684001da7c3eb29274"
+      },
+      "python/morphtree/_experimental/manifest.json": {
+        "previous_sha256": "7ef11ef1b475138f45d11ffc8d5b912aad653ad5ef5b014eb2af5047774094d2",
+        "reviewed_sha256": "ada9f625481052d32d4aff70d8fdbb62d5c8533a05dddbf6acd679dd8d933b2f"
+      }
+    },
+    "scope": "Metadata reference revision only; no learner/native change, no new fit, no publication approval",
+    "unchanged_referenced_files": 117
+  },
   "files": {
-    "README.md": "cc53c28d26e01c0e03a8ee1de4665f31fdb9b445ed32bb16e101d1d5e48a3fe7",
+    "README.md": "31c6c4112c83b488c087e3f9982dfd37afcd50389910e1a5931d149f0eac9045",
     "hatch_build.py": "257c1263c92202a4affe6b251e8fe4030800f922423c4d36f92fe8bd36c2db9f",
-    "pyproject.toml": "da9bffd8858cd8e55823f9ce379dfe5981aa9433ae2e98a86eaaca79d1ae414a",
-    "python/SOURCE_MANIFEST.json": "cfaae4006969e62adcd071b6391f4d5560c5717afd428d0ec504c7890f2adc8b",
+    "pyproject.toml": "842867125022dc46719c653c6af2129fab693ea08dd8a2679c3d6eb715f59c5c",
+    "python/SOURCE_MANIFEST.json": "bb358fba7a94b9e289d6ac4a9b54c03d28aeb041cf4381e1717f63d1a26548d9",
     "python/morphtree/LICENSE_EXPORT.txt": "263a6c2f014962a9dfe5c2c88d03ead74cb247527a663b1562d180f276446746",
     "python/morphtree/__init__.py": "a1db8138c6ea83be4ba7c420ca3a1b23645ee2b3f60264301010bed8e4f72e15",
     "python/morphtree/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
@@ -24,7 +96,7 @@
     "python/morphtree/_experimental/facade.py": "16a4b7c2dd29d6f3b3c5d0049104d4c9872ecb0e3db2a976b204a1ed9f59bf78",
     "python/morphtree/_experimental/integrated.py": "ccaa9ac5441897492d55ce94b47ead55338274ae1b9127ef9a78e23711311e37",
     "python/morphtree/_experimental/learning.py": "e2e7b68cc27a94451bcc4efa57f9c78d0b8dc3104088a26007a112c255e505c6",
-    "python/morphtree/_experimental/manifest.json": "7ef11ef1b475138f45d11ffc8d5b912aad653ad5ef5b014eb2af5047774094d2",
+    "python/morphtree/_experimental/manifest.json": "14c2967b7af44ffbe5d95c7ef91a1a7415a52a322ea55ac941d40fe724cc90a5",
     "python/morphtree/_experimental/numeric_fixture.py": "f05fb8cb1757ebb841863f3a32eb331999bd4c4fc2a51bc1f11cc8a52d6508d9",
     "python/morphtree/_experimental/parameter_contract.py": "261ee3edece961d78ec0bccc0c5c7edc77d0797620d93f916b8fb96bff81fea6",
     "python/morphtree/_experimental/postfit.py": "493ee24a0c8f5eb6374bf0afbf1f1c083de7d96e9750cad4c7fdc1c759d8d9f4",
@@ -133,10 +205,10 @@
   "qualification": {
     "platforms": 6,
     "run_id": "46286171597",
-    "scope": "Runtime, README and build files identical to private CI-qualified pre-reconciliation source; documentation-only edit requires official same-commit CI; not permission to publish",
+    "scope": "Historical private CI qualification for the prior pinned source. The four referenced differences on official CI 46300864092 are recorded in editorial_review; the subsequent 2.1.0 continuity candidate changes the same four referenced files only. Neither review is a qualification of the final commit.",
     "source_manifest_sha256": "1b81e95faf5c666f681f09fef4132eeb78dcc2412eaa7fe7f14c83d0e683f2d6"
   },
-  "reference": "Private CI 46286171597, reviewed 214-file source; owner final review pending",
+  "reference": "2.2.0 continuity candidate; approved prior metadata review retained; new editorial bytes pending final owner review and same-commit CI; no publication authorization",
   "schema": "MORPHTREE_QUALIFIED_RUNTIME_1",
   "version": "2.2.0"
 }

@@ -30,5 +30,5 @@ packages = ["python/morphtree"]
 exclude = ["**/__pycache__", "**/*.pyc"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/pyproject.toml", "/hatch_build.py", "/LICENSE", "/README.md", "/AGENTS.md", "/CONTRIBUTING.md", "/CODE_OF_CONDUCT.md", "/release/", "/RELEASE_NOTES.md", "/SECURITY.md", "/DEPENDENCIES.md", "/CHANGELOG.md", "/BENCHMARKS.md", "/SOURCE_MANIFEST.json", "/.gitignore", "/.gitattributes", "/.github/", "/tools/", "/python/morphtree/", "/python/SOURCE_MANIFEST.json", "/python/tests/product/", "/tests/", "/examples/", "/docs/", "/benchmarks/"]
+include = ["/pyproject.toml", "/hatch_build.py", "/LICENSE", "/README.md", "/AGENTS.md", "/CONTRIBUTING.md", "/CODE_OF_CONDUCT.md", "/release/", "/RELEASE_NOTES.md", "/SECURITY.md", "/DEPENDENCIES.md", "/CHANGELOG.md", "/BENCHMARKS.md", "/ROADMAP.md", "/research/", "/SOURCE_MANIFEST.json", "/.gitignore", "/.gitattributes", "/.github/", "/tools/", "/python/morphtree/", "/python/SOURCE_MANIFEST.json", "/python/tests/product/", "/tests/", "/examples/", "/docs/", "/benchmarks/"]
 exclude = ["/python/morphtree/_native/bin/", "**/__pycache__", "**/*.pyc"]

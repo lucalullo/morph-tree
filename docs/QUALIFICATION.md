@@ -23,9 +23,10 @@ targets were opened. See [Wine evidence](WINE_QUALIFICATION.json). This is a
 source-level integration check, not an independent predictive benchmark or
 qualification of the final installed wheel.
 
-The runtime and its embedded manifests are byte-identical to the tested source.
-Historical assembly-status fields in those manifests describe their original
-review; this document and RELEASE_STATUS.json record the later Wine result.
+Learning code and native sources remain byte-identical to the privately tested source.
+The README contract in the embedded manifest and its Python inventory hash were corrected; official CI 46300864092 passed on the reviewed base.
+The subsequent 2.1.0 continuity candidate restores the public README section order, ROADMAP.md and research/README.md while retaining the 2.2.0 benchmark and release directories. Its new README, sdist inclusion list and manifest hashes are recorded separately in the active reference; owner review of these exact bytes and fresh same-commit CI are pending. No learner or native C code is changed.
+Historical assembly-status fields retain their original scope. See the active runtime reference and RELEASE_STATUS.json for the metadata-only review; fresh final-commit CI remains required.
 
 A separate synthetic regression run evaluated Frontier2 and Frontier3 after
 rollback from the same parent. Their SEARCH MSE values were 0.917631 and
