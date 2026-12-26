@@ -1,4 +1,9 @@
-# MorphTree
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lucalullo/morph-tree/main/docs/assets/branding/logo-dark.svg">
+    <img alt="MorphTree" src="https://raw.githubusercontent.com/lucalullo/morph-tree/main/docs/assets/branding/logo.png" width="420">
+  </picture>
+</h1>
 
 [![PyPI version](https://img.shields.io/pypi/v/morphtree)](https://pypi.org/project/morphtree/)
 

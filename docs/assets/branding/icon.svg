@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">MorphTree symbol</title>
+<desc id="desc">Rounded M monogram with two differently colored branching structures.</desc>
+<g transform="translate(40.000 92.338) scale(1.661538)"><g fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"><path stroke="#9366BF" d="M 130,94 L 209,29 V 120 M 209,120 L 177,150 V 171 M 209,120 L 241,150 V 171"/><path stroke="#54295E" d="M 51,120 V 29 L 130,94 M 51,120 L 19,150 V 171 M 51,120 L 83,150 V 171"/></g></g>
+</svg>
