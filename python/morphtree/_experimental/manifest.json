@@ -302,11 +302,11 @@
   "private_research": false,
   "public_description": {
     "README_modified_by_agent": true,
-    "README_sha256": "36c3b8c68a614ccd705476426a0838aaa5048eb9d095d6e712b74d4862bcb0ea",
+    "README_sha256": "88a33c417df37cdf719d2f32f368872c9444b42da5dc53df6f797c4b85aef126",
     "authorization_sha256": "d978e6359a331c2829a253090b292badfd2422b822efcc50ccd9e0b89c8c85cf",
     "content_type": "text/markdown",
-    "editorial_revision": "2026-12-26 branding-only README header update requested by the repository owner; technical body unchanged; source owner review of final bytes pending; inherited authorization fields retained as historical provenance, not publication approval",
-    "normalized_description_sha256": "36c3b8c68a614ccd705476426a0838aaa5048eb9d095d6e712b74d4862bcb0ea",
+    "editorial_revision": "2026-12-26 README logo header and author footer update; technical body unchanged; source owner review of final bytes pending; inherited authorization fields retained as historical provenance, not publication approval",
+    "normalized_description_sha256": "88a33c417df37cdf719d2f32f368872c9444b42da5dc53df6f797c4b85aef126",
     "previous_description": {
       "README_modified_by_agent": true,
       "README_sha256": "31c6c4112c83b488c087e3f9982dfd37afcd50389910e1a5931d149f0eac9045",
@@ -354,11 +354,12 @@
     "source_owner_review_pending": true,
     "source_revision_authorization": "OWNER_6A867D8B_PRIVATE_2_2_0_COMPLETION",
     "branding_revision": {
-      "scope": "Logo header and public documentation branding only",
+      "scope": "Logo header and author footer in public README only",
       "previous_README_sha256": "31c6c4112c83b488c087e3f9982dfd37afcd50389910e1a5931d149f0eac9045",
       "publication_approved": false,
       "runtime_algorithm_changed": false,
-      "historical_authorization_fields_retained": true
+      "historical_authorization_fields_retained": true,
+      "prior_branding_README_sha256": "36c3b8c68a614ccd705476426a0838aaa5048eb9d095d6e712b74d4862bcb0ea"
     }
   },
   "schema": "morph030-installed-payload-v1",
