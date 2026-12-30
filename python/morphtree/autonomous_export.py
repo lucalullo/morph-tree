@@ -2,6 +2,7 @@
 import ast,hashlib,json
 from pathlib import Path
 from .product_quality import AlgorithmExportResult
+from .export_fidelity import EXACT_RUNTIME_QUALIFICATION
 from dataclasses import asdict
 
 def eligibility(estimator,*,_materialize_partition=False):
@@ -45,7 +46,13 @@ def eligibility(estimator,*,_materialize_partition=False):
   # An unknown program needs no expensive source rendering. A known key is
   # only a candidate:generate() still verifies the full certificate,bundle
   # and current executable AST before reporting actual qualification.
-  if key not in registry['entries']:
+  if key in registry['entries']:
+   text,manifest=generate(spec,mutation_evidence=estimator.get_mutation_evidence()if _materialize_partition else(),allow_experimental=True)
+   qualification=manifest['qualification'];qualified=manifest.get('autonomous_training_qualified') is True
+   if qualified:
+    scope=manifest['qualification_evidence']['qualification_scope']
+    if _materialize_partition:rendered=text,manifest
+  if not qualified:
    from .parametric_export import descriptors,registry as family_registry
    try:parameter_choices=descriptors(spec)
    except ValueError:parameter_choices=()
@@ -62,20 +69,17 @@ def eligibility(estimator,*,_materialize_partition=False):
      if _materialize_partition:rendered=text,manifest
      break
    if not qualified and registered_candidate:reason='The registered parameter family does not bind this executable or environment'
+   elif not qualified and key in registry['entries']:reason='Current standalone executable has no matching authentic parity certificate'
    elif not qualified:
     qualification='NO_EXACT_AUTHENTIC_REFERENCE'
     reason='No authentic exact-program or parameter-family parity certificate;predictor export remains separate'
-  else:
-   text,manifest=generate(spec,mutation_evidence=estimator.get_mutation_evidence()if _materialize_partition else(),allow_experimental=True)
-   qualification=manifest['qualification'];qualified=manifest.get('autonomous_training_qualified')is True
-   if not qualified:reason='Current standalone executable has no matching authentic parity certificate'
-   else:scope=manifest['qualification_evidence']['qualification_scope']
-   if qualified and _materialize_partition:rendered=text,manifest
  result=dict(supported=reason is None,source_supported=source_supported,training_qualified=qualified,
              frozen_before_numeric=frozen,reason=reason,qualification=qualification,qualification_scope=scope,program_sha256=key)
  if rendered is not None:result['_training_rendered']=rendered
  if source_supported and 'parameter_family'in locals() and parameter_family is not None:
-  result['parameter_family']=dict(parameter_family,status='QUALIFIED'if qualified else'PARITY_PENDING')
+  status=('EXACT_PROGRAM_QUALIFIED'if qualification==EXACT_RUNTIME_QUALIFICATION
+          else'QUALIFIED'if qualified else'PARITY_PENDING')
+  result['parameter_family']=dict(parameter_family,status=status)
  return result
 def _atomic_parity(root,program_sha256,primitive_bundle_sha256):
  """Content-bound technical evidence, never a predictive-utility certificate."""
@@ -153,6 +157,21 @@ def _partition_parity(root,program_sha256,primitive_bundle_sha256):
  found=value['entries'].get(program_sha256)
  return None if found is None or(primitive_bundle_sha256 is not None and found['primitive_bundle_sha256']!=primitive_bundle_sha256)else dict(found)
 
+def _export_backend(root):
+    """Keep the original trainer primitive bound to the reviewed runtime kernel."""
+    runtime = (root / 'backend.py').read_bytes()
+    if hashlib.sha256(runtime).hexdigest() != 'bb3edaa779f75e53915f9baf999b40858f7f22f1449df4d2ad3f83154236f0c3':
+        raise ValueError('Unreviewed runtime split kernel')
+    frozen = json.loads((root / 'qualified_export_backend.json').read_bytes())
+    expected = '881d6025e72cd5675cd6da7b5b2e950d6ade97d63a25735321e5a739c27ef26c'
+    if (type(frozen) is not dict or set(frozen) != {'schema', 'sha256', 'source'}
+            or frozen['schema'] != 'MORPHTREE_EXPORT_BACKEND_1'
+            or type(frozen['source']) is not str or frozen['sha256'] != expected
+            or hashlib.sha256(frozen['source'].encode()).hexdigest() != expected):
+        raise ValueError('Changed standalone split kernel')
+    return frozen['source']
+
+
 def sources(*,composed=False,frontier=False,root_selection='gain32',parameter_family=False):
  if root_selection not in('gain32','partitions32')or(root_selection!='gain32'and not(composed and frontier)):
   raise ValueError('Explicit partition-frontier primitive source required')
@@ -176,6 +195,22 @@ def sources(*,composed=False,frontier=False,root_selection='gain32',parameter_fa
   frozen=json.loads((root/'qualified_partition_frontier_primitives.json').read_bytes())
   if frozen.get('schema')!='P12_QUALIFIED_PARTITION_FRONTIER_PRIMITIVE_1'or set(frozen['modules'])!={'growth_program'}or {k:hashlib.sha256(v.encode()).hexdigest()for k,v in frozen['modules'].items()}!=frozen['hashes']:raise ValueError('Changed qualified partition-frontier primitive')
   legacy=frozen['modules']
+ if 'persistence' not in legacy:
+  # Standalone programs retain their qualified persistence implementation.
+  # The installed model loader can evolve without changing their executable.
+  frozen=json.loads((root/'qualified_export_persistence.json').read_bytes())
+  if (type(frozen) is not dict or set(frozen)!={'schema','sha256','source'}
+      or frozen['schema']!='P12_QUALIFIED_EXPORT_PERSISTENCE_1' or type(frozen['source']) is not str
+      or hashlib.sha256(frozen['source'].encode('utf-8')).hexdigest()!=frozen['sha256']):
+   raise ValueError('Changed qualified standalone persistence primitive')
+  legacy=dict(legacy,persistence=frozen['source'])
+ # Preserve the byte-identical predictor helpers in certified trainers.
+ frozen=json.loads((root/'qualified_export_prediction_output.json').read_bytes())
+ if (type(frozen) is not dict or set(frozen)!={'schema','sha256','source'}
+     or frozen['schema']!='P12_QUALIFIED_EXPORT_PREDICTION_OUTPUT_1' or type(frozen['source']) is not str
+     or hashlib.sha256(frozen['source'].encode('utf-8')).hexdigest()!=frozen['sha256']):
+  raise ValueError('Changed qualified standalone prediction primitive')
+ legacy=dict(legacy,prediction_output=frozen['source'],backend=_export_backend(root))
  pending=['booster','scalable_backend','scalable_data','scalable_target','prediction_output','persistence','_experimental.sampling']
  if parameter_family:pending.append('family_training')
  while pending:
@@ -193,6 +228,57 @@ def sources(*,composed=False,frontier=False,root_selection='gain32',parameter_fa
     if any(a.name.split('.')[0]in('morphtree','optuna','sklearn','xgboost','lightgbm','catboost')for a in node.names):raise ValueError('Runtime/vendor dependency in autonomous primitive')
    if isinstance(node,ast.ImportFrom)and not node.level and node.module and node.module.split('.')[0]in('morphtree','optuna','sklearn','xgboost','lightgbm','catboost'):raise ValueError('External learner/runtime dependency')
  out['_experimental']='';return dict(sorted(out.items()))
+# Keep the standalone score bound to the reviewed executable AST.
+# Public estimator refactors must not alter a certified artifact.
+_AUTONOMOUS_SCORE = """ def score(self,X,y):
+     if controlled_source(y):raise ValueError('Controlled sources cannot use ordinary scoring')
+     if isinstance(y,(str,bytes,dict)) or getattr(y,'ndim',1)!=1 or not hasattr(y,'__len__'):
+         raise ValueError('score requires nonempty aligned scalar targets')
+     prediction=self.predict(X);n=len(prediction)
+     if not n or len(y)!=n:raise ValueError('score requires nonempty aligned scalar targets')
+     res=Resources(self.memory_budget,self.time_budget)
+     regression=not self.classifier
+     if regression:res.reserve(n*8,'Compact scoring targets');targets=array('d')
+     correct=0;count=0
+     for raw in y:
+         if count%4096==0:res.check()
+         if count>=n:raise ValueError('Score target iterator/length mismatch')
+         value=scalar(raw) if regression else label_scalar(raw)
+         if value is None:raise ValueError('Missing score targets are unsupported')
+         if regression:
+             if type(value) not in (int,float):raise ValueError('Regression score requires finite numeric targets')
+             targets.append(value)
+         else:
+             predicted=prediction[count]
+             correct+=value==(predicted.item() if hasattr(predicted,'item') else predicted)
+         count+=1
+     if count!=n:raise ValueError('Score target iterator/length mismatch')
+     if not regression:return correct/n
+     def residuals():
+         for index,(target,predicted) in enumerate(zip(targets,prediction)):
+             if index%4096==0:res.check()
+             value=target-predicted.item()
+             if not math.isfinite(value):raise ArithmeticError('Regression residual outside floating-point range')
+             yield value
+     error_scale=max(map(abs,residuals()),default=0.)
+     if error_scale==0:return 1.
+     if all(value==targets[0] for value in targets):return 0.
+     mean=math.fsum(value/n for value in targets)
+     def centered():
+         for index,value in enumerate(targets):
+             if index%4096==0:res.check()
+             difference=value-mean
+             if not math.isfinite(difference):raise ArithmeticError('Regression spread outside floating-point range')
+             yield difference
+     spread_scale=max(map(abs,centered()),default=0.)
+     if spread_scale==0:return 0.
+     error=error_scale*math.sqrt(math.fsum((value/error_scale)**2 for value in residuals())/n)
+     spread=spread_scale*math.sqrt(math.fsum((value/spread_scale)**2 for value in centered())/n)
+     ratio=error/spread;result=1-ratio*ratio
+     if not math.isfinite(result):raise ArithmeticError('R2 outside floating-point range')
+     return result"""
+
+
 def generate(spec,*,mutation_evidence=(),allow_experimental=False,parameter_family=False,_parameter_description=None):
  if type(allow_experimental)is not bool:raise ValueError('Explicit experimental source opt-in required')
  if type(parameter_family)is not bool:raise ValueError('Explicit parametric source selection required')
@@ -222,15 +308,6 @@ def generate(spec,*,mutation_evidence=(),allow_experimental=False,parameter_fami
  else:frontier=False
  primitives=sources(composed=composed,frontier=frontier,root_selection=program.root_selection if composed else'gain32',parameter_family=parameter_family);hashes={k:hashlib.sha256(v.encode()).hexdigest()for k,v in primitives.items()};bundle=hashlib.sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()
  original=(root/'scalable.py').read_text('utf8');node=next(n for n in ast.parse(original).body if isinstance(n,ast.ClassDef)and n.name=='Family');family=ast.get_source_segment(original,node)
- owner=next(n for n in ast.parse(original).body if isinstance(n,ast.ClassDef)and n.name=='_Scalable')
- score_node=next(n for n in owner.body if isinstance(n,ast.FunctionDef)and n.name=='_score');score=ast.get_source_segment(original,score_node)
- # Reuse the public bounded, scaled calculation. Only ordinary runtime-context
- # and resource construction differ in an artifact without MorphTree installed.
- replacements={"def _score(self,X,y):":"def score(self,X,y):", "        self._ordinary_context_guard()\n":"", "res=self._resources()":"res=Resources(self.memory_budget,self.time_budget)", "        if self.time_budget=='auto':res.configure_time(inference_seconds(n,1,0,0))\n":"", "regression=self.task=='regression'":"regression=not self.classifier"}
- for before,after in replacements.items():
-  if score.count(before)!=1:raise ValueError('Exact autonomous public scoring transformation required')
-  score=score.replace(before,after)
- lines=score.splitlines();score=' '+lines[0]+'\n'+'\n'.join(' '+line[4:] for line in lines[1:])
  manifest=dict(format='MORPHTREE_FROZEN_AUTONOMOUS_C40',task=spec['task'],family=spec['family'],primitive_bundle_sha256=bundle,dependencies=['numpy>=1.26,<3'],backend='Python histogram and traversal primitives',search_repeated=False,qualification='CURRENT_EXPORT_REQUIRES_SCOPE_SPECIFIC_PARITY',historical_qualification_reference='C40_V6_LIVE_PARITY_IN_TESTED_SCOPE',mutation_evidence=list(mutation_evidence),fitted_weights_included=False)
  manifest.update(morphtree_version=__version__,format_version=1,
   program_sha256=hashlib.sha256(json.dumps(spec,sort_keys=True,separators=(',',':')).encode('utf8')).hexdigest(),
@@ -275,7 +352,10 @@ def generate(spec,*,mutation_evidence=(),allow_experimental=False,parameter_fami
     manifest['limitations']=['Frozen learner only;no adaptive nomination,SEARCH or guard policy',
         'Exact Python backend and declared canonical growth/input contract',
         'No authentic family parity until its complete source-bound V2 study is registered']
-   if description.get('contract_kind')=='typed':
+   from .parametric_export import TYPED_V2_BRANCHES
+   numeric_minimum=('ordinary_bins8_minimum','ordinary_bins8_four_leaves','frontier_bins8_minimum','typed_capacity')
+   contract=description.get('contract_kind')
+   if contract in TYPED_V2_BRANCHES or contract in numeric_minimum:
     before="  if len(labels)!=len(table)or task!=SPEC['task']:raise ValueError('Aligned labels and frozen task required')"
     after=before+"""
   if table.width!=3 or any(kind!='numeric'for kind in table.kinds):raise ValueError('Typed family requires three observed numeric features')
@@ -291,7 +371,7 @@ def generate(spec,*,mutation_evidence=(),allow_experimental=False,parameter_fami
   if template.count(old_call)!=1:raise ValueError('Exact frontier-only operation-scope rendering required')
   template=template.replace(old_call,new_call)
  text=template
- values={'__FROZEN_SPEC__':repr(spec),'__FROZEN_SOURCES__':repr(primitives),'__FROZEN_HASHES__':repr(hashes),'__FROZEN_MANIFEST__':repr(manifest),'__FROZEN_LICENSE__':repr(license_text),'__FROZEN_FAMILY_CLASS__':family,'__FROZEN_SCORE_METHOD__':score}
+ values={'__FROZEN_SPEC__':repr(spec),'__FROZEN_SOURCES__':repr(primitives),'__FROZEN_HASHES__':repr(hashes),'__FROZEN_MANIFEST__':repr(manifest),'__FROZEN_LICENSE__':repr(license_text),'__FROZEN_FAMILY_CLASS__':family,'__FROZEN_SCORE_METHOD__':_AUTONOMOUS_SCORE}
  for key,value in values.items():
   if text.count(key)!=1:raise ValueError('Exact verified template placeholders')
   text=text.replace(key,value)
@@ -323,8 +403,16 @@ def generate(spec,*,mutation_evidence=(),allow_experimental=False,parameter_fami
    manifest.update(qualification='AUTHENTIC_PARITY_IN_DECLARED_PARAMETER_FAMILY',
        autonomous_training_qualified=True,isolated_training_parity_verified=True,qualification_evidence=evidence)
    manifest['limitations'][2]=evidence['qualification_scope']
-  elif not allow_experimental:
-   raise ValueError('Unqualified parameter-family source requires explicit experimental opt-in')
+  else:
+   from .export_fidelity import exact_runtime_parity
+   exact=exact_runtime_parity(root,description,identity,text)
+   if exact is not None:
+    manifest.update(qualification=EXACT_RUNTIME_QUALIFICATION,autonomous_training_qualified=True,
+        isolated_training_parity_verified=True,qualification_evidence=exact,
+        current_executable_fidelity=dict(matches=True,status='EXACT_RUNTIME_CODE_CONTRACT_MATCH'))
+    manifest['limitations'][2]=exact['qualification_scope']
+   elif not allow_experimental:
+    raise ValueError('Unqualified parameter-family source requires explicit experimental opt-in')
  # Only inert provenance changes in this second rendering. The actual learning,
  # preprocessing,persistence and prediction code has already been hashed.
  values['__FROZEN_MANIFEST__']=repr(manifest);text=template

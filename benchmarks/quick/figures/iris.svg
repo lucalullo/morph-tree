@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="625" viewBox="0 0 460 625" role="img" aria-labelledby="title description">
+<title id="title">Iris — Multiclass classification</title>
+<desc id="description">Dots show Log loss on a linear scale from zero. Lower Log loss is better. Each row also shows Accuracy and training seconds.</desc>
+<rect width="460" height="625" fill="#FFFFFF"/>
+<g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="18" y="28" text-anchor="start" font-size="16" font-weight="700" fill="#54295E">Multiclass classification</text>
+<text x="442" y="28" text-anchor="end" font-size="15" font-weight="400" fill="#53586B">6 of 8 complete</text>
+<text x="18" y="64" text-anchor="start" font-size="29" font-weight="700" fill="#222337">Iris</text>
+<text x="18" y="99" text-anchor="start" font-size="16" font-weight="700" fill="#53586B">Log loss · Lower is better</text>
+<text x="18" y="126" text-anchor="start" font-size="15" font-weight="400" fill="#53586B">0</text>
+<text x="270" y="126" text-anchor="end" font-size="15" font-weight="400" fill="#53586B">0.165</text>
+<text x="358" y="126" text-anchor="end" font-size="15" font-weight="700" fill="#53586B">Accuracy</text>
+<text x="442" y="126" text-anchor="end" font-size="15" font-weight="700" fill="#53586B">Fit (s)</text>
+<path d="M18 135H442" stroke="#D9DDE6"/>
+<g>
+<text x="18" y="161" text-anchor="start" font-size="17" font-weight="700" fill="#222337">MorphTree 2.3.0*</text>
+<text x="270" y="161" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.1627</text>
+<text x="358" y="161" text-anchor="end" font-size="17" font-weight="400" fill="#222337">94.7%</text>
+<text x="442" y="161" text-anchor="end" font-size="17" font-weight="400" fill="#222337">30.02</text>
+<path d="M18 178H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 178H266.461" stroke="#54295E" stroke-width="3"/>
+<circle cx="266.461" cy="178" r="5" fill="#54295E"/>
+</g>
+<g>
+<text x="18" y="216" text-anchor="start" font-size="17" font-weight="700" fill="#222337">MorphTree 2.2.0*</text>
+<text x="270" y="216" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.1627</text>
+<text x="358" y="216" text-anchor="end" font-size="17" font-weight="400" fill="#222337">94.7%</text>
+<text x="442" y="216" text-anchor="end" font-size="17" font-weight="400" fill="#222337">30.02</text>
+<path d="M18 233H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 233H266.461" stroke="#9366BF" stroke-width="3"/>
+<circle cx="266.461" cy="233" r="5" fill="#9366BF"/>
+</g>
+<g>
+<text x="18" y="271" text-anchor="start" font-size="17" font-weight="400" fill="#222337">XGBoost</text>
+<text x="270" y="271" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.07077</text>
+<text x="358" y="271" text-anchor="end" font-size="17" font-weight="400" fill="#222337">94.7%</text>
+<text x="442" y="271" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.01447</text>
+<path d="M18 288H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 288H126.066" stroke="#405C71" stroke-width="3"/>
+<circle cx="126.066" cy="288" r="5" fill="#405C71"/>
+</g>
+<g>
+<text x="18" y="326" text-anchor="start" font-size="17" font-weight="400" fill="#222337">LightGBM</text>
+<text x="270" y="326" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.1172</text>
+<text x="358" y="326" text-anchor="end" font-size="17" font-weight="400" fill="#222337">94.7%</text>
+<text x="442" y="326" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.01348</text>
+<path d="M18 343H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 343H196.962" stroke="#405C71" stroke-width="3"/>
+<circle cx="196.962" cy="343" r="5" fill="#405C71"/>
+</g>
+<g>
+<text x="18" y="381" text-anchor="start" font-size="17" font-weight="400" fill="#222337">CatBoost</text>
+<text x="270" y="381" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.04187</text>
+<text x="358" y="381" text-anchor="end" font-size="17" font-weight="400" fill="#222337">100.0%</text>
+<text x="442" y="381" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.07261</text>
+<path d="M18 398H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 398H81.934" stroke="#405C71" stroke-width="3"/>
+<circle cx="81.934" cy="398" r="5" fill="#405C71"/>
+</g>
+<g>
+<text x="18" y="436" text-anchor="start" font-size="17" font-weight="400" fill="#222337">Random Forest</text>
+<text x="270" y="436" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.101</text>
+<text x="358" y="436" text-anchor="end" font-size="17" font-weight="400" fill="#222337">97.4%</text>
+<text x="442" y="436" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.06287</text>
+<path d="M18 453H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 453H172.177" stroke="#405C71" stroke-width="3"/>
+<circle cx="172.177" cy="453" r="5" fill="#405C71"/>
+</g>
+<g>
+<text x="18" y="491" text-anchor="start" font-size="17" font-weight="400" fill="#222337">HistGradientBoosting</text>
+<text x="270" y="491" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.1024</text>
+<text x="358" y="491" text-anchor="end" font-size="17" font-weight="400" fill="#222337">97.4%</text>
+<text x="442" y="491" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.04059</text>
+<path d="M18 508H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 508H174.367" stroke="#405C71" stroke-width="3"/>
+<circle cx="174.367" cy="508" r="5" fill="#405C71"/>
+</g>
+<g>
+<text x="18" y="546" text-anchor="start" font-size="17" font-weight="400" fill="#222337">Linear</text>
+<text x="270" y="546" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.165</text>
+<text x="358" y="546" text-anchor="end" font-size="17" font-weight="400" fill="#222337">97.4%</text>
+<text x="442" y="546" text-anchor="end" font-size="17" font-weight="400" fill="#222337">3.5e-3</text>
+<path d="M18 563H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 563H270.000" stroke="#405C71" stroke-width="3"/>
+<circle cx="270.000" cy="563" r="5" fill="#405C71"/>
+</g>
+<path d="M18 580H442" stroke="#D9DDE6"/>
+<text x="18" y="607" text-anchor="start" font-size="15" font-weight="700" fill="#54295E">* Partial run</text>
+<text x="442" y="607" text-anchor="end" font-size="15" font-weight="400" fill="#53586B">Accuracy · Higher is better</text>
+</g>
+</svg>

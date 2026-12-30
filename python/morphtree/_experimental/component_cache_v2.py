@@ -157,7 +157,7 @@ class ComponentStore:
    _write(folder/'COMPLETE.json',record);self.event('IMPORTED_COMPLETED',key=request.key)
    return record
  @contextmanager
- def claim(self,request,*,logical_id):
+ def claim(self,request,*,logical_id,reuse_only=False):
   self._active(reuse_only=True);check_context(request)
   if not isinstance(logical_id,str) or not 1<=len(logical_id)<=200:raise ValueError('Bounded logical request ID')
   self.event('LOGICAL_REQUEST',key=request.key,logical_id=logical_id)
@@ -166,8 +166,9 @@ class ComponentStore:
    with exclusive_lock(folder):
     if (folder/'COMPLETE.json').exists():
      result=self._result(request,folder);self.event('CACHE_HIT',key=request.key,logical_id=logical_id);yield Lease(self,request,folder,result);return
-    self._active()
+    self._active(reuse_only=reuse_only)
     if (folder/'INTENT.json').exists():raise PendingComponent('Uncommitted attempt must not replay')
+    if reuse_only:raise ComputeBudgetExhausted('Read-only cache lookup found no verified completed component')
     with exclusive_lock(artifact_path(self.root/'metadata-lock')):
      used=sum(1 for _ in self.keys.glob('*/INTENT.json'))
      if used>=self.policy['max_compute_jobs']:raise ComputeBudgetExhausted('No compute job budget')
@@ -196,25 +197,15 @@ class Lease:
   self.result=self.store._result(self.request,self.folder);self.store.event('COMPUTE_JOB_COMPLETED',key=self.request.key)
 
 def native_binary_component(store,train,indices,*,logical_id,context):
- """One component adapter. A hit returns before estimator construction/fit.
+ """Read a completed binary component through its original native decoder."""
+ from .execution_v2 import validate_model
 
- Current qualification covers verified hit/no-budget/role paths only. A future
- fit-capable campaign must independently qualify the miss branch and environment.
- """
  request=learning_request(train,indices,**context);v=request.value()
  if v['task']!='binary' or v['objective']!='binary_logistic_Newton':raise ValueError('This adapter qualifies binary fixed-objective components only')
- with store.claim(request,logical_id=logical_id) as lease:
-  reused=lease.hit
-  if not lease.hit:
-   if not v['dependencies'].get('qualified_fit_environment_sha256'):raise ValueError('Fresh qualified fit environment required')
-   from morphtree import MorphTreeClassifier,AlgorithmGenome,HyperParams,MorphTreeConfig
-   model=MorphTreeClassifier(genome=AlgorithmGenome(**v['structure']),params=HyperParams(**v['params']),config=MorphTreeConfig(**v['config']),backend=v['backend'])
-   store.event('NATIVE_FIT_STARTED',key=request.key)
-   model.fit([train['X'][i] for i in indices],[train['y'][i] for i in indices],cancel=lambda:(store._active() or False))
-   path=artifact_path(lease.folder/'model.mtree');model.save_model(path)
-   lease.commit(path,expected_sha256=sha(path),proof=[v['protocol']]);store.event('NATIVE_FIT_COMPLETED',key=request.key)
-  from morphtree import load_model
-  return load_model(ROOT/lease.result['artifact']['path'],backend='pure'),{'key':request.key,'artifact':lease.result['artifact'],'reused':reused}
+ with store.claim(request,logical_id=logical_id,reuse_only=True) as lease:
+  artifact=lease.result['artifact']
+  model=validate_model(artifact_path(ROOT/artifact['path']),v,expected_sha256=artifact['sha256'])
+  return model,{'key':request.key,'artifact':artifact,'reused':True}
 
 def configure(root,package):
  global ROOT,CODE_ROOT

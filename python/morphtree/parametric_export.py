@@ -18,8 +18,10 @@ SCHEMA_V2='P12_ORDINARY_PARAMETER_FAMILIES_2'
 STUDY_V2='P12_ORDINARY_MEMBER_ROUND_STUDY_2'
 # Three preserved V1 rows,24 ordinary,12 frontier and5 typed V2 descriptors.
 # Keep finite envelopes;the old schema1 byte/entry bounds stay131072/24.
-V2_MAX_ENTRIES=48
+V2_MAX_ENTRIES=56
 V2_MAX_BYTES=524288
+TYPED_V2_BRANCHES=frozenset(('typed','typed_bins8'))
+COMPOSITION_BRANCHES=('ordinary_capacity','frontier_capacity','atomic_capacity','typed_capacity')
 DOMAIN=dict(l2=dict(min=.1,max=10.),min_samples_leaf=dict(min=2,max=8),
             seed=dict(min=0,max=2**32-1))
 
@@ -72,7 +74,7 @@ def registry(root):
             raise ValueError('Bounded versioned ordinary-family qualification registry required')
     elif value.get('schema')==SCHEMA_V2:
         if(set(value)!={'schema','entries','studies'}or type(value['entries'])is not dict
-                or len(value['entries'])>V2_MAX_ENTRIES or type(value['studies'])is not dict or len(value['studies'])>3):
+                or len(value['entries'])>V2_MAX_ENTRIES or type(value['studies'])is not dict or len(value['studies'])>11):
             raise ValueError('Bounded single-registry V2 study and family entries required')
     else:raise ValueError('Unsupported ordinary-family qualification registry schema')
     return value
@@ -158,11 +160,40 @@ def descriptor_v2(spec):
     if type(n)is not int or not 1<=n<=4096:raise ValueError('V2 estimator count must be in[1,4096]')
     if type(spec['genome'])is dict and spec['genome'].get('growth_program'):
         return _growth_descriptor_v2(spec)
+    if spec['parameters'].get('max_bins')==8:
+        return _ordinary_minimum_descriptor_v2(spec)
     old=descriptor(dict(spec,parameters=dict(spec['parameters'],n_estimators=2)))
     fixed={key:value for key,value in old['fixed_parameters'].items()if key!='n_estimators'}
     domain=dict(n_estimators=dict(min=1,max=4096),**json.loads(json.dumps(DOMAIN)))
     family=dict(task=old['task'],family=old['family'],genome=old['genome'],
                 fixed_parameters=fixed,numerical_domain=domain)
+    return dict(schema=SCHEMA_V2,family_sha256=_sha(family),**family)
+
+
+def _ordinary_minimum_descriptor_v2(spec):
+    from .config import HyperParams
+    parameters=asdict(HyperParams(**spec['parameters']))
+    shape=(parameters['max_depth'],parameters['max_leaves'])
+    if shape not in ((1,2),(2,3),(2,4)):
+        raise ValueError('Outside the declared ordinary minimum geometry')
+    expected=asdict(HyperParams(n_estimators=1,learning_rate=1.,max_bins=8,
+        max_depth=shape[0],max_leaves=shape[1],min_samples_leaf=4,row_fraction=1.,feature_fraction=1.))
+    if parameters!=expected:
+        raise ValueError('Outside the fixed ordinary minimum parameters')
+    base=descriptor(dict(spec,parameters=dict(parameters,n_estimators=2,max_bins=15,max_depth=3,max_leaves=5)))
+    if shape==(2,4):
+        if base['genome']['growth_policy']!='leafwise' or base['genome']['split_program']!=['OBJECTIVE_GAIN']:
+            raise ValueError('Four-leaf ordinary minimum requires the unmodified leafwise gain programme')
+        return _residual_minimum_descriptor('ordinary_bins8_four_leaves',parameters,
+            [{'depth':2,'leaves':4,'growth':'leafwise','split':['OBJECTIVE_GAIN']}])
+    if shape==(1,2) and base['genome']['growth_policy']!='leafwise':
+        raise ValueError('Depthwise is not a distinct reachable minimum-depth programme')
+    family=dict(contract_kind='ordinary_bins8_minimum',task_domain=['regression','binary','multiclass'],
+        family_domain=['boost','bag'],growth_policies_by_shape={'1/2':['leafwise'],'2/3':['leafwise','depthwise']},
+        split_programs=[['OBJECTIVE_GAIN'],['OBJECTIVE_GAIN','BALANCE','MUL']],
+        parameters_except_shape={k:v for k,v in expected.items()if k not in ('max_depth','max_leaves')},
+        numerical_domain=dict(seed=DOMAIN['seed']),input_contract=dict(features=3,types=['numeric'],
+            missing='forbidden',finite_covariates_required=True,successful_complete_execution_required=True))
     return dict(schema=SCHEMA_V2,family_sha256=_sha(family),**family)
 
 
@@ -176,17 +207,31 @@ def _growth_descriptor_v2(spec):
     program=GrowthProgram.parse(genome.growth_program)
     frontier=program.kind in('frontier2','frontier3')
     base=AlgorithmGenome(growth_policy='composed',growth_program=program.instructions())
+    if frontier and spec['parameters'].get('max_bins')==8:
+        parameters=asdict(HyperParams(**spec['parameters']))
+        leaves=parameters['max_leaves']
+        allowed=(('frontier2',3),('frontier2',4),('frontier3',4))
+        choices=('gain32','partitions32')
+        if genome!=base or program.root_selection not in choices or (program.kind,leaves)not in allowed:
+            raise ValueError('Outside the declared Frontier minimum programme')
+        expected=asdict(HyperParams(n_estimators=1,learning_rate=1.,max_bins=8,
+            max_depth=2,max_leaves=leaves,min_samples_leaf=4,row_fraction=1.,feature_fraction=1.))
+        if parameters!=expected:
+            raise ValueError('Outside the fixed Frontier minimum parameters')
+        return _residual_minimum_descriptor('frontier_bins8_minimum',parameters,
+            [{'kind':kind,'depth':2,'leaves':leaves,'root_choices':list(choices)} for kind,leaves in allowed])
     if genome!=base or program.root_selection!=('partitions32'if frontier else'gain32'):
         raise ValueError('V2 requires canonical defaults and partition frontier or original typed geometry')
     parameters=asdict(HyperParams(**spec['parameters']))
     if not .1<=parameters['l2']<=10. or not 2<=parameters['min_samples_leaf']<=8:
         raise ValueError('Parameters lie outside the frozen numerical domain')
     leaves=parameters['max_leaves']
+    typed_bins=8 if not frontier and parameters['max_bins']==8 else 15
     if not frontier:
         if (spec['task']!='regression'or spec['family']!='boost'or parameters['n_estimators']!=1
                 or leaves not in ((3,4)if program.kind=='compose'else(program.splits+1,))):
             raise ValueError('Typed contract requires its original regression/Boost/one-tree profile')
-    baseline=asdict(HyperParams(n_estimators=2 if frontier else 1,learning_rate=1.,max_bins=15,
+    baseline=asdict(HyperParams(n_estimators=2 if frontier else 1,learning_rate=1.,max_bins=typed_bins,
         max_depth=3 if frontier else 2,max_leaves=5 if frontier else leaves,min_samples_leaf=4,
         row_fraction=1.,feature_fraction=1.))
     varying=('n_estimators','l2','min_samples_leaf')if frontier else('l2','min_samples_leaf')
@@ -208,7 +253,7 @@ def _growth_descriptor_v2(spec):
         geometry={}if program.kind.startswith('atomic')else dict(root=[0,1,2],branch=['LEFT','RIGHT'],
             refine=[0,1,2],refine_differs_from_root=True)
         if program.kind=='extend':geometry.update(extension=[0,1,2],extension_differs_from_root=True)
-        family=dict(contract_kind='typed',task='regression',family='boost',genome=genes,
+        family=dict(contract_kind='typed_bins8' if typed_bins==8 else 'typed',task='regression',family='boost',genome=genes,
             growth_program_contract=dict(kind=program.kind,geometry=geometry),
             fixed_parameters=fixed,numerical_domain=domain,
             input_contract=dict(features=3,types=['numeric'],missing='forbidden',
@@ -221,12 +266,79 @@ def _contract_kind(description):
     return description.get('contract_kind','ordinary')
 
 
+def _residual_minimum_descriptor(branch,parameters,programmes):
+    domain=dict(contract_kind=branch,task_domain=['regression','binary','multiclass'],
+        family_domain=['boost','bag'],programmes=programmes,
+        parameters_except_shape={k:v for k,v in parameters.items()if k not in ('max_depth','max_leaves')},
+        numerical_domain=dict(seed=DOMAIN['seed']),input_contract=dict(features=3,types=['numeric'],
+            missing='forbidden',finite_covariates_required=True,successful_complete_execution_required=True))
+    return dict(schema=SCHEMA_V2,family_sha256=_sha(domain),**domain)
+
+
+def composition_descriptor(spec):
+    """Describe a complete frozen Python member program in the native grammar.
+
+    Numerical controls are checked by the same HyperParams type shipped in
+    the primitive bundle. A structural contract alone grants no eligibility.
+    """
+    from .config import AlgorithmGenome,HyperParams,validate_task_genome
+    from .growth_program import GrowthProgram
+    if (type(spec)is not dict or set(spec)!={'task','family','genome','parameters','seed'}
+            or spec['family'] not in ('boost','bag') or type(spec['seed'])is not int or not 0<=spec['seed']<2**32
+            or type(spec['parameters'])is not dict or type(spec['genome'])is not dict):
+        raise ValueError('Canonical task, family, seed, genome and numerical fields required')
+    try:
+        genome=AlgorithmGenome(**spec['genome'])
+        parameters=HyperParams(**spec['parameters'])
+    except TypeError as error:
+        raise ValueError('Unknown frozen program fields') from error
+    validate_task_genome(spec['task'],genome)
+    if asdict(parameters)!=spec['parameters'] or genome.to_dict()!=spec['genome']:
+        raise ValueError('Complete canonical frozen program required')
+    features=dict(types=['numeric','nominal'],missing='native',count='positive supported width')
+    if not genome.growth_program:
+        base=AlgorithmGenome(growth_policy=genome.growth_policy,split_program=genome.split_program)
+        if (genome!=base or genome.growth_policy not in ('leafwise','depthwise')
+                or genome.split_program not in (('OBJECTIVE_GAIN',),('OBJECTIVE_GAIN','BALANCE','MUL'))):
+            raise ValueError('Outside the ordinary automatic structural grammar')
+        branch='ordinary_capacity'
+    else:
+        program=GrowthProgram.parse(genome.growth_program)
+        if genome!=AlgorithmGenome(growth_policy='composed',growth_program=program.instructions()) or parameters.feature_fraction!=1.:
+            raise ValueError('Composed export requires the canonical all-feature growth programme')
+        features['count']=dict(min=1,max=64)
+        if program.kind.startswith('frontier'):
+            if not (2<=parameters.max_depth<=16 and 3<=parameters.max_leaves<=31):
+                raise ValueError('Outside the executable Frontier geometry')
+            branch='frontier_capacity'
+        else:
+            leaves=(3,4) if program.kind=='compose' else (program.splits+1,)
+            if parameters.max_depth!=2 or parameters.max_leaves not in leaves:
+                raise ValueError('Outside the executable atomic geometry')
+            features['types']=['numeric']
+            if program.kind in ('compose','extend'):
+                if spec['family']=='boost' and parameters.n_estimators!=1:
+                    raise ValueError('Typed geometry requires one tree per native member round')
+                features.update(count=3,missing='forbidden')
+                branch='typed_capacity'
+            else:
+                branch='atomic_capacity'
+    family=dict(contract_kind=branch,task_domain=['regression','binary','multiclass'],
+        family_domain=['boost','bag'],numerical_domain=dict(seed=DOMAIN['seed'],
+            parameters='canonical HyperParams from the bound native bundle, with executable geometry restrictions'),
+        input_contract=features,scope='same raw TRAIN input and seed, complete explicit Python execution',
+        program_contract='canonical automatic genome and native operand validation')
+    return dict(schema=SCHEMA_V2,family_sha256=_sha(family),**family)
+
+
 def descriptors(spec):
     """Legacy-first candidates;eligibility still requires actual evidence."""
     choices=[]
     try:choices.append(descriptor(spec))
     except ValueError:pass
     try:choices.append(descriptor_v2(spec))
+    except ValueError:pass
+    try:choices.append(composition_descriptor(spec))
     except ValueError:pass
     if not choices:raise ValueError('No declared ordinary parameter contract applies')
     return tuple(choices)
@@ -260,7 +372,13 @@ def _current_environment():
 def _v2_anchor_matrix(study):
     """Verify complete fixed branch matrices,not a selected lucky subset."""
     from .growth_program import GrowthProgram
-    branch=study['contract_kind'];counts=dict(ordinary=36,frontier=24,typed=20)
+    branch=study['contract_kind'];typed=branch in TYPED_V2_BRANCHES
+    minimum=branch=='ordinary_bins8_minimum'
+    residual=branch in ('ordinary_bins8_four_leaves','frontier_bins8_minimum')
+    capacity=branch in COMPOSITION_BRANCHES
+    counts=dict(ordinary=36,frontier=24,typed=20,typed_bins8=20,ordinary_bins8_minimum=36,
+                ordinary_bins8_four_leaves=6,frontier_bins8_minimum=36,
+                ordinary_capacity=24,frontier_capacity=24,atomic_capacity=12,typed_capacity=24)
     anchors=study['anchors']
     if branch not in counts or type(anchors)is not list or len(anchors)!=counts[branch]:
         raise ValueError('The complete branch-specific V2 matrix is required')
@@ -274,10 +392,34 @@ def _v2_anchor_matrix(study):
                 or item['isolated_retrain_parity']is not True or item['persistence_exact']is not True
                 or _sha(item['spec'])!=item['program_sha256']or item['program_sha256']in programs):
             raise ValueError('Authentic isolated V2 anchor identities and exact parity are required')
-        programs.add(item['program_sha256']);desc=descriptor_v2(item['spec'])
+        programs.add(item['program_sha256']);desc=(composition_descriptor if capacity else descriptor_v2)(item['spec'])
         if _contract_kind(desc)!=branch:raise ValueError('Anchor belongs to another V2 contract branch')
         descriptions[desc['family_sha256']]=desc
-        spec=item['spec'];params=spec['parameters'];genome=desc['genome']
+        spec=item['spec'];params=spec['parameters']
+        if capacity:
+            structural=(spec['task'],spec['family'],*_composition_cell(spec,branch))
+            if item['kind']!='capacity' or structural in middle:
+                raise ValueError('Each compositional capacity cell needs a distinct genuine pair')
+            middle.add(structural)
+            continue
+        if residual:
+            structural=(spec['task'],spec['family'])
+            if branch=='frontier_bins8_minimum':
+                program=GrowthProgram.parse(spec['genome']['growth_program'])
+                structural+=(program.kind,params['max_leaves'],program.root_selection)
+            if item['kind']!='minimum' or structural in middle:
+                raise ValueError('Each residual minimum structural cell needs one genuine pair')
+            middle.add(structural)
+            continue
+        if minimum:
+            genome=spec['genome']
+            structural=(spec['task'],spec['family'],params['max_depth'],params['max_leaves'],
+                        genome['growth_policy'],tuple(genome['split_program']))
+            if item['kind']!='minimum' or structural in middle:
+                raise ValueError('Each ordinary minimum shape needs one genuine pair')
+            middle.add(structural)
+            continue
+        genome=desc['genome']
         program=GrowthProgram.parse(spec['genome']['growth_program'])if branch!='ordinary'else None
         if branch=='ordinary':structural=(spec['task'],spec['family'],genome['growth_policy'],tuple(genome['split_program']))
         elif branch=='frontier':structural=(spec['task'],spec['family'],program.kind)
@@ -287,11 +429,11 @@ def _v2_anchor_matrix(study):
                       else(program.branch,'same'if program.extension==program.refine else'other'))
             structural=shape+operands
         if item['kind']=='interior':
-            if (params['n_estimators']!=(1 if branch=='typed'else 2)or not .1<params['l2']<10.
+            if (params['n_estimators']!=(1 if typed else 2)or not .1<params['l2']<10.
                     or not 0<spec['seed']<2**32-1 or structural in middle):
                 raise ValueError('Complete interior branch/operand coverage required')
             middle.add(structural)
-        elif branch!='typed'and item['kind']in('N_LOW','N_HIGH'):
+        elif not typed and item['kind']in('N_LOW','N_HIGH'):
             expected=(1,.1,2,0)if item['kind']=='N_LOW'else(4096,10.,8,2**32-1)
             observed=(params['n_estimators'],params['l2'],params['min_samples_leaf'],spec['seed'])
             key=(spec['task'],spec['family'],item['kind'])
@@ -300,13 +442,30 @@ def _v2_anchor_matrix(study):
             if observed!=expected or not base or key in ends:
                 raise ValueError('Exact N endpoint pairs for all six task/family combinations required')
             ends.add(key)
-        elif branch=='typed'and item['kind']in('NUMERIC_LOW','NUMERIC_HIGH'):
+        elif typed and item['kind']in('NUMERIC_LOW','NUMERIC_HIGH'):
             expected=(.1,2,0)if item['kind']=='NUMERIC_LOW'else(10.,8,2**32-1)
             observed=(params['l2'],params['min_samples_leaf'],spec['seed'])
             key=shape+(item['kind'],)
             if observed!=expected or key in ends:raise ValueError('Both numeric endpoints for each typed shape required')
             ends.add(key)
         else:raise ValueError('Unknown V2 anchor role')
+    if capacity:
+        expected={(task,family,*cell) for task in tasks for family in families for cell in _composition_cells(branch)}
+        if middle!=expected:raise ValueError('Incomplete compositional capacity matrix')
+        return descriptions
+    if residual:
+        expected={(t,f,kind,leaves,root) for t in tasks for f in families
+                  for kind,leaves in (('frontier2',3),('frontier2',4),('frontier3',4))
+                  for root in ('gain32','partitions32')} if branch=='frontier_bins8_minimum' else {
+                  (t,f) for t in tasks for f in families}
+        if middle!=expected:raise ValueError('Incomplete residual minimum grammar matrix')
+        return descriptions
+    if minimum:
+        expected={(t,f,depth,leaves,g,program) for t in tasks for f in families
+                  for depth,leaves,policies in ((1,2,('leafwise',)),(2,3,('leafwise','depthwise')))
+                  for g in policies for program in (('OBJECTIVE_GAIN',),('OBJECTIVE_GAIN','BALANCE','MUL'))}
+        if middle!=expected:raise ValueError('Incomplete ordinary minimum grammar matrix')
+        return descriptions
     if branch=='ordinary':
         expected_middle={(t,f,g,p)for t in tasks for f in families for g in('leafwise','depthwise')
                          for p in(('OBJECTIVE_GAIN',),('OBJECTIVE_GAIN','BALANCE','MUL'))}
@@ -316,10 +475,36 @@ def _v2_anchor_matrix(study):
         expected_middle.update(('compose',leaves,b)for leaves in(3,4)for b in('LEFT','RIGHT'))
         expected_middle.update(('extend',4,b,e)for b in('LEFT','RIGHT')for e in('same','other'))
     expected_ends=({(t,f,k)for t in tasks for f in families for k in('N_LOW','N_HIGH')}
-        if branch!='typed'else{(p,leaves,k)for p,leaves in(('atomic2',3),('atomic3',4),('compose',3),('compose',4),('extend',4))
+        if not typed else{(p,leaves,k)for p,leaves in(('atomic2',3),('atomic3',4),('compose',3),('compose',4),('extend',4))
                              for k in('NUMERIC_LOW','NUMERIC_HIGH')})
     if middle!=expected_middle or ends!=expected_ends:raise ValueError('Incomplete V2 branch/domain matrix')
     return descriptions
+
+
+def _composition_cell(spec,branch):
+    from .growth_program import GrowthProgram
+    genome=spec['genome']
+    if branch=='ordinary_capacity':
+        return genome['growth_policy'],tuple(genome['split_program'])
+    program=GrowthProgram.parse(genome['growth_program'])
+    if branch=='frontier_capacity':
+        return program.kind,program.root_selection
+    if branch=='atomic_capacity':
+        return (program.kind,)
+    if program.kind=='compose':
+        return program.kind,spec['parameters']['max_leaves']
+    return program.kind,'same' if program.refine==program.extension else 'other'
+
+
+def _composition_cells(branch):
+    if branch=='ordinary_capacity':
+        return {(growth,split) for growth in ('leafwise','depthwise')
+                for split in (('OBJECTIVE_GAIN',),('OBJECTIVE_GAIN','BALANCE','MUL'))}
+    if branch=='frontier_capacity':
+        return {(kind,roots) for kind in ('frontier2','frontier3') for roots in ('gain32','partitions32')}
+    if branch=='atomic_capacity':
+        return {('atomic2',),('atomic3',)}
+    return {('compose',3),('compose',4),('extend','same'),('extend','other')}
 
 
 def validate_certificate_v2(root,description,identity,row,study):

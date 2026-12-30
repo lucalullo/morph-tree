@@ -169,23 +169,37 @@ class ChildGuard:
         finally:
             self.kernel.CloseHandle(handle)
 
-    def close(self):
-        if self.job is not None:
-            import ctypes
-            self.kernel.TerminateJobObject(self.job, 1)
+    def _close_windows_job(self):
+        import ctypes
+
+        try:
+            if not self.kernel.TerminateJobObject(self.job, 1):
+                raise ContinuityError(f'Cannot terminate owned Windows Job (error {ctypes.get_last_error()})')
             deadline = time.monotonic() + 5
-            while time.monotonic() < deadline:
-                counters = self.accounting()
-                if not self.kernel.QueryInformationJobObject(self.job, 1, ctypes.byref(counters), ctypes.sizeof(counters), None) or counters.ActiveProcesses == 0:
+            counters = self.accounting()
+            while True:
+                if not self.kernel.QueryInformationJobObject(self.job, 1, ctypes.byref(counters), ctypes.sizeof(counters), None):
+                    raise ContinuityError(f'Cannot confirm empty Windows Job (error {ctypes.get_last_error()})')
+                if counters.ActiveProcesses == 0:
                     break
+                if time.monotonic() >= deadline:
+                    raise ContinuityError('Owned Windows Job remained active after termination')
                 time.sleep(0.01)
-            self.kernel.CloseHandle(self.job)
+        finally:
+            if not self.kernel.CloseHandle(self.job):
+                raise ContinuityError(f'Cannot close owned Windows Job handle (error {ctypes.get_last_error()})')
             self.job = None
-        elif os.name != 'nt':
-            try:
-                os.killpg(self.child.pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
-        if self.child.poll() is None:
-            self.child.kill()
-        self.child.wait()
+
+    def close(self):
+        try:
+            if self.job is not None:
+                self._close_windows_job()
+            elif os.name != 'nt':
+                try:
+                    os.killpg(self.child.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+        finally:
+            if self.child.poll() is None:
+                self.child.kill()
+            self.child.wait(timeout=5)

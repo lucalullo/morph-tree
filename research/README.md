@@ -1,12 +1,17 @@
-# Research
+# Research questions
 
-Public evidence and its limits are documented in the [comparison report](../docs/COMPARISON.md),
-[qualification](../docs/QUALIFICATION.md), [benchmark overview](../benchmarks/README.md)
-and [prospective P9 scope](../benchmarks/P9_SCOPE.md).
+MorphTree uses a selected program to build trees. Three useful questions
+for a reproducible study are:
 
-The original P9 protocol was not reproduced in full. The prospective study was
-closed with declared limitations; no systematic predictive advantage from
-structural evolution was established.
+- Do error diagnostics select more useful changes than a blind choice
+  from the same applicable operations at the same cost?
+- Does the first family selected at low capacity remain competitive after
+  additional rounds?
+- When can a frozen program be reused across datasets without losing
+  accuracy or increasing total training cost?
 
-Raw datasets, fitted models, private paths and private research runners are
-intentionally not distributed. See the [roadmap](../ROADMAP.md).
+A comparison should preserve negative results, report incomplete runs
+and measure prediction quality on independent data.
+
+[Research roadmap](../ROADMAP.md) | [Methodology](../BENCHMARKS.md) |
+[Study limitations](../benchmarks/README.md)

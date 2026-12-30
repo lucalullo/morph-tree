@@ -63,6 +63,27 @@ def spawn_guarded(args,*,memory_limits=None,**kwargs):
         raise
 
 
+def _guard_cleanup_error(guard):
+    try:
+        guard.close()
+    except Exception as error:
+        return f'PROCESS_CLEANUP:{type(error).__name__}: {error}'
+    return None
+
+
+def _worker_exit_reason(returncode, reason=None, *, windows):
+    """Keep the supervisor's prior finding and classify an unexplained exit."""
+    if reason is not None or returncode == 0:
+        return reason
+    if returncode is None:
+        return 'WORKER_EXIT_UNOBSERVED'
+    if windows and returncode in (0xC0000005, -1073741819):
+        return 'WINDOWS_ACCESS_VIOLATION_EXIT_CAUSE_UNKNOWN'
+    if not windows and returncode < 0:
+        return f'WORKER_SIGNAL_{-returncode}'
+    return f'WORKER_EXIT_{returncode}'
+
+
 def ref(root,path):
     p=safe_path(root,path);return {'path':p.relative_to(Path(root).resolve()).as_posix(),'sha256':sha(p),'bytes':p.stat().st_size}
 
@@ -292,13 +313,18 @@ def launch(*,qualification_path,qualification_sha256,plan_ref,root,mode='PREFIT'
                     if (root/'STOP').exists():reason='STOP';break
                     time.sleep(.01)
             except Exception as exc:reason='BOOTSTRAP_OR_PROCESS:'+type(exc).__name__+': '+str(exc)
-            finally:guard.close()
-        rc=child.wait(timeout=5)
+            finally:
+                cleanup_error = _guard_cleanup_error(guard)
+        rc = child.wait(timeout=5) if cleanup_error is None else child.poll()
+        reason = reason or _worker_exit_reason(rc, windows=os.name=='nt') or cleanup_error
         completed=False
         if rc==0 and reason is None:
             try:receipt,value=verify_commit(root);completed=True
             except Exception as exc:reason='RESULT_VERIFICATION:'+type(exc).__name__+': '+str(exc)
-        exit={'status':'SOFTWARE_QUALIFIED' if completed and mode!='LIVE' else 'COMPLETED_LIVE' if completed else 'INCOMPLETE','returncode':rc,'reason':reason,'mode':mode,'actual_worker_pid':hello['pid'] if hello else None,'launcher_pid':child.pid,'guard_closed':True,'native_training_claim':completed and mode=='LIVE','operational_seconds_with_cleanup':time.monotonic_ns()/1e9-begin_ns/1e9,'retry':False}
+        reason = _worker_exit_reason(rc, reason, windows=os.name=='nt')
+        exit={'status':'SOFTWARE_QUALIFIED' if completed and mode!='LIVE' else 'COMPLETED_LIVE' if completed else 'INCOMPLETE','returncode':rc,'reason':reason,'mode':mode,'actual_worker_pid':hello['pid'] if hello else None,'launcher_pid':child.pid,'guard_closed':cleanup_error is None,'native_training_claim':completed and mode=='LIVE','operational_seconds_with_cleanup':time.monotonic_ns()/1e9-begin_ns/1e9,'retry':False}
+        if cleanup_error is not None:
+            exit['cleanup_error'] = cleanup_error
         atomic_result(root,'EXIT.json',exit,lambda:None)
         if not (root/'STOP').exists():(root/'STOP').write_text('terminal finite run',encoding='utf8')
         return exit
@@ -543,7 +569,10 @@ def run_public_qualification(root,protocol_path,protocol_sha256,*,mode='PREFIT',
             child,guard=spawn_guarded([sys.executable,'-I','-B','-m','morphtree._experimental.worker','public-child',str(root),pin],cwd=root,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,env=env,start_new_session=os.name!='nt',
                 memory_limits={k:PUBLIC_PROFILE[k] for k in ('process_commit_bytes','job_commit_bytes')})
             while not (root/'PUBLIC-HELLO.json').exists():
-                if child.poll() is not None:raise RuntimeError('Public bootstrap failed')
+                returncode=child.poll()
+                if returncode is not None:
+                    reason=_worker_exit_reason(returncode,windows=os.name=='nt') or 'PUBLIC_BOOTSTRAP_EXITED_WITHOUT_HELLO'
+                    raise RuntimeError(reason)
                 if time.monotonic_ns()>=policy['deadline_ns']:raise TimeoutError('Bootstrap deadline')
                 time.sleep(.02)
             hello=read(root/'PUBLIC-HELLO.json')
@@ -559,7 +588,9 @@ def run_public_qualification(root,protocol_path,protocol_sha256,*,mode='PREFIT',
                     raise RuntimeError('Observed private commit peak exceeded allocation policy;no absolute peak guarantee')
                 time.sleep(.05)
             statistics=guard.statistics()
-            if child.returncode:raise RuntimeError('Public worker failed;no retry')
+            if child.returncode:
+                reason=_worker_exit_reason(child.returncode,windows=os.name=='nt')
+                raise RuntimeError(reason)
             result=read(root/'PUBLIC-RESULT.json')
             if result['status']!='COMPLETE' or result['mode']!=mode or len(result['cases'])!=3:
                 raise ValueError('Incomplete public result')
@@ -581,22 +612,28 @@ def run_public_qualification(root,protocol_path,protocol_sha256,*,mode='PREFIT',
             if mode=='LIVE' and (not 0<starts<=PUBLIC_PROFILE['calls'] or not 0<trees<=PUBLIC_PROFILE['scalar_trees'] or not 0<=asked<=PUBLIC_PROFILE['trials']):
                 raise ValueError('Incomplete actual three-task learning/trials')
             atomic_result(root,'PUBLIC-ACCOUNTING.json',{'native_fits_started':starts,'scalar_trees_started':trees,'actual_Optuna_trials_created':asked,'reservations':result['global_reservations'],'mode':mode},lambda:None)
-    except BaseException as exc:reason=type(exc).__name__+': '+str(exc)
+    except BaseException as exc:
+        if reason is None:reason=type(exc).__name__+': '+str(exc)
     finally:
+        cleanup_error = None
         if guard is not None:
             try:statistics=guard.statistics()
             except Exception as exc:
                 statistics={'status':'UNKNOWN','reason':type(exc).__name__+': '+str(exc)}
                 reason=reason or 'RESOURCE_ACCOUNTING_UNKNOWN'
-            finally:guard.close()
+            finally:
+                cleanup_error = _guard_cleanup_error(guard)
         elif child is not None and child.poll() is None:child.kill();child.wait()
+        reason = reason or cleanup_error
         configure(root)
         for call in (root/'calls').glob('morphtree-user-*') if (root/'calls').exists() else []:
             call=safe_path(root,call)
             if call.is_dir() and not (call/'STOP').exists():(call/'STOP').write_text('Owned campaign terminated;no resumed learning',encoding='utf8')
         closure={'schema':'product007-public-closure-v1','status':'PASS_PREFIT' if reason is None and mode=='PREFIT' else 'COMPLETED_LIVE' if reason is None else 'INCOMPLETE',
-            'mode':mode,'reason':reason,'returncode':None if child is None else child.returncode,'owned_guard_closed':guard is not None,'resource_observation':statistics,
+            'mode':mode,'reason':reason,'returncode':None if child is None else child.returncode,'owned_guard_closed':guard is not None and cleanup_error is None,'resource_observation':statistics,
             'authority_residual':0,'retry':False,'elapsed_operational_seconds':(time.monotonic_ns()-entry)/1e9,'worker':hello}
+        if cleanup_error is not None:
+            closure['cleanup_error'] = cleanup_error
         atomic_result(root,'PUBLIC-EXIT.json',closure,lambda:None)
         if not (root/'STOP').exists():(root/'STOP').write_text('terminal campaign;no authority remains',encoding='utf8')
         # The canonical claim already makes interruption nonrenewable.Closure

@@ -1,5 +1,5 @@
 """Local native build/identity helper. Never installs or downloads a compiler."""
-import ast,hashlib,json,os,platform,shutil,subprocess,sys,sysconfig,time,secrets,tomllib
+import ast,hashlib,importlib.util,json,os,platform,shutil,stat,subprocess,sys,sysconfig,time,secrets,tomllib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];PACKAGE=ROOT/'python/morphtree';NATIVE=PACKAGE/'_native'
 
@@ -10,6 +10,40 @@ def platform_key():
     if sys.platform=='win32':return 'win_amd64'
     if sys.platform.startswith('linux'):return 'linux_x86_64'
     raise RuntimeError('No authentic native build qualification for this platform')
+
+
+def prebuilt_matches(key):
+    """Distinguish a valid rebuild request from invalid cached metadata."""
+    filename = NATIVE / '__init__.py'
+    spec = importlib.util.spec_from_file_location('morphtree_native_contract', filename)
+    contract = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(contract)
+    manifest = NATIVE / 'manifest.json'
+    try:
+        contract.check_path(NATIVE, manifest)
+    except FileNotFoundError:
+        return False
+    if not stat.S_ISREG(manifest.lstat().st_mode):
+        raise ValueError('Native manifest must be a regular file')
+    with manifest.open('rb') as stream:
+        value = contract.decode_manifest(stream.read(contract.MANIFEST_MAX_BYTES + 1))
+    if value['platform'] != key:
+        return False
+    candidate = NATIVE / value['library']
+    try:
+        contract.check_path(NATIVE, candidate)
+    except FileNotFoundError:
+        return False
+    if not stat.S_ISREG(candidate.lstat().st_mode) or sha(candidate) != value['binary_sha256']:
+        raise ValueError('Cached native binary differs from its manifest')
+    for name, digest in value['sources'].items():
+        source = NATIVE / name
+        contract.check_path(NATIVE, source)
+        if not stat.S_ISREG(source.lstat().st_mode):
+            raise ValueError('Native source must be a regular file')
+        if sha(source) != digest:
+            return False
+    return True
 
 def msvc_setup():
     # Bounded official discovery,no account/configuration access or installation.

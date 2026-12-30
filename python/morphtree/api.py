@@ -13,6 +13,7 @@ import time
 import uuid
 from .temporary import OwnedTemporaryDirectory
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import asdict
 from pathlib import Path
 from ._experimental.integrated import MorphTree as Integrated
@@ -20,8 +21,9 @@ from ._experimental.admission import AdmissionError, sha
 from ._experimental.execution_v2 import require_session, ACTIVE, Session, PUBLIC_SCOPE
 
 _USER_RUN_LOCK=threading.Lock()
+_PUBLIC_OUTPUT_OWNER = ContextVar('morphtree_public_output_owner', default=None)
 PUBLIC_USER_ENABLED=True  # Enabled only by the explicitly versioned product build.
-PUBLIC_USER_RUNTIME='2.2.0'
+PUBLIC_USER_RUNTIME='2.3.0'
 
 
 def _user_identity(package, q):
@@ -287,6 +289,12 @@ class MorphTree(Integrated):
                 tempfile.tempdir=old_temp;WORKDIR.reset(work_token)
                 _USER_RUN_LOCK.release()
 
+    def _io(self):
+        if _PUBLIC_OUTPUT_OWNER.get() is self:
+            self._fitted()
+            return
+        return super()._io()
+
     @contextmanager
     def _public_output(self,path):
         """Explicit user output destination, never a scientific writer bypass."""
@@ -298,11 +306,14 @@ class MorphTree(Integrated):
         from ._experimental.runtime_io import WORKDIR, configure
         target=Path(path).resolve();parent=target.parent
         if not parent.is_dir():raise ValueError('Output parent directory must exist')
-        old=self._workdir;token=WORKDIR.set(WORKDIR.get());old_temp=tempfile.tempdir
+        token = WORKDIR.set(WORKDIR.get())
+        owner = _PUBLIC_OUTPUT_OWNER.set(self)
         try:
-            self._workdir=str(parent);configure(parent);yield target
+            configure(parent)
+            yield target
         finally:
-            self._workdir=old;tempfile.tempdir=old_temp;WORKDIR.reset(token)
+            _PUBLIC_OUTPUT_OWNER.reset(owner)
+            WORKDIR.reset(token)
 
     def save(self,path,*,variant='all'):
         with self._public_output(path) as p:return super().save(p,variant=variant)

@@ -59,6 +59,12 @@ class SklearnView:
         return _labels(self.estimator.classes_)
     @property
     def n_features_in_(self):return self.estimator.n_features_in_
+    @property
+    def feature_names_in_(self):
+        names = self.estimator.feature_names_in_
+        if names is None:
+            raise AttributeError('The estimator was fitted with positional features')
+        return _labels(names)
     def fit(self,X,y):
         self.estimator.fit(X,y)
         return self

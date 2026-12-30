@@ -118,7 +118,12 @@ class PythonBackend:
         return [r + step * v for r, v in zip(raw, prediction)]
 
     def fast_split(self, hist, total, depth, genome, params):
-        if genome.split_program != ("OBJECTIVE_GAIN",):
+        balanced = genome.split_program == ("OBJECTIVE_GAIN", "BALANCE", "MUL")
+        if not balanced and genome.split_program != ("OBJECTIVE_GAIN",):
+            return NotImplemented
+        # The generic interpreter evaluates even unused signals. Preserve overflow
+        # behaviour for unusual uncertainty histograms outside the trained range.
+        if balanced and any(not abs(u) <= 1e130 for u in hist[4]):
             return NotImplemented
         # Canonical scalar arithmetic, specialized to the three consumed rows.
         # Hoist regularization; do not allocate left/right lists for every cut.
@@ -155,6 +160,8 @@ class PythonBackend:
                 left_score = lt * lt / max(lh+child_l2, 1e-12)
                 right_score = rt * rt / max(rh+child_l2, 1e-12)
                 gain = 0.5 * (left_score + right_score - parent_score)
+                if balanced:
+                    gain *= 2 * min(ln, rn) / n
                 if math.isfinite(gain) and gain > min_gain:
                     rounded = round(gain, 12)
                     if best is None or rounded > best_rounded:

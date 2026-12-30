@@ -23,13 +23,20 @@ def probability_array(values, n_classes, *, n_samples=None, check=None):
     if check:check()
     return result
 
-def numpy_export_source(source, classes, regression):
+def numpy_export_source(source, classes, regression, *, fitted_class_dtype=False):
     """Wrap explicit NumPy exports while retaining the standalone list default."""
     import inspect
     extra='\n# Explicit NumPy output adapter; requires NumPy, not morphtree.\n'
     extra+='OUTPUT_FORMAT = "numpy"\nclasses_ = '+repr(list(classes))+'\n'
     extra+=inspect.getsource(prediction_array)+'\n'+inspect.getsource(probability_array)
-    extra+='\n_morphtree_python_predict = predict\ndef predict(X):\n    return prediction_array(_morphtree_python_predict(X), regression='+repr(regression)+')\n'
+    if fitted_class_dtype and not regression:
+        # Match the public estimator's fitted dtype even when the query only
+        # predicts a subset of classes. Keep NumPy a lazy runtime dependency.
+        extra+='\nfrom functools import lru_cache\n'
+        extra+='\n@lru_cache(maxsize=1)\ndef _fitted_label_dtype():\n    return prediction_array(classes_).dtype\n'
+        extra+='\n_morphtree_python_predict = predict\ndef predict(X):\n    import numpy as np\n    return np.asarray(_morphtree_python_predict(X), dtype=_fitted_label_dtype())\n'
+    else:
+        extra+='\n_morphtree_python_predict = predict\ndef predict(X):\n    return prediction_array(_morphtree_python_predict(X), regression='+repr(regression)+')\n'
     if not regression:
         extra+='\n_morphtree_python_predict_proba = predict_proba\ndef predict_proba(X):\n    return probability_array(_morphtree_python_predict_proba(X), len(classes_), n_samples=len(X))\n'
     return source+extra

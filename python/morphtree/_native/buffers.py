@@ -75,8 +75,10 @@ def histogram_view(column,indices,g,h,r,u,size):
     if copied:
         if type(indices) not in (list,tuple,range,array):raise UnsupportedBuffers('Exact bounded node indices required')
         ids=array('Q')
+        rows=array.__len__(column)
+        append=ids.append
         for i in indices:
-            if type(i) is not int or not 0<=i<array.__len__(column):raise ValueError('Invalid row index')
-            ids.append(i)
+            if type(i) is not int or i<0 or i>=rows:raise ValueError('Invalid row index')
+            append(i)
     else:ids=indices
     return dict(ids=ids,owners=(column,ids,*values),copy_bytes=len(ids)*8 if copied else 0)

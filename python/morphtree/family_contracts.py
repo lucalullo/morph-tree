@@ -5,12 +5,13 @@ from dataclasses import asdict
 AUTO_ASSEMBLY='NATIVE_APPLICABILITY_ASSEMBLY_1'
 
 
-def numeric_receipt_capacity(*,sequence,trials,refit,guard,baseline_estimators,minimum_estimators,resource_maximum):
+def numeric_receipt_capacity(*,sequence,trials,refit,guard,baseline_estimators,minimum_estimators,resource_maximum,automatic_time=False,allow_fewer_trials=False):
     """Bound automatic Bag proposals by their actual remaining metadata quota.
 
     Every proposed Bag member owns START and COMPLETE receipts. Reserve all
-    trials,the largest possible selected refit and the unchanged completion
-    events. No target,SEARCH value or parameter dictionary is consulted here.
+    admitted trials, the largest possible selected refit and the completion
+    events. Automatic counts can shrink before proposing a trial. No target,
+    SEARCH value or parameter dictionary is consulted here.
     """
     from time import perf_counter,process_time
     from .scalable_receipts import MAX_OPERATION_EVENTS,RECOVERY_EVENT_HEADROOM
@@ -18,23 +19,43 @@ def numeric_receipt_capacity(*,sequence,trials,refit,guard,baseline_estimators,m
     values=(sequence,trials,baseline_estimators,minimum_estimators,resource_maximum)
     if (any(type(value)is not int for value in values)or sequence<0 or trials<1
             or min(baseline_estimators,minimum_estimators,resource_maximum)<1
-            or type(refit)is not bool or type(guard)is not bool):
+            or any(type(flag)is not bool for flag in (refit,guard,automatic_time,allow_fewer_trials))):
         raise ValueError('Typed receipt sequence,positive numerical domain and explicit refit/guard required')
-    final_events=dict(NUMERIC_BASELINE=1,OPTUNA_ASK=trials,OPTUNA_COMPLETE=trials,
-        NUMERIC_SELECTION=1,BIN_PREPARATION_CACHE=1,FINAL_MODEL=1,
+    requested_trials = trials
+    r = int(refit)
+    final_events=dict(NUMERIC_BASELINE=1,NUMERIC_SELECTION=1,BIN_PREPARATION_CACHE=1,FINAL_MODEL=1,
         REFIT_COMPARISON=int(refit and guard))
-    fixed=sum(final_events.values())
-    available=MAX_OPERATION_EVENTS-RECOVERY_EVENT_HEADROOM-sequence-fixed
-    r=int(refit)
-    # Solve 2*T*M + 2*R*max(N0,M) <= available exactly,including N0>M.
-    receipt_maximum=min(available//(2*(trials+r)),
-        (available-2*r*baseline_estimators)//(2*trials))
+    if automatic_time:
+        # Forecasts can extend the deadline before the first proposal and
+        # after each proposal with remaining trial or refit work.
+        final_events['AUTOMATIC_FINALIZATION_TIME'] = r
+    usable = MAX_OPERATION_EVENTS - RECOVERY_EVENT_HEADROOM - sequence
+    available_before_trials = usable - sum(final_events.values())
+    finalization_fits = available_before_trials >= 2*r*baseline_estimators
+    if allow_fewer_trials:
+        available_at_minimum = available_before_trials - 2*r*max(baseline_estimators, minimum_estimators)
+        per_trial = 2*minimum_estimators + 2 + int(automatic_time)
+        trials = max(0, min(trials, available_at_minimum // per_trial)) if resource_maximum >= minimum_estimators else 0
+    final_events.update(OPTUNA_ASK=trials, OPTUNA_COMPLETE=trials)
+    if automatic_time:
+        final_events['AUTOMATIC_FINALIZATION_TIME'] += trials
+    fixed = sum(final_events.values())
+    available = usable - fixed
+    # Solve 2*T*M + 2*R*max(N0,M) <= available exactly, including N0>M.
+    receipt_maximum = min(available//(2*(trials+r)), (available-2*r*baseline_estimators)//(2*trials)) if trials else 0
     maximum=min(resource_maximum,receipt_maximum)
     feasible=maximum>=minimum_estimators
+    if feasible:
+        reason = 'AUTOMATIC_DOMAIN_INTERSECTION' if trials == requested_trials else 'REDUCED_AUTOMATIC_TRIALS_FOR_COMPLETION_HEADROOM'
+    elif not trials and finalization_fits:
+        reason = 'NO_AUTOMATIC_TRIAL_FITS_WITH_COMPLETION_HEADROOM'
+    else:
+        reason = 'NO_AUTOMATIC_NUMERIC_DOMAIN_WITH_COMPLETION_HEADROOM'
     meta=dict(schema='AUTOMATIC_BAG_NUMERIC_RECEIPT_CAPACITY_1',
         origin='POST_FREEZE_ACTUAL_LEDGER;UNQUALIFIED_AUTOMATIC_CANDIDATE',
         sequence_at_planning=sequence,event_limit=MAX_OPERATION_EVENTS,
-        recovery_event_headroom=RECOVERY_EVENT_HEADROOM,trials=trials,refit=refit,
+        recovery_event_headroom=RECOVERY_EVENT_HEADROOM,trials=trials,requested_trials=requested_trials,
+        finalization_fits=finalization_fits,refit=refit,
         refit_guard=guard,baseline_estimators=baseline_estimators,
         minimum_estimators=minimum_estimators,fixed_completion_events=final_events,
         fixed_event_count=fixed,available_member_events=available,
@@ -42,9 +63,111 @@ def numeric_receipt_capacity(*,sequence,trials,refit,guard,baseline_estimators,m
         domain_nonempty=feasible,score_or_target_values_used=False,
         explicit_parameters_clamped=False,resource_plan_mutated=False,
         physical_cost_assumption='All proposed members and possible selected refit;cache reuse can only reduce cost',
-        reason='AUTOMATIC_DOMAIN_INTERSECTION'if feasible else'NO_AUTOMATIC_NUMERIC_DOMAIN_WITH_COMPLETION_HEADROOM',
+        reason=reason,
         wall_CPU_s=[perf_counter()-start[0],process_time()-start[1]])
     return maximum,meta
+
+
+def _automatic_probe(task, genome, params, backend, columns, rows, features, sizes, resources):
+    """Use ordered binned accumulation only inside one bounded binary diagnosis."""
+    import os
+    import sys
+    from .scalable_backend import Column, Hist, ScalableBackend
+    from .scalable_data import Resources
+    from .tree import HistogramTree
+
+    def scalar():
+        return HistogramTree(genome, params, backend), resources.reserve
+
+    windows = False
+    if sys.platform == 'win32' and sys.version_info[:3] == (3, 12, 10):
+        from sysconfig import get_platform
+        windows = get_platform() == 'win-amd64' and sys.maxsize == (1 << 63) - 1
+    if (task != 'binary' or sys.implementation.name != 'cpython'
+            or (not windows and (sys.platform != 'linux' or sys.version_info[:3] != (3, 13, 18)
+                                 or os.uname().machine != 'x86_64'))
+            or type(backend) is not ScalableBackend or type(resources) is not Resources
+            or resources.external is not None or type(rows) is not list
+            or not 512 <= len(rows) <= 4096
+            or len(rows) * len(features) < 4096
+            or any(type(columns[f]) is not Column or columns[f].typecode not in 'BHI' for f in features)
+            or (windows and any(columns[f].nominal for f in features))):
+        return scalar()
+
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        if version('numpy') != '2.5.4':
+            return scalar()
+        import numpy as np
+    except (ImportError, PackageNotFoundError):
+        return scalar()
+    if np.__version__ != '2.5.4':
+        return scalar()
+
+    from array import array
+
+    # One child is processed at a time. Include the index and statistic
+    # gathers, transient bin/count arrays, all output histograms and objects.
+    scratch_bytes = (112 * len(rows) + 128 * sum(sizes[f] for f in features)
+                     + 4096 * len(features) + 256 * 1024)
+
+    class DiagnosticTree(HistogramTree):
+        ordered_children = False
+
+        def reserve_histograms(self, estimate, description):
+            augmented = estimate + scratch_bytes
+            use_ordered = augmented <= resources.bytes_limit
+            resources.reserve(augmented if use_ordered else estimate, description)
+            self.ordered_children = use_ordered
+
+        def _histograms(self, bins, ids, gradient, hessian, residual, uncertainty, selected, sizes):
+            # The stock planner builds the root before it reserves its child
+            # workspace. Root statistics and candidate ordering stay scalar.
+            if self.ordered_children and len(ids) * len(selected) >= 4096:
+                stats = gradient, hessian, residual, uncertainty
+                columns = self._ordered_histograms(bins, ids, stats, selected, sizes)
+                if columns is not None:
+                    self.histogram_builds += len(selected)
+                    return columns
+            return super()._histograms(bins, ids, gradient, hessian, residual, uncertainty, selected, sizes)
+
+        @staticmethod
+        def _ordered_histograms(bins, ids, stats, selected, sizes):
+            if any(type(stat) is not array or stat.typecode != 'd' for stat in stats):
+                return None
+            indexes = np.asarray(ids, dtype=np.intp)
+            if indexes.min() < 0 or indexes.max() >= min(map(len, (*stats, *(bins[f] for f in selected)))):
+                return None
+            values = tuple(np.asarray(memoryview(stat))[indexes] for stat in stats)
+            if any(not np.isfinite(value).all() for value in values):
+                return None
+            gradient, _, residual, uncertainty = values
+            coupled = (not uncertainty.any() and (np.abs(gradient) <= 1.).all()
+                       and (residual == -gradient).all())
+            histograms = {}
+            for f in selected:
+                size = sizes[f]
+                codes = np.asarray(memoryview(bins[f]))[indexes].astype(np.intp)
+                if codes.max() >= size:
+                    return None
+                counts = np.bincount(codes, minlength=size).astype(np.float64)
+                lanes = [array('d', counts)]
+                # add.at applies repeated bin updates in input order. The
+                # rounded binary64 sums match the reference row-by-row additions.
+                for value in (values[:2] if coupled else values):
+                    sums = np.zeros(size, dtype=np.float64)
+                    np.add.at(sums, codes, value)
+                    lanes.append(array('d', sums))
+                if coupled:
+                    opposite = -np.asarray(memoryview(lanes[1]))
+                    opposite[opposite == 0.] = 0.
+                    lanes.extend((array('d', opposite), array('d', [0.]) * size))
+                histograms[f] = Hist(lanes, bins[f].nominal)
+            return histograms
+
+    probe = DiagnosticTree(genome, params, backend)
+    return probe, probe.reserve_histograms
 
 
 def automatic_assembly(parent,table,labels,seed,resources):
@@ -128,7 +251,6 @@ def automatic_assembly(parent,table,labels,seed,resources):
     if context.get('seed')!=seed or context.get('TRAIN')!=data_identity(table,labels,'TRAIN'):
         return finish('CURRENT_PARENT_TRAIN_OR_SEED_IDENTITY_UNCONFIRMED')
     from .family_training import member_inputs
-    from .tree import HistogramTree
     resources.reserve(len(table)*(table.width*40+256)+8192*256,'Exact first-member frontier capability certificate')
     encoded=parent.encoder.transform(table)
     inputs=member_inputs(parent.family,parent.task,hp,seed,table,labels,parent.encoder,encoded,resources.check)
@@ -141,9 +263,12 @@ def automatic_assembly(parent,table,labels,seed,resources):
     learner_backend=ScalableBackend(getattr(member.backend,'nominal_sizes',{}))
     bins=learner_backend.bin(member.binner,xx);sizes=[len(cuts)+2 for cuts in member.binner.thresholds]
     if parent.task=='multiclass':
-        raw=learner_backend.multiclass_raw(member.base_score,len(yy))
-        probabilities=learner_backend.multiclass_probabilities(raw,member.objective)
+        # Every row starts from the same first-round prior. The Python
+        # gradient kernel reads these probabilities without modifying them.
+        initial,=learner_backend.multiclass_probabilities([member.base_score],member.objective)
+        probabilities=(tuple(initial),)*len(yy)
     else:raw=[member.base_score]*len(yy)
+    rows=list(range(len(yy)));features=range(table.width);zeros=array('d',[0.])*len(yy)
     witness=None;work=[]
     for column in range(outputs):
         measured_at=perf_counter(),process_time()
@@ -157,10 +282,11 @@ def automatic_assembly(parent,table,labels,seed,resources):
         if not all(math.isfinite(value)for values in(gradient,hessian)for value in values):
             return finish('INCONCLUSIVE_NONFINITE_INITIAL_QUADRATURE')
         if all(value==gradient[0]for value in gradient):continue
-        probe=HistogramTree(gene,actual,learner_backend);projections={}
-        _,measured=choose(probe,bins,list(range(len(yy))),gradient,hessian,residual,array('d',[0.])*len(yy),
-            range(table.width),sizes,depth=0,split_slots=min(3,hp.max_leaves-1),max_roots=32,
-            allow_nominal=True,check=resources.check,reserve=resources.reserve,
+        probe,hist_reserve=_automatic_probe(parent.task,gene,actual,learner_backend,bins,rows,features,sizes,resources)
+        projections={}
+        _,measured=choose(probe,bins,rows,gradient,hessian,residual,zeros,
+            features,sizes,depth=0,split_slots=min(3,hp.max_leaves-1),max_roots=32,
+            allow_nominal=True,check=resources.check,reserve=hist_reserve,
             plans_by_slots=projections,root_selection='partitions32')
         recorded=member.trees[column];nodes=recorded.nodes;root=nodes[0];greedy=projections[1]
         if ((root.is_leaf and greedy is not None)or(not root.is_leaf and(greedy is None
@@ -168,7 +294,6 @@ def automatic_assembly(parent,table,labels,seed,resources):
             return finish('INCONCLUSIVE_GREEDY_PLANNER_DISAGREES_WITH_RECORDED_ROOT')
         # Score both actual partitions with the same Python statistics and
         # Newton score. Split gains contain .5;score itself does not.
-        rows=list(range(len(yy)));features=range(table.width);zeros=array('d',[0.])*len(yy)
         resources.reserve(len(rows)*128+len(nodes)*64,'Whole first-tree quadratic certificate disjoint index stack')
         def score(ids,depth):
             resources.check();G,H,_,_=learner_backend.node_statistics(bins,ids,gradient,hessian,zeros,features,False,False)

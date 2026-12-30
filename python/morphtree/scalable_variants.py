@@ -8,7 +8,7 @@ import copy,hashlib,json
 import math
 from dataclasses import asdict,replace
 from pathlib import Path
-from .persistence import atomic_text
+from .persistence import atomic_bytes
 
 SCHEMA='SCALABLE_PRIVATE_VARIANTS_1'
 NAMES=frozenset(('selected','pure','tuned'))
@@ -179,7 +179,7 @@ def _structural_anchor(report, family):
     return selected['model_sha256']
 
 
-def save_bundle(estimator,path,variant):
+def save_bundle(estimator,path,variant,*,return_format='sha256'):
     from .scalable import Family,digest,verify_receipts
     if type(variant) is not str or variant not in NAMES|{'all'}:raise ValueError('Variant must be all, selected, pure or tuned')
     available=catalog(estimator)
@@ -194,23 +194,45 @@ def save_bundle(estimator,path,variant):
     verify_receipts(estimator.report_['events'])
     from .scalable_receipts import validate_recorded_selection
     validate_recorded_selection(estimator.report_)
-    models={};variants={}
+    models={};variants={};family_identities={}
     for name in names:
-        res.check();item=available[name];packet=item['model'].packet();identity=digest(packet)
+        res.check();item=available[name];family=item['model']
+        family_key=id(family)
+        identity=family_identities.get(family_key)
+        if identity is None:
+            packet=family.packet();identity=digest(packet)
+            models.setdefault(identity,packet)
+            family_identities[family_key]=identity
         if name=='selected':
             from .scalable_receipts import validate_selected_parameters
             from .refit_safety import validate_selected_weights
-            validate_selected_parameters(estimator.report_,packet)
-            validate_selected_weights(estimator.report_,packet)
-        models.setdefault(identity,packet)
+            validate_selected_parameters(estimator.report_,models[identity])
+            validate_selected_weights(estimator.report_,models[identity])
         variants[name]=dict(origin=item['origin'],source_role=item['source_role'],model_sha256=identity)
     primary=models.pop(variants[selected]['model_sha256'])
     constructor=estimator._constructor_state()
-    packet=dict(schema=SCHEMA,model=primary,classes=estimator.classes_,report=estimator.report_,receipt_sha256=digest(estimator.report_),
+    from .scalable_checkpoint import portable_checkpoint_report
+    saved_report=portable_checkpoint_report(estimator.report_)
+    packet=dict(schema=SCHEMA,model=primary,classes=estimator.classes_,report=saved_report,receipt_sha256=digest(saved_report),
                 evidence=dict(diagnostic_profiles=getattr(estimator,'diagnostic_profiles_',{})),constructor=constructor,constructor_sha256=digest(constructor),
                 selected_variant=selected,variants=variants,models=models,variants_sha256=digest(_binding(selected,variants,models)))
-    raw=json.dumps(packet,sort_keys=True,allow_nan=False)+'\n';res.reserve(len(raw.encode('utf8'))*4,'Encoded unique-weight variant bundle')
-    atomic_text(Path(path),raw);return hashlib.sha256(raw.encode('utf8')).hexdigest()
+    return write_model_packet(path, packet, res, return_format)
+
+
+def write_model_packet(path, packet, resources, return_format):
+    """Bind the receipt to the published bytes even if another writer replaces the file."""
+    from .product_quality import SaveResult
+    payload = (json.dumps(packet, sort_keys=True, allow_nan=False, ensure_ascii=True) + '\n').encode('ascii')
+    description = 'Encoded unique-weight variant bundle' if 'variants' in packet else 'Serialized model'
+    resources.reserve(len(payload) * 4, description)
+    checksum = hashlib.sha256(payload).hexdigest()
+    result = checksum
+    if return_format == 'result':
+        result = SaveResult('WRITTEN', str(Path(path).absolute()), 'json', packet['schema'],
+                            tuple(packet.get('variants', ('selected',))), packet.get('selected_variant', 'selected'),
+                            checksum, len(payload))
+    atomic_bytes(Path(path), payload)
+    return result
 
 
 def restore_bundle(cls,packet,res,limit,file_sha256,expected_checksum_supplied,memory_budget):
@@ -255,8 +277,18 @@ def restore_bundle(cls,packet,res,limit,file_sha256,expected_checksum_supplied,m
     if 'pure' in variants:
         identity=variants['pure']['model_sha256'];family=families[identity]
         capacity=family.params if family.family=='boost' else replace(family.params,n_estimators=1,learning_rate=1.)
-        if not any(e['event']=='NATIVE_FIT_STARTED' and e['phase']=='SCREEN' and e['family']==family.family and e['params_sha256']==digest(asdict(capacity)) for e in packet['report']['events']):raise ValueError('Pure variant needs qualified untuned capacity')
-        expected=_structural_anchor(packet['report'],family)
+        report=packet['report']
+        parameters=asdict(family.params)
+        member_capacity=digest(asdict(capacity))
+        origins=report.get('completed_acquisition_origins',{})
+        screen=[event for event in report['events'] if event.get('phase')=='SCREEN' and event.get('family')==family.family]
+        native=any(event['event']=='NATIVE_FIT_STARTED' and event['params_sha256']==member_capacity for event in screen)
+        reused=any(event['event']=='CACHE_HIT'
+                   and (origin:=origins.get(event['cache_key'])) is not None
+                   and origin['parameters']==parameters
+                   and origin['events'][0]['phase']=='SCREEN' for event in screen)
+        if not native and not reused:raise ValueError('Pure variant needs qualified untuned capacity')
+        expected=_structural_anchor(report,family)
         if expected is not None and identity!=expected:raise ValueError('Pure variant must match retained structural lineage')
     obj._retained_variants={name:dict(model=families[v['model_sha256']],origin=v['origin'],source_role=v['source_role']) for name,v in variants.items()}
     obj._variant_selection=selected;return obj

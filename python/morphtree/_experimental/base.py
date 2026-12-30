@@ -15,9 +15,9 @@ from .preprocessing import TrainEncoder, _m26_rows, _m26_scalar
 PARAMS = ('task', 'families', 'morphing', 'tuning', 'preset', 'metric', 'time_budget', 'n_trials', 'n_jobs', 'random_state', 'verbose')
 
 def _payloads(model):
-    configure_temp()
+    scratch = configure_temp(set_default=False)
     out = []
-    with OwnedTemporaryDirectory() as tmp:
+    with OwnedTemporaryDirectory(dir=scratch) as tmp:
         for i, m in enumerate(model.components):
             p = artifact_path(Path(tmp) / ('member-' + str(i) + '.json'))
             m.save_model(p)
@@ -82,12 +82,15 @@ class Base:
         return [[1 - v, v] for v in p] if self.task_ == 'binary' else p
 
     def predict(self, X):
+        return self._predict_with_proba(X, self.predict_proba)
+
+    def _predict_with_proba(self, X, predict_proba):
         self._fitted()
         from ..source_markers import controlled_source
         if controlled_source(X):raise ValueError('Controlled sources cannot use ordinary legacy inference')
         if self.task_ == 'regression':
             return self.model_.probabilities_or_values(self.encoder_.transform(X))
-        return [self.classes_[max(range(len(p)), key=p.__getitem__)] for p in self.predict_proba(X)]
+        return [self.classes_[max(range(len(p)), key=p.__getitem__)] for p in predict_proba(X)]
 
     def report(self):
         self._fitted()
@@ -112,6 +115,9 @@ class Base:
         No fitter, search, Optuna, private TRAIN rows or acquisition credentials
         are embedded. This is not a retrainable procedure or a pure/tuned pair.
         """
+        publish(path, self._python_export_source(), lambda: None)
+
+    def _python_export_source(self):
         import ast
         import morphtree.exporting as exporting
         from . import preprocessing
@@ -129,12 +135,15 @@ class Base:
         ast.parse(text)
         if len(text.encode('utf8')) > 32 * 1024 ** 2:
             raise ValueError('Standalone cap is 32MiB')
-        from .runtime_io import publish
-        publish(path, text, lambda: None)
+        return text
 
     @classmethod
     def load(cls, path):
         d = read_json(artifact_path(path), LoadLimits(max_bytes=32 * 1024 ** 2))
+        return cls._restore_decoded_estimator(d)
+
+    @classmethod
+    def _restore_decoded_estimator(cls, d):
         if set(d) != {'schema', 'constructor', 'recipe', 'classes', 'report', 'native_payloads'} or d['schema'] not in ('morph026-native-estimator-v1', 'comp002-native-estimator-v1', 'comp003-native-estimator-v1', 'comp009-native-estimator-v1', 'product002-native-estimator-v1', 'product003-native-estimator-v1', 'product006-native-estimator-v1'):
             raise ValueError('Exact research estimator schema required')
         r = d['recipe']

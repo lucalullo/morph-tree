@@ -5,11 +5,10 @@ caller-supplied custody identity, not a claim that a model is scientifically goo
 """
 import copy
 import hashlib
-import os
 from pathlib import Path
 from dataclasses import asdict, replace
 from morphtree.config import HyperParams
-from morphtree.persistence import read_json, LoadLimits
+from morphtree.persistence import read_json, LoadLimits, read_regular_bytes, atomic_bytes
 from .admission import AdmissionError, digest
 from .runtime_io import configure, artifact_path, publish
 from .base import Base, _payloads
@@ -17,6 +16,24 @@ from .facade import Control
 from .roundtrip_v3 import decode
 from .support import FamilyChoice
 from .learning import mutation_admission
+
+def _retain_input_snapshot(snapshot, raw):
+    if not snapshot.exists():
+        try:
+            atomic_bytes(snapshot, raw, replace_existing=False)
+        except FileExistsError:
+            if not snapshot.exists():
+                raise
+        else:
+            return
+    snapshot = artifact_path(snapshot)
+    try:
+        retained = read_regular_bytes(snapshot, len(raw))
+    except ValueError as error:
+        raise ValueError('Corrupt retained input snapshot') from error
+    if retained != raw:
+        raise ValueError('Corrupt retained input snapshot')
+
 
 class MorphTree(Control):
     """Unified experimental API. Fresh fit needs a new qualified v2 admission.
@@ -35,27 +52,23 @@ class MorphTree(Control):
         source = Path(path).resolve()
         if not source.is_file() or not 0 < source.stat().st_size <= 32 * 1024 ** 2:
             raise ValueError('Explicit bounded model input required')
-        with source.open('rb') as stream:raw=stream.read(32*1024**2+1)
-        if not 0<len(raw)<=32*1024**2:raise ValueError('Explicit bounded model input required')
+        try:
+            raw = read_regular_bytes(source, 32 * 1024 ** 2)
+        except ValueError as error:
+            raise ValueError('Explicit bounded model input required') from error
+        if not raw:
+            raise ValueError('Explicit bounded model input required')
         data = decode(raw, sha256)
         if type(data) is not dict:raise ValueError('Model input must be a JSON object')
         folder = artifact_path('.inputs')
         folder.mkdir(exist_ok=True)
         snapshot = artifact_path(folder / (sha256 + '.json'))
-        if snapshot.exists():
-            if snapshot.read_bytes() != raw:
-                raise ValueError('Corrupt retained input snapshot')
-        else:
-            pending = artifact_path(str(snapshot) + '.pending')
-            with pending.open('xb') as out:
-                out.write(raw)
-                out.flush()
-                os.fsync(out.fileno())
-            if snapshot.exists():
-                raise FileExistsError('Concurrent input snapshot')
-            os.rename(pending, snapshot)
+        _retain_input_snapshot(snapshot, raw)
+        del raw
         if data.get('schema') in ('morph027-native-control-v1', 'comp002-native-control-v1', 'comp003-native-control-v1', 'comp009-native-control-v1', 'product002-native-control-v1', 'product003-native-control-v1', 'product006-native-control-v1'):
-            old = Control.load(snapshot)
+            # Reuse the exact decoded snapshot after hash, depth and schema admission.
+            # The retained file still serves later input custody.
+            old = Control._restore_decoded_control(data)
         else:
             old = Base.load(snapshot)
             if old.report_.get('tuning') != 'DISABLED' or old.report_.get('trials'):
@@ -82,7 +95,11 @@ class MorphTree(Control):
 
     def predict(self, X):
         self._io()
-        return super().predict(X)
+        predict_proba = self.predict_proba
+        if getattr(predict_proba, '__func__', None) is MorphTree.predict_proba:
+            # The workdir was validated above. Preserve custom subclass dispatch.
+            predict_proba = super().predict_proba
+        return self._predict_with_proba(X, predict_proba)
 
     def predict_proba(self, X):
         self._io()

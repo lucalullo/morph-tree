@@ -9,7 +9,8 @@ def optuna_messages(verbosity):
     thread=threading.get_ident()
     class LocalInfoFilter(logging.Filter):
         def filter(self,record):
-            return not(record.name.startswith('optuna') and record.thread==thread and record.levelno<logging.WARNING)
+            from_optuna = record.name == 'optuna' or record.name.startswith('optuna.')
+            return not (from_optuna and record.thread == thread and record.levelno < logging.WARNING)
     filt=LocalInfoFilter();root=logging.getLogger('optuna');loggers=[root]+[v for name,v in list(logging.Logger.manager.loggerDict.items()) if name.startswith('optuna.') and isinstance(v,logging.Logger)];handlers=set()
     for logger in loggers:
         current=logger

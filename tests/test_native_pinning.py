@@ -1,11 +1,12 @@
 """ABI buffers stay pinned from shape validation through dispatch; zero fits."""
 from array import array
 import struct
+import sys
 import unittest
 from threading import Event, Thread
 from unittest.mock import patch
 
-from morphtree._native import runtime as runtime_module
+from morphtree._native import loader, runtime as runtime_module
 from morphtree._native.buffers import TreeCache, UnsupportedBuffers
 from morphtree._native.loader import get_runtime
 from morphtree._native.runtime import Runtime
@@ -23,6 +24,17 @@ class NativePinning(unittest.TestCase):
 
     def unexpected_native_call(self, *args):
         self.fail('Invalid preparation must fail before native dispatch')
+
+    def test_disabled_gil_refuses_native_dispatch_before_buffer_access(self):
+        runtime = self.mock_runtime()
+        with (patch.object(sys, '_is_gil_enabled', return_value=False, create=True),
+              patch.object(loader, 'artifact') as resolve):
+            for operation in (get_runtime, lambda: Runtime(None),
+                              lambda: runtime.predict_tree(None, None),
+                              lambda: runtime.histogram(None, None, None, None, None, None, 1)):
+                with self.assertRaisesRegex(RuntimeError, 'GIL enabled'):
+                    operation()
+            resolve.assert_not_called()
 
     def test_node_numeric_callback_cannot_resize_columns(self):
         column = Column('B', [1] * 257)

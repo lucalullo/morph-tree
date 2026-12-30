@@ -1,34 +1,31 @@
-# Migrating from MorphTree 2.1.0 to 2.2.0
+# Migrating to MorphTree 2.3.0
 
-The public task classes retain their names, constructor interface, prediction
-array shapes and class-column ordering. Use a fresh environment for a reviewed
-wheel, then verify the installed version and import location. Preserve the
-original model files and their checksums. [Installation](INSTALLATION.md)
+Existing applications can keep calling `fit()`, `predict()` and, for
+classification, `predict_proba()`. The task classes retain their names.
 
-## Fitting and loading
+## Loading existing models
 
-A fresh `fit(X, y)` in 2.2.0 defaults to `operators="auto"`. Screening still
-compares Boost and Bag. On applicable inputs, the engine can nominate
-Frontier/partitions32 or typed compositions alongside the ordinary grammar.
-SEARCH can accept a child or roll back. Set `operators=None` explicitly to use
-the previous ordinary grammar with the current runtime. Loading a supported
-historical model retains its saved weights and predictions. A subsequent
-`fit()` learns a new model. [Public API](API.md)
+Keep the original file and its SHA-256. Use `morphtree.load_model()` to
+restore the learned weights and class order. Check predictions on known
+rows before replacing a deployment. Calling `fit()` again trains a new
+model. Older artifacts can lack inspection fields introduced later.
 
-## Reusing an algorithm
+The default `save(path)` still returns a SHA-256 string. With
+`return_format="result"`, read the digest from the receipt's `sha256`
+attribute. Use structured reports in application code. Text and HTML
+summaries are formatted for interactive use.
+
+## Reusing a learning program
+
+Use `discover(X, y)` when you need the learning rules instead of fitted
+weights. The descriptor can be passed as `algorithm=` to an estimator for
+a compatible task. A new fit learns its own preprocessing and weights.
+For cross-validation, repeat discovery inside each training fold.
 
 `export_python()` and `export_standalone()` write a fitted predictor.
-For a certified frozen learner, `export_algorithm()` writes a module with a
-raw-data `fit(X, y)` that runs independently of MorphTree. Call
-`export_training_fragment()` for the runtime-bound encoded-data interface and
-regenerate that fragment when its runtime identity changes. Retain the
-qualified environment and the exported file's SHA-256 with each delivery.
-[Supported trainer contracts](AUTONOMOUS_EXPORT.md)
+For supported programs, `export_algorithm()` writes a trainer for new raw
+data. Check `export_options()` before requesting it. Regenerate a
+runtime-bound training fragment when its runtime identity changes.
 
-## Historical package identities
-
-The historical Python-only reference and native 2.1.0 release share a version
-label. The native package superseded the temporary `3.0.0rc1` label. Match
-historical references by their source or artifact hashes and preserve the
-original tag and release assets. Package version, native ABI and serialized
-model schema have separate identities. [Versioning](../release/VERSIONING.md)
+[Installation](INSTALLATION.md) | [API](API.md) |
+[Autonomous export](AUTONOMOUS_EXPORT.md)

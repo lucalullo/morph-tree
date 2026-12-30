@@ -2,11 +2,22 @@
 from array import array
 from contextlib import ExitStack
 import ctypes
+import sys
 from .buffers import TreeCache,columns_view,histogram_view,TREE_FIELDS,address,UnsupportedBuffers
 from ..scalable_backend import Column
 
+
+def require_gil():
+    # A pinned array cannot resize, but another thread could still overwrite
+    # its indices after C validates them. This ABI borrows the caller's data.
+    enabled = getattr(sys, '_is_gil_enabled', None)
+    if enabled is not None and not enabled():
+        raise RuntimeError('The native backend requires an interpreter with the GIL enabled')
+
+
 class Runtime:
     def __init__(self,histogram_library,traversal_library=None,*,cache_bytes=4*1024**2):
+        require_gil()
         # The loader,not a model packet,chooses and verifies these handles.
         self.histogram_library=histogram_library;self.traversal_library=traversal_library or histogram_library
         self.histogram_library.mt_histogram_abi_version.restype=ctypes.c_uint32
@@ -16,6 +27,7 @@ class Runtime:
         f=self.traversal_library.mt_predict_tree_f64_v1;f.argtypes=[ctypes.c_void_p]*3+[ctypes.c_uint64]*2+[ctypes.c_void_p]*7+[ctypes.c_uint64,ctypes.c_void_p,ctypes.c_uint64];f.restype=ctypes.c_int;self.traversal_function=f
         self.trees=TreeCache(cache_bytes)
     def histogram(self,column,indices,g,h,r,u,size):
+        require_gil()
         # Pin caller-owned arrays before validating lengths or running any
         # conversion. Concurrent resize must not invalidate a checked shape.
         if type(column) not in (array,Column) or any(type(v) is not array for v in (g,h,r,u)):
@@ -32,6 +44,7 @@ class Runtime:
             from ..scalable_backend import Hist
             return Hist([output[i*size:(i+1)*size] for i in range(5)],getattr(column,'nominal',False)),p['copy_bytes']
     def predict_tree(self,nodes,columns):
+        require_gil()
         if type(columns) not in (list,tuple) or not columns:raise ValueError('Nonempty column sequence required')
         columns=tuple(columns)
         if any(type(c) not in (array,Column) for c in columns):raise UnsupportedBuffers('Exact owned array/Column required')

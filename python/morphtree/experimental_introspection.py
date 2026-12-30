@@ -5,6 +5,9 @@ Empirical function-space bounds are not predictions of a refitted algorithm.
 """
 from collections import Counter,defaultdict
 from contextlib import contextmanager
+from dataclasses import replace
+from .scalable_backend import Column,ScalableBackend
+from .tree import TreeNode
 import copy,math,time
 from numbers import Integral,Real
 from collections.abc import Sequence
@@ -12,6 +15,7 @@ from collections.abc import Sequence
 SCHEMA="PRIVATE_MUTATION_INTROSPECTION_1"
 POLICY="ACTIVE_BEFORE_PROVED_NO_OP_1"
 ALLOWED_ROLES={"TRAIN","OOF"}
+_SCALABLE_TREE_TRAVERSAL = ScalableBackend.predict_tree
 
 
 def _loss(task,y,p):
@@ -50,18 +54,36 @@ def response_evidence(task,y,parent,child,*,role,groups=None):
             h=q-p;alignment.append(2*(yy-p)*h);penalty.append(h*h)
         identity="QUADRATIC_RESIDUAL_ALIGNMENT_MINUS_AMPLITUDE"
     else:
-        pp=[[1-v,v] for v in parent] if task=="binary" else parent
-        qq=[[1-v,v] for v in child] if task=="binary" else child
-        if any(not 1e-15<v<1-1e-15 for row in pp+qq for v in row):
+        compact = (type(task) is str and type(role) is str
+                   and task == "binary" and role == "TRAIN" and groups is None
+                   and type(y) is list and type(parent) is list and type(child) is list
+                   and all(type(v) is int for v in y)
+                   and all(type(v) is float for v in parent) and all(type(v) is float for v in child))
+        if compact:
+            from itertools import chain
+            clipped=any(not (1e-15<1-v<1-1e-15 and 1e-15<v<1-1e-15) for v in chain(parent,child))
+        else:
+            pp=[[1-v,v] for v in parent] if task=="binary" else parent
+            qq=[[1-v,v] for v in child] if task=="binary" else child
+            clipped=any(not 1e-15<v<1-1e-15 for row in pp+qq for v in row)
+        if clipped:
             # Clipped point-loss remains exactly measurable, but it is not the
             # same differentiable objective at its clipping boundary.
             return dict(scope=scope,role=role,identity="POINT_LOSS_ONLY_AT_CLIP_BOUNDARY",alignment=None,penalty=None,
                 gain=math.fsum(gains)/len(gains),exact_prediction_identity=exact_same,
                 uncertainty=contrast_summary(gains,groups,unit="conditional_OOF" if role=="OOF" else "TRAIN_descriptive"))
-        for yy,p,q in zip(y,pp,qq):
-            d=[math.log(b/a) for a,b in zip(p,q)]
-            expectation=math.fsum(a*b for a,b in zip(p,d))
-            alignment.append(d[yy]-expectation);penalty.append(-expectation)
+        if compact:
+            for yy,p1,q1 in zip(y,parent,child):
+                p0,q0=1-p1,1-q1
+                d0,d1=math.log(q0/p0),math.log(q1/p1)
+                expectation=math.fsum((p0*d0,p1*d1))
+                alignment.append((d1 if yy else d0)-expectation)
+                penalty.append(-expectation)
+        else:
+            for yy,p,q in zip(y,pp,qq):
+                d=[math.log(b/a) for a,b in zip(p,q)]
+                expectation=math.fsum(a*b for a,b in zip(p,d))
+                alignment.append(d[yy]-expectation);penalty.append(-expectation)
         identity="LOG_LOSS_SCORE_ALIGNMENT_MINUS_KL_CURVATURE"
     a=math.fsum(alignment)/len(y);b=math.fsum(penalty)/len(y);gain=math.fsum(gains)/len(y)
     # A floating-point error allowance for a derived identity only. Never used
@@ -104,7 +126,51 @@ def partition_floor(task,y,keys):
         scope="Unrestricted cell responses; not a capacity-matched descendant or achievable native-fit estimate")
 
 
-def routing_view(parent,table,res):
+def _canonical_complete_routing(nodes, bins, rows):
+    if not bins or any(type(column) is not Column or len(column)!=rows for column in bins):
+        return False
+    for i,node in enumerate(nodes):
+        if type(node) is not TreeNode or type(node.is_leaf) is not bool:
+            return False
+        if not node.is_leaf and (type(node.feature) is not int or not 0<=node.feature<len(bins)
+                or type(node.threshold_bin) is not int or type(node.missing_left) is not bool
+                or type(node.left) is not int or type(node.right) is not int
+                or not i<node.left<len(nodes) or not i<node.right<len(nodes)):
+            return False
+    return True
+
+
+def _verified_leaf_route(member,tree,xb,n,*,routes_only):
+    if not tree.nodes:raise ValueError("Authentic learned tree nodes required")
+    predict=member.backend.predict_tree
+    # The full-view evidence at 1024 rows covered up to 4 columns and 9
+    # nodes per tree. A bin-column check, node check and a possible node
+    # tag contribute at most width + 2*nodes structural visits. Keep at
+    # least the measured row-to-structure ratio and preserve small views.
+    if ((routes_only or 1024<=n<=4096) and type(member.backend) is ScalableBackend
+            and getattr(predict,"__func__",None) is _SCALABLE_TREE_TRAVERSAL
+            and (all(type(node) is TreeNode for node in tree.nodes) if routes_only
+                 else (type(xb) is list and 1024*(len(xb)+2*len(tree.nodes))<=22*n
+                       and _canonical_complete_routing(tree.nodes,xb,n)))):
+        # The canonical traversal reads value only at the terminal leaf.
+        tagged=tuple(replace(node,value=i) if node.is_leaf else node for i,node in enumerate(tree.nodes))
+        return predict(tagged,xb)
+    leaf_ids=[];leaves=[]
+    for i in range(n):
+        node_id=0
+        for _ in range(len(tree.nodes)+1):
+            node=tree.nodes[node_id]
+            if node.is_leaf:break
+            col=xb[node.feature];b=col[i]
+            left=(b==node.threshold_bin) if getattr(col,"nominal",False) else node.missing_left if b==0 else b<=node.threshold_bin
+            node_id=node.left if left else node.right
+        else:raise ValueError("Cyclic diagnostic routing")
+        leaf_ids.append(node_id);leaves.append(node.value)
+    if leaves!=list(predict(tree.nodes,xb)):raise ValueError("Diagnostic routing differs from executable prediction")
+    return leaf_ids
+
+
+def routing_view(parent,table,res,*,routes_only=False):
     """Use actual fitted encoders/binners and native nominal/missing semantics."""
     n=len(table);trees=sum(len(m.trees) for m in parent.models)
     if n>4096 or trees>512:raise ValueError("P8 experimental diagnostic shape not qualified")
@@ -112,25 +178,17 @@ def routing_view(parent,table,res):
     encoded=parent.encoder.transform(table);keys=[[] for _ in range(n)];first_bins=None
     for member in parent.models:
         xb=member.backend.bin(member.binner,encoded)
-        if first_bins is None:first_bins=xb
+        if not routes_only and first_bins is None:first_bins=xb
         for tree in member.trees:
-            if not tree.nodes:raise ValueError("Authentic learned tree nodes required")
-            leaves=[]
-            for i in range(n):
-                node_id=0
-                for _ in range(len(tree.nodes)+1):
-                    node=tree.nodes[node_id]
-                    if node.is_leaf:break
-                    col=xb[node.feature];b=col[i]
-                    left=(b==node.threshold_bin) if getattr(col,"nominal",False) else node.missing_left if b==0 else b<=node.threshold_bin
-                    node_id=node.left if left else node.right
-                else:raise ValueError("Cyclic diagnostic routing")
-                keys[i].append(node_id);leaves.append(node.value)
-            if leaves!=list(member.backend.predict_tree(tree.nodes,xb)):raise ValueError("Diagnostic routing differs from executable prediction")
+            for path,leaf_id in zip(keys,_verified_leaf_route(member,tree,xb,n,routes_only=routes_only),strict=True):
+                path.append(leaf_id)
+        del xb
+    for i,route in enumerate(keys):keys[i]=tuple(route)
+    if routes_only:return dict(route_keys=keys)
     columns=[list(encoded.column(j)) for j in range(table.width)]
     raw_keys=[tuple(_key(col[i]) for col in columns) for i in range(n)]
     bins=[tuple(col[i] for col in first_bins) for i in range(n)]
-    return dict(route_keys=[tuple(v) for v in keys],feature_keys=raw_keys,bins=bins,
+    return dict(route_keys=keys,feature_keys=raw_keys,bins=bins,
         scalar_trees=trees,rows=n,features=table.width,preprocessing="Actual fitted TRAIN encoder and binner; native category equality and missing codes")
 
 

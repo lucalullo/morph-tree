@@ -1,4 +1,5 @@
 """Product routing for installed P12 certificates, without training or private inputs."""
+import ast
 import hashlib
 import json
 import struct
@@ -14,14 +15,30 @@ import morphtree
 from morphtree.tree import TreeNode
 
 
+def _family_source_sha256(path):
+    source = path.read_text(encoding="utf-8")
+    family, = (node for node in ast.parse(source).body
+               if isinstance(node, ast.ClassDef) and node.name == "Family")
+    return hashlib.sha256(ast.get_source_segment(source, family).encode("utf-8")).hexdigest()
+
+
 class ParameterFamilyExport(unittest.TestCase):
     def test_installed_certificates_reach_public_export_in_the_declared_environment(self):
         package = Path(morphtree.__file__).parent
         registry = json.loads((package / "parametric_training_qualification.json").read_bytes())
         rows = registry["entries"].values()
+        # The trainer embeds this source verbatim. Source bytes are portable
+        # across Python versions whose AST field sets differ.
+        self.assertEqual(_family_source_sha256(package / "scalable.py"),
+                         "b91a2e3469c1c09203461d6f0d5226c75bff36ed41fa7856ec55edfb4e627d22",
+                         "The exported Family class changed since trainer qualification")
         families = Counter(row["descriptor"].get("contract_kind", "ordinary")
                            for row in rows if "shared_study_sha256" in row)
-        self.assertEqual(families, {"ordinary": 24, "frontier": 12, "typed": 5})
+        self.assertEqual(families, {
+            "ordinary": 24, "frontier": 12, "typed": 5, "typed_bins8": 5,
+            "ordinary_bins8_minimum": 1, "ordinary_bins8_four_leaves": 1, "frontier_bins8_minimum": 1,
+            "ordinary_capacity": 1, "frontier_capacity": 1, "atomic_capacity": 1, "typed_capacity": 1,
+        })
         self.assertEqual(sum("shared_study_sha256" not in row for row in rows), 3)
         exact = {key for branch in ("ordinary", "atomic", "frontier", "partition_frontier")
                  for key in json.loads((package / (branch + "_training_qualification.json"))

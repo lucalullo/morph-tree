@@ -81,11 +81,11 @@ class Control(Previous):
 
     def save(self, path, *, variant='all'):
         self._fitted()
-        configure_temp()
+        scratch = configure_temp(set_default=False)
         names = list(self._variants) if variant == 'all' else [self._selected_variant if variant == 'selected' else variant]
         packed = {}
         origins = {}
-        with OwnedTemporaryDirectory() as tmp:
+        with OwnedTemporaryDirectory(dir=scratch) as tmp:
             for name in names:
                 obj = self._variant(name)
                 p = artifact_path(Path(tmp) / (name + '.json'))
@@ -103,6 +103,10 @@ class Control(Previous):
     @classmethod
     def load(cls, path):
         data = read_json(artifact_path(path), LoadLimits(max_bytes=32 * 1024 ** 2))
+        return cls._restore_decoded_control(data)
+
+    @classmethod
+    def _restore_decoded_control(cls, data):
         if set(data) != {'schema', 'constructor', 'selected_variant', 'variants', 'origins'} or data['schema'] not in ('morph027-native-control-v1', 'comp002-native-control-v1', 'comp003-native-control-v1', 'comp009-native-control-v1', 'product002-native-control-v1', 'product003-native-control-v1', 'product006-native-control-v1'):
             raise ValueError('Exact bounded private control schema required')
         vs = data['variants']
@@ -110,35 +114,37 @@ class Control(Previous):
         if type(vs) is not dict or not vs or (not set(vs) <= {'pure', 'tuned'}) or (set(origins) != set(vs)) or (data['selected_variant'] not in vs):
             raise ValueError('Bounded named variants required')
         obj = cls(**data['constructor'])
-        configure_temp()
         loaded = {}
-        with OwnedTemporaryDirectory() as tmp:
-            for name, body in vs.items():
-                if type(body) is not dict:
-                    raise ValueError('Each model variant must be a JSON object')
-                o = origins[name]
-                if {'morph027-native-control-v1': 'morph026-native-estimator-v1', 'comp002-native-control-v1': 'comp002-native-estimator-v1', 'comp009-native-control-v1': 'comp009-native-estimator-v1', 'comp003-native-control-v1': 'comp003-native-estimator-v1', 'product002-native-control-v1': 'product002-native-estimator-v1', 'product003-native-control-v1': 'product003-native-estimator-v1', 'product006-native-control-v1': 'product006-native-estimator-v1'}[data['schema']] != body.get('schema'):
-                    raise ValueError('Mixed experimental envelope versions')
-                if data['schema'] == 'morph027-native-control-v1' and 'COMP002_' in str(o):
-                    raise ValueError('Never relabel fixture as historical training')
-                if set(o) != {'origin', 'evidence'} or o['origin'] not in ('PRE_FINAL_NUMERIC_SEARCH', 'VERIFIED_B0_UNTUNED', 'POST_FINAL_NUMERIC_SEARCH') or (not isinstance(o['evidence'], str)) or ('MOCK' in o['evidence']):
-                    raise ValueError('Explicit genuine variant provenance required')
-                if name == 'pure' and o['origin'] == 'POST_FINAL_NUMERIC_SEARCH' or (name == 'tuned' and o['origin'] != 'POST_FINAL_NUMERIC_SEARCH'):
-                    raise ValueError('Never relabel tuned weights as pure')
-                p = artifact_path(Path(tmp) / (name + '.json'))
-                write_json(p, body)
-                v = Previous.load(p)
-                if v.task_ != body['recipe']['task']:
-                    raise ValueError('Changed task')
-                expected = HyperParams(**v.best_params_)
-                for m in v.model_.components:
-                    actual = asdict(m.params_)
-                    want = asdict(expected if v.best_family_ == 'boost' else replace(expected, n_estimators=1, learning_rate=1.0, row_fraction=1.0))
-                    if actual != want:
-                        raise ValueError('Recipe parameters do not describe the actual weights')
-                if name == 'tuned' and (not v.report_.get('trials') or not _numeric_evidence(data['schema'], o, v.report_)):
-                    raise ValueError('No executed numeric trajectory for tuned variant')
-                loaded[name] = v
+        for name, body in vs.items():
+            if type(body) is not dict:
+                raise ValueError('Each model variant must be a JSON object')
+            o = origins[name]
+            if {'morph027-native-control-v1': 'morph026-native-estimator-v1', 'comp002-native-control-v1': 'comp002-native-estimator-v1', 'comp009-native-control-v1': 'comp009-native-estimator-v1', 'comp003-native-control-v1': 'comp003-native-estimator-v1', 'product002-native-control-v1': 'product002-native-estimator-v1', 'product003-native-control-v1': 'product003-native-estimator-v1', 'product006-native-control-v1': 'product006-native-estimator-v1'}[data['schema']] != body.get('schema'):
+                raise ValueError('Mixed experimental envelope versions')
+            if data['schema'] == 'morph027-native-control-v1' and 'COMP002_' in str(o):
+                raise ValueError('Never relabel fixture as historical training')
+            if set(o) != {'origin', 'evidence'} or o['origin'] not in ('PRE_FINAL_NUMERIC_SEARCH', 'VERIFIED_B0_UNTUNED', 'POST_FINAL_NUMERIC_SEARCH') or (not isinstance(o['evidence'], str)) or ('MOCK' in o['evidence']):
+                raise ValueError('Explicit genuine variant provenance required')
+            if name == 'pure' and o['origin'] == 'POST_FINAL_NUMERIC_SEARCH' or (name == 'tuned' and o['origin'] != 'POST_FINAL_NUMERIC_SEARCH'):
+                raise ValueError('Never relabel tuned weights as pure')
+            # The containing JSON has already been decoded and validated. Preserve
+            # the previous limit on its canonical standalone variant representation.
+            serialized = json.dumps(body, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False)
+            if len(serialized.encode('utf8')) + 1 > 32 * 1024 ** 2:
+                raise ValueError('Artifact exceeds max_bytes')
+            del serialized
+            v = Previous._restore_decoded_estimator(body)
+            if v.task_ != body['recipe']['task']:
+                raise ValueError('Changed task')
+            expected = HyperParams(**v.best_params_)
+            for m in v.model_.components:
+                actual = asdict(m.params_)
+                want = asdict(expected if v.best_family_ == 'boost' else replace(expected, n_estimators=1, learning_rate=1.0, row_fraction=1.0))
+                if actual != want:
+                    raise ValueError('Recipe parameters do not describe the actual weights')
+            if name == 'tuned' and (not v.report_.get('trials') or not _numeric_evidence(data['schema'], o, v.report_)):
+                raise ValueError('No executed numeric trajectory for tuned variant')
+            loaded[name] = v
         v = loaded[data['selected_variant']]
         for other in loaded.values():
             if (other.task_, other.classes_ if hasattr(other, 'classes_') else (), other.best_recipe_['structure'], other.best_recipe_['training_identity']) != (v.task_, v.classes_ if hasattr(v, 'classes_') else (), v.best_recipe_['structure'], v.best_recipe_['training_identity']):

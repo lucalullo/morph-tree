@@ -8,7 +8,7 @@ from pathlib import Path
 from .config import SPEC_VERSION, VERSION
 from .persistence import atomic_text
 
-_RUNTIME_MODULES = ("config", "public", "data", "metrics", "backend", "tree", "diagnostics", "control", "booster", "mutations", "tuning",
+_RUNTIME_MODULES = ("config", "growth_program", "public", "data", "metrics", "backend", "tree", "diagnostics", "control", "booster", "mutations", "tuning",
                     "persistence", "species", "model", "exporting")
 
 
@@ -37,6 +37,10 @@ def _bundle_runtime(inference_only=False, task='binary'):
             continue
         source = (directory / f"{name}.py").read_text(encoding="utf-8")
         tree = _RemoveLocalImports().visit(ast.parse(source))
+        if inference_only and name == 'growth_program':
+            # Retain genome and persisted-tree checks without the growth engine.
+            selected = {'GrowthProgram', 'validate', 'validate_loaded', 'validate_frontier'}
+            tree.body = [node for node in tree.body if getattr(node, 'name', None) in selected]
         if inference_only:
             retained = {
                 'MorphTreeClassifier': {'__init__','_validate_backend_config','_make_backend','_require_fitted',

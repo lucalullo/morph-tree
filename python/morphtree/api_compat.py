@@ -24,9 +24,9 @@ class HistoricalModel:
     scalable controller and only replaces that historical state on success.
     """
     _historical_delegates=frozenset(('predict','predict_proba','score','save',
-        'report','get_search_report','get_algorithm_program','get_recipe',
+        'report','get_search_report',
         'get_mutation_history','cost_report','available_variants','save_recipe',
-        'export_python','export_standalone','task_','classes_',
+        'export_python','task_','classes_',
         'n_features_in_','feature_names_in_','best_family_','best_params_',
         'stop_reason_','_engine','_loaded_workspace'))
 
@@ -48,40 +48,110 @@ class HistoricalModel:
             if historical is not None:self.__dict__['_historical_model']=historical
             raise
 
-    def _historical_report_view(self):
-        """Project recorded events only, without fabricating a scalable model."""
-        from .product_quality import ProductView
-        import copy
-        class RecordedView(ProductView):pass
-        view=RecordedView();legacy=self.__dict__['_historical_model']
-        view.report_=copy.deepcopy(legacy.report())
-        view.task_=self.task_;view.best_params_=copy.deepcopy(getattr(legacy,'best_params_',None))
-        attempt=getattr(legacy,'last_attempt_',None)
-        if attempt is not None:view.last_attempt_=copy.deepcopy(attempt)
-        return view
-
     def summary(self):
         if '_historical_model' not in self.__dict__:return super().summary()
         from .product_quality import ProductView
-        import copy
-        legacy=self.__dict__['_historical_model'];value=ProductView.summary(self._historical_report_view())
-        value.update(estimator=type(self).__name__,state='fitted',task=self.task_,family=getattr(legacy,'best_family_',None),
-            program=copy.deepcopy(legacy.get_algorithm_program()),selection_metric='MSE' if self.task_=='regression' else 'log-loss',
+        legacy = self.__dict__['_historical_model']
+        report = legacy.report()
+        value = ProductView().summary()
+        # The old event log uses operation names and cannot serve as a scalable fit ledger.
+        split = next((event for event in report.get('events', ()) if event.get('operation') == 'split'), {})
+        train, search = split.get('TRAIN'), split.get('SEARCH')
+        train_rows = len(train) if isinstance(train, list) else None
+        search_rows = len(search) if isinstance(search, list) else None
+        role = 'TRAIN' if report.get('final_model_role') == 'TRAIN_FITTED_SEARCH_SELECTED' else None
+        roles = value['data_roles']
+        roles['TRAIN'].update(rows=train_rows, final_fit_source_rows=train_rows if role == 'TRAIN' else None,
+                              final_fit_source_role=role)
+        roles['SEARCH']['rows'] = search_rows
+        roles['OOF']['diagnoses'] = None
+        variant = report.get('exported_variant')
+        active = report.get('variants', {}).get(variant, {})
+        active_loss = active.get('SEARCH_primary') if role == 'TRAIN' else None
+        morphing = report.get('morphing', {})
+        trials = report.get('trials', ())
+        value.update(estimator=type(self).__name__,state='fitted',fit_status='HISTORICAL_MODEL_LOADED',
+            task=self.task_,family=getattr(legacy,'best_family_',None),program=legacy.get_algorithm_program(),
+            selection_metric='MSE' if self.task_=='regression' else 'log-loss',
+            active_variant=variant, active_training_role=role, SEARCH_loss=report.get('SEARCH_primary'),
+            active_model_SEARCH_loss=active_loss, SEARCH_loss_applies_to_active_model=active_loss is not None,
+            selection_loss_scope='Recorded historical internal SEARCH',
+            mutations_proposed=len(morphing['attempted']) if isinstance(morphing.get('attempted'), list) else None,
+            mutations_accepted=len(morphing['accepted']) if isinstance(morphing.get('accepted'), list) else None,
+            mutations_rolled_back=len(morphing['rollback']) if isinstance(morphing.get('rollback'), list) else None,
+            NO_OP=None,generations_observed=None,stop_reason=report.get('stop_reason'),
+            Optuna_trials=sum(trial.get('state') == 'COMPLETE' for trial in trials),Optuna_outcome=report.get('tuning'),
+            total_seconds=report.get('wall_seconds'),total_process_cpu_seconds=report.get('process_cpu_seconds'),
             accepted_lineage_depth=None,second_generation_candidate_trained=None,second_generation_retained=None,
             lineage_scope='Consult the unchanged historical mutation history; new-schema depth is not inferred',
             compatibility_scope='HISTORICAL_DECODER_PRESERVED_NO_NEW_DISCOVERY')
         return value
 
     def get_numeric_report(self,*,attempt=False):
-        if '_historical_model' not in self.__dict__:return super().get_numeric_report(attempt=attempt)
-        from .product_quality import ProductView
-        return ProductView.get_numeric_report(self._historical_report_view(),attempt=attempt)
+        if attempt or '_historical_model' not in self.__dict__:return super().get_numeric_report(attempt=attempt)
+        from copy import deepcopy
+        from .product_quality import NumericReport
+
+        report = self.__dict__['_historical_model'].report()
+        trials = [dict(number=row['number'], SEARCH=row['SEARCH_primary'], parameters=row['params'])
+                  for row in report.get('trials', ()) if row.get('state') == 'COMPLETE']
+        variants = report.get('variants', {})
+        active = variants.get(report.get('exported_variant'), {})
+        baseline = variants.get('pure', {})
+        return NumericReport(dict(events=[row for row in report.get('events', ())
+                                         if row.get('operation') in ('structure_frozen','numeric_selection')],
+            trials=trials,best_trial=min(trials,key=lambda row:(row['SEARCH'], row['number']),default=None),
+            trial_outcomes=[dict(**row,outcome='COMPLETED_SELECTION_UNAVAILABLE') for row in trials],
+            fit_status='HISTORICAL_MODEL_LOADED',trials_asked=None,trials_planned=None,trials_not_started=None,
+            trial_numbers_without_result=None,baseline_parameters=baseline.get('params'),
+            baseline_SEARCH=baseline.get('SEARCH_primary'),retained_parameters=active.get('params'),
+            retained_SEARCH=active.get('SEARCH_primary'),active_model_parameters=deepcopy(self.best_params_),
+            decision_reason=report.get('tuning'),metric_scope='Historical internal SEARCH evidence'))
 
     def get_mutation_evidence(self):
         if '_historical_model' not in self.__dict__:return super().get_mutation_evidence()
         import copy
         return copy.deepcopy([e for e in self.__dict__['_historical_model'].report().get('events',())
-            if e.get('event') in ('INITIAL_PROGRAM','MUTATION_EVIDENCE','MUTATION_NO_OP','MUTATION_AUDIT')])
+            if e.get('event') in ('INITIAL_PROGRAM','MUTATION_EVIDENCE','MUTATION_NO_OP','MUTATION_AUDIT','MUTATION_EQUIVALENCE')])
+
+    def get_diagnostics(self, X=None, y=None, *, groups=None):
+        historical = self.__dict__.get('_historical_model')
+        if historical is None:
+            return super().get_diagnostics(X, y, groups=groups)
+        if X is None and y is None and groups is None:
+            return {}
+        from .loss_diagnostics import report
+        return report(self, X, y, groups, legacy=historical._engine)
+
+    def get_algorithm_program(self, *, variant='selected'):
+        historical = self.__dict__.get('_historical_model')
+        if historical is None:
+            return super().get_algorithm_program(variant=variant)
+        if variant == 'selected':
+            return historical.get_algorithm_program()
+        from ._experimental.integrated import learning_program
+
+        recipe = self.get_recipe(variant=variant)
+        recorded = historical.get_algorithm_program()
+        retained = learning_program(dict(task=recipe['task'], family=recipe['family'],
+                                         recipe=recipe['structure']))
+        if retained != recorded:
+            raise ValueError('Requested historical variant has no matching recorded learning program')
+        return recorded
+
+    def get_recipe(self, *, variant='selected'):
+        historical = self.__dict__.get('_historical_model')
+        if historical is None:
+            return super().get_recipe(variant=variant)
+        if variant == 'selected':
+            return historical.get_recipe()
+        # Use the same retained weights/variant admission as historical save_recipe.
+        return historical._engine._variant(variant).best_recipe_
+
+    def get_program_descriptor(self, *, variant='selected'):
+        if '_historical_model' in self.__dict__:
+            raise RuntimeError('Loaded historical model has no qualified current program descriptor; see get_recipe() for the historical recipe')
+        return super().get_program_descriptor(variant=variant)
 
     def export_algorithm(self,path,*,return_format='result'):
         if '_historical_model' not in self.__dict__:return super().export_algorithm(path,return_format=return_format)

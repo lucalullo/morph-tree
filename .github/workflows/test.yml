@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_zero_fit_scope:
-        description: Build and test six installed profiles without training or publication
+        description: Build and test eight installed profiles without training or publication
         required: true
         type: boolean
         default: false
@@ -26,20 +26,28 @@ jobs:
       max-parallel: 1
       matrix:
         os: [windows-latest, ubuntu-24.04]
-        python: ['3.12', '3.13', '3.14']
+        python: ['3.12', '3.13', '3.14', '3.15']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Record reviewed checkout for this run
+        shell: python
+        run: |
+          import hashlib, os, pathlib, subprocess
+          revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          if revision != os.environ['GITHUB_SHA']:
+              raise SystemExit('Checkout SHA differs from triggering commit')
+          print(revision, hashlib.sha256(pathlib.Path('SOURCE_MANIFEST.json').read_bytes()).hexdigest())
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: ${{ matrix.python }}
+          python-version: ${{ matrix.os == 'windows-latest' && matrix.python == '3.12' && '3.12.10' || matrix.python }}
       - name: Verify reviewed sources
         run: python -I -B tools/check_repository.py
       - name: Install isolated build tools
-        run: python -m pip --isolated install build==1.3.0 hatchling==1.27.0 twine==6.2.0 PyYAML==6.0.3
+        run: python -m pip --isolated install build==1.3.0 hatchling==1.27.0 twine==6.2.0 PyYAML==${{ matrix.python == '3.15' && '6.0.4' || '6.0.3' }}
       - name: Verify publication protocol without network or upload
         run: python -I -B -m unittest discover -s tools/tests -v
       - name: Install Linux audit tools in the CI environment
@@ -54,9 +62,15 @@ jobs:
       - name: Check wheel and sdist installations
         shell: python
         run: |
-          import os,pathlib,subprocess,sys
+          import hashlib,json,os,pathlib,subprocess,sys
           root=pathlib.Path.cwd()
-          for artifact in sorted((root/'dist').iterdir()):
+          cp315 = sys.version_info[:2] == (3, 15)
+          numpy_pin = 'numpy==2.5.5' if cp315 and os.name == 'nt' else 'numpy==2.5.4'
+          sklearn_pin = 'scikit-learn==1.10.0' if cp315 and os.name != 'nt' else 'scikit-learn==1.9.1'
+          artifacts=sorted((root/'dist').iterdir())
+          if sorted(a.suffix for a in artifacts) != ['.gz','.whl']:
+              raise RuntimeError('Expected exactly one wheel and one source distribution')
+          for artifact in artifacts:
               kind='wheel' if artifact.suffix=='.whl' else 'sdist'
               prefix=pathlib.Path(os.environ['RUNNER_TEMP'])/('morphtree-'+kind)
               assert not prefix.exists()
@@ -64,9 +78,18 @@ jobs:
                   subprocess.run(list(map(str,args)),check=True,timeout=240,cwd=os.environ['RUNNER_TEMP'])
               run([sys.executable,'-I','-B','-m','venv',prefix])
               py=prefix/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
-              run([py,'-I','-B','-m','pip','--isolated','install', artifact, 'numpy==2.5.4', 'pandas==3.1.1', 'scikit-learn==1.9.1'])
+              run([py,'-I','-B','-m','pip','--isolated','install', artifact, numpy_pin, 'pandas==3.1.1', sklearn_pin])
               run([py,'-I','-B','-m','pip','check'])
-              run([py,'-I','-B',root/'tools/check_installed.py'])
+              output=subprocess.check_output([py,'-I','-B',root/'tools/check_installed.py','--platform-coverage'],
+                                             timeout=240,cwd=os.environ['RUNNER_TEMP'])
+              check=json.loads(output)
+              print(output.decode('utf8').strip(),flush=True)
+              record={key:check[key] for key in ('status','tests','passes','suite_sha256')}
+              record['skipped']=sorted(check['excluded_per_pass'])
+              record['artifact_sha256']=hashlib.sha256(artifact.read_bytes()).hexdigest()
+              report=prefix.with_name('morphtree-'+kind+'-coverage.json')
+              with report.open('x',encoding='utf8') as stream:
+                  json.dump(record,stream,sort_keys=True)
       - name: Verify approved README in distribution metadata
         run: python -I -B tools/check_distribution.py dist
       - name: Validate distributions with Twine

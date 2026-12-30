@@ -5,6 +5,7 @@ LIVE is intentionally closed until the complete finite worker/owner activation
 profile is separately qualified; no API call, cache or old permit opens it.
 """
 import copy
+import hashlib
 import json
 import time
 from contextvars import ContextVar
@@ -12,7 +13,7 @@ from contextlib import contextmanager
 from dataclasses import asdict, replace
 from pathlib import Path
 from morphtree.config import AlgorithmGenome, HyperParams
-from morphtree.persistence import read_json, LoadLimits
+from morphtree.persistence import read_json, LoadLimits, read_regular_bytes, decode_json_bytes
 from .admission import AdmissionError, digest, sha, installed_identity
 from .runtime_io import configure, artifact_path, WORKDIR, reference
 from .target import _NamedRows, _split, detect_target
@@ -43,13 +44,21 @@ def require_session():
     return session
 
 
-def validate_model(path, value):
+def validate_model(path, value, *, expected_sha256=None):
     """M026B0 task checks, with exact original producer seed before safe load.
 
     Seed stays in the request/provenance, not restored from arbitrary report.
     Loaded normalized reports are not mistaken for fresh producer witnesses.
     """
-    task=value['task']; data=read_json(path, LoadLimits(max_bytes=16*1024**2))
+    task=value['task']
+    limits=LoadLimits(max_bytes=16*1024**2)
+    if expected_sha256 is None:
+        data=read_json(path, limits)
+    else:
+        payload=read_regular_bytes(path, limits.max_bytes)
+        if hashlib.sha256(payload).hexdigest()!=expected_sha256:
+            raise ValueError('Changed completed component')
+        data=decode_json_bytes(payload, limits)
     expected={'binary':'MorphTreeModel','regression':'MorphTreeRegressionModel','multiclass':'MorphTreeMulticlassModel'}[task]
     if task!='binary' and value['structure']!=AlgorithmGenome().to_dict():
         from morphtree.config import TASK_GROWTH_FORMATS,validate_task_genome
@@ -69,7 +78,7 @@ def validate_model(path, value):
     # Exact producer payload is persisted before the safe loader projects report.
     if data['report'].get('backend')!='python-stdlib' or data['report'].get('config',{}).get('seed')!=value['seed']:
         raise ValueError('Missing/mismatched original producer seed/backend witness')
-    model=NATIVE[task]._from_payload(data, limits=LoadLimits(max_bytes=16*1024**2), backend='pure')
+    model=NATIVE[task]._from_payload(data, limits=limits, backend='pure')
     k=len(value['preprocessing']['encoded_classes']) if task=='multiclass' else 1
     if len(model.model_.trees)!=value['params']['n_estimators']*k:
         raise ValueError('Actual scalar trees differ')

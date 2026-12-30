@@ -45,6 +45,57 @@ def detect_target(y,task,check,*,reserve=None):
     return task,array(code,(remap[v] for v in values)),classes
 
 
+def _validate_disjoint_indices(n, partitions, resources):
+    """Validate ordered role rosters without changing their order or membership."""
+    resources.reserve(n, 'Partition membership validation mask')
+    marked = bytearray(n)
+    covered = 0
+    for role, indices in partitions:
+        if not len(indices):
+            raise ValueError(f'{role} must be nonempty')
+        for position, index in enumerate(indices):
+            if position % 4096 == 0:
+                resources.check()
+            if type(index) is not int or not 0 <= index < n:
+                raise ValueError(f'{role} contains an invalid row index')
+            if marked[index]:
+                raise ValueError(f'{role} contains a repeated or overlapping row')
+            marked[index] = 1
+            covered += 1
+    return covered
+
+
+def validate_training_roles(n, train, search, resources):
+    # Other roles may deliberately hold SOURCE rows outside these two rosters.
+    _validate_disjoint_indices(n, (('TRAIN', train), ('SEARCH', search)), resources)
+
+
+def validate_oof_folds(targets, task, folds, resources):
+    if len(folds) != 2:
+        raise ValueError('Exactly two OOF held folds required')
+    partitions = (('OOF fold 1', folds[0]), ('OOF fold 2', folds[1]))
+    if _validate_disjoint_indices(len(targets), partitions, resources) != len(targets):
+        raise ValueError('OOF held folds must cover all TRAIN rows')
+    if task != 'regression':
+        # With two complementary folds each held roster is the other fit roster.
+        # Codes are dense and contiguous after TRAIN has retained every class.
+        largest_code = 0
+        for position, label in enumerate(targets):
+            if position % 4096 == 0:
+                resources.check()
+            largest_code = max(largest_code, label)
+        class_count = largest_code + 1
+        resources.reserve(class_count, 'OOF class support validation mask')
+        for role, indices in partitions:
+            observed = bytearray(class_count)
+            for position, index in enumerate(indices):
+                if position % 4096 == 0:
+                    resources.check()
+                observed[targets[index]] = 1
+            if not all(observed):
+                raise ValueError(f'{role} lacks a TRAIN class for complementary learning')
+
+
 def compact_oof_train_indices(n, held, resources):
     """Validated complement in ascending source order,without Python-int sets.
 

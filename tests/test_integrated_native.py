@@ -15,6 +15,42 @@ def fixture(rows):
     return nodes,[Column('B',(i%4 for i in range(rows)))]
 def bits(values):return b''.join(struct.pack('=d',v) for v in values)
 
+class NativeArtifactAdmission(unittest.TestCase):
+    def test_strict_manifest_before_library_load(self):
+        manifest_path = Path(loader.__file__).parent / 'manifest.json'
+        manifest = json.loads(manifest_path.read_bytes())
+        platform = loader.platform_key()
+        library_name = 'morphtree_kernels.dll' if platform == 'win_amd64' else 'libmorphtree_kernels.so'
+        manifest.update(platform=platform, library=f'bin/{platform}/{library_name}')
+        payload = b'fixture payload, validated but never loaded' * 8192
+        manifest['binary_sha256'] = hashlib.sha256(payload).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / 'manifest.json'
+            library = root / manifest['library']
+            library.parent.mkdir(parents=True)
+            library.write_bytes(payload)
+            (root / 'src').mkdir()
+            for name in manifest['sources']:
+                (root / name).write_bytes((manifest_path.parent / name).read_bytes())
+            valid = json.dumps(manifest)
+            variants = {
+                'duplicate ABI': '{"ABI": 1,' + valid[1:],
+                'boolean ABI': json.dumps({**manifest, 'ABI': True}),
+                'float ABI': json.dumps({**manifest, 'ABI': 1.0}),
+                'invalid source dictionary': json.dumps({**manifest, 'sources': None}),
+                'nonfinite metadata': json.dumps({**manifest, 'build_settings': {'example': float('nan')}}),
+                'oversized manifest': valid + ' ' * (64 * 1024),
+            }
+            with patch.object(loader, '__file__', str(root / 'loader.py')):
+                path.write_text(valid, encoding='utf8')
+                self.assertEqual(loader.artifact(), (library, manifest))
+                for case, invalid in variants.items():
+                    with self.subTest(case=case):
+                        path.write_text(invalid, encoding='utf8')
+                        with self.assertRaises(ImportError):
+                            loader.artifact()
+
 class IntegratedContracts(unittest.TestCase):
     def test_default_provider_and_verified_package_binary(self):
         verify_source_identity();backend=bind_backend()({});self.assertIsInstance(backend,NativeBackend)

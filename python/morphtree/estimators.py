@@ -87,6 +87,24 @@ class _TaskEstimator:
     def report(self):
         return self._engine.report()
 
+    def set_html_display(self, enabled):
+        """Enable or disable the notebook HTML view for this instance."""
+        if type(enabled) is not bool:
+            raise TypeError('enabled must be a bool')
+        self._html_display_enabled = enabled
+        return self
+
+    def _repr_html_(self):
+        if not getattr(self, '_html_display_enabled', True):
+            return None
+        from .product_quality import table
+        task = getattr(self._engine, 'task_', None)
+        values = {'state': 'fitted' if task is not None else 'unfitted',
+                  'task': task or self._task_kind}
+        if task is not None:
+            values['family'] = getattr(self._engine, 'best_family_', None)
+        return table(type(self).__name__, values)
+
     def get_search_report(self):
         return self._engine.get_search_report()
 
@@ -112,15 +130,25 @@ class _TaskEstimator:
         if output_format not in ('python','numpy'):raise ValueError('output_format must be python or numpy')
         if output_format=='python':return self._engine.export_python(path,variant=variant)
         from .prediction_output import numpy_export_source
-        from .persistence import atomic_text,read_regular_bytes
+        from .persistence import atomic_text
+        from ._experimental.runtime_io import artifact_path
         import hashlib
+        import os
         # Keep the historical public-output guards and owned work directory.
-        with self._engine._public_output(path):
-            self._engine.export_python(path,variant=variant)
-            source=read_regular_bytes(path,32*1024**2).decode('utf8')
+        with self._engine._public_output(path) as output:
+            self._engine._io()
+            target = artifact_path(output)
+            pending = artifact_path(str(target) + '.pending')
+            if target.exists() or pending.exists():
+                raise FileExistsError('Never replace completed or incomplete evidence')
+            source = self._engine._variant(variant)._python_export_source()
+            # Match the legacy text writer's line endings without publishing
+            # an intermediate predictor at the requested destination.
+            if os.linesep != '\n':
+                source = source.replace('\n', os.linesep)
             source=numpy_export_source(source,self.classes_ if self._task_kind=='classification' else [],self._task_kind=='regression')
             if len(source.encode('utf8'))>32*1024**2:raise MemoryError('Historical standalone source cap exceeded')
-            atomic_text(path,source)
+            atomic_text(target, source, replace_existing=False)
         return hashlib.sha256(source.encode('utf8')).hexdigest()
 
     def export_standalone(self,path,*,output_format='python'):

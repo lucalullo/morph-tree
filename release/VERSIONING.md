@@ -1,7 +1,14 @@
-# Versioning
+# Versioning and compatibility
 
-The prepared package/API version is exactly 2.2.0. The previous 2.1.0 source is
-preserved as a local reference outside the repository. Existing historical
-reports keep their original versions and scope. Qualified artifact bytes are
-never relabelled as a new successful build or training run. Final artifact and
-installation tests must bind their own hashes and environments.
+The package version is declared in [pyproject.toml](../pyproject.toml).
+Check it against the installed package, wheel metadata and source
+distribution before a release.
+
+The package version, saved-model schema, native ABI and exported program
+identity serve different purposes. Preserve the original file and checksum
+when reloading a model. Use the [migration guide](../docs/MIGRATION.md)
+to distinguish restoring weights from fitting a new model.
+
+A build record applies to a particular commit and set of artifacts.
+Changing a source file requires a new source distribution and verification
+of the affected artifacts.

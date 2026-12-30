@@ -6,15 +6,17 @@ import tempfile
 from contextvars import ContextVar
 from pathlib import Path
 from .admission import CURRENT,AdmissionError,digest,sha,safe_path
+from ..persistence import publish_new_file
 from ..temporary import directory as bounded_directory
 
 WORKDIR=ContextVar('morph030_workdir',default=None)
 
 
 def configure(workdir):
-    p=Path(workdir).resolve()
+    p=Path(workdir).absolute()
+    p=safe_path(p,p)
     if not p.is_dir():raise ValueError('Explicit existing working directory required')
-    safe_path(p,p);WORKDIR.set(p)
+    WORKDIR.set(p)
 
 
 def artifact_path(value):
@@ -23,10 +25,11 @@ def artifact_path(value):
     return safe_path(root,value)
 
 
-def configure_temp():
+def configure_temp(*, set_default=True):
     p=artifact_path('.temporary');p.mkdir(exist_ok=True)
     # Limited to this explicit experimental process, not Python installation.
-    tempfile.tempdir=str(p)
+    if set_default:
+        tempfile.tempdir=str(p)
     return p
 
 
@@ -40,8 +43,7 @@ def publish(path,text,check):
     if path.exists() or pending.exists():raise FileExistsError('Never replace completed or incomplete evidence')
     with pending.open('x',encoding='utf8') as f:f.write(text);f.flush();os.fsync(f.fileno())
     check()
-    if path.exists():raise FileExistsError('Concurrent output')
-    os.rename(pending,path)
+    publish_new_file(pending,path)
 
 
 def require(operation):

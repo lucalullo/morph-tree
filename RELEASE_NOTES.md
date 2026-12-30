@@ -1,9 +1,24 @@
-# MorphTree 2.2.0 - candidate for owner release review
+# MorphTree 2.3.0 release notes
 
-MorphTree 2.2.0 extends Boost and Bag with applicable structural Frontier/partitions32 and typed compositions, maintaining screening, SEARCH-based acceptance, rollback, structural freeze before optional Optuna, refit and persistence. Fold-local preprocessing, explicit class order, public APIs and scoped standalone export remain governed by their recorded contracts.
+Version 2.3.0 separates the reusable training program from the fitted model.
+Use `discover()` to select a program and pass it as `algorithm=` to a new
+estimator. For certified programs and environments, `export_algorithm()`
+also writes an autonomous trainer. Save the fitted model to retain its
+learned weights for inference.
 
-The [direct benchmark](BENCHMARKS.md) recorded 1,462 scores among 1,488 terminal six-method slots without external tuning. The separate prospective [P9 study](benchmarks/P9_SCOPE.md) froze 2,626/3,370 ten-method slots and evaluated 234 all-ten allocations. It did **not** prove MorphTree superiority; the original P9 was **not** reproduced. On 2026-11-29 the owner explicitly accepted closure of the prospective study **with declared limitations**, thereby revising the scientific scope required for this release.
+For a comparison on your own data, follow the [benchmark methodology](BENCHMARKS.md).
+The [qualification checks](docs/QUALIFICATION.md) cover software behavior
+and compatibility. They do not measure predictive gains on new datasets.
 
-Six private hosted Windows/Linux × CPython 3.12-3.14 distribution profiles passed wheel/sdist, native and synthetic installed-training checks on source SHA-256 `1b81e95faf5c666f681f09fef4132eeb78dcc2412eaa7fe7f14c83d0e683f2d6` (CI run 46286171597). This document reconciles those results without changing learner or native C sources. The changed documentation produces a different reviewed source manifest and sdist, so **fresh same-commit official CI, review and separate owner publication approval remain required**.
+## Model inspection and reporting
 
-[Release checklist](release/RELEASE_CHECKLIST.md) | [Qualification](docs/QUALIFICATION.md) | [Final evidence](docs/FINAL_RELEASE_RECONCILIATION_20261129.md)
+Display split counts, shared tree paths and predictive loss changes by feature.
+Compare individual predictions with an explicit reference. Export training
+reports as HTML, CSV or JSON. Charts use Matplotlib only when requested.
+
+The default save operation still returns a SHA-256 string. Request
+`return_format="result"` for a structured receipt with the saved path, file
+size, retained variants and digest. Set `verbosity=1` for training stages
+or `verbosity=2` for mutation decisions and completed tuning trials.
+
+[API guide](docs/API.md#model-inspection) | [Changelog](CHANGELOG.md)

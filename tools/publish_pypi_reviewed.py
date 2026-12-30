@@ -1,20 +1,22 @@
 """Verification only for publish-pypi.yml. This module never uploads packages."""
-import argparse, hashlib, importlib.util, json, os, subprocess, sys, urllib.error, urllib.request
+import argparse, importlib.util, json, os, subprocess, sys, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('shared_publication_checks',ROOT/'tools/publish_reviewed.py')
+if spec is None or spec.loader is None:
+    raise ImportError("Cannot load the required release checks")
 shared=importlib.util.module_from_spec(spec);spec.loader.exec_module(shared)
 VERSION=shared.VERSION
 PYPI='https://upload.pypi.org/legacy/'
-PYPI_JSON='https://pypi.org/pypi/morphtree/2.2.0/json'
-TEST_JSON='https://test.pypi.org/pypi/morphtree/2.2.0/json'
-CONFIRMATION='PUBLISH morphtree 2.2.0 TO PYPI'
+PYPI_JSON='https://pypi.org/pypi/morphtree/2.3.0/json'
+TEST_JSON='https://test.pypi.org/pypi/morphtree/2.3.0/json'
+CONFIRMATION='PUBLISH morphtree 2.3.0 TO PYPI'
 
 def get_json(url,token=None):
     if url!=PYPI_JSON:return shared.get_json(url,token)
     if token:shared.fail('Do not forward credentials to an index')
-    request=urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'MorphTree-release-verifier/2.2.0'})
+    request=urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'MorphTree-release-verifier/2.3.0'})
     with urllib.request.build_opener(shared.NoRedirect).open(request,timeout=20) as response:
         raw=response.read(2*1024*1024+1)
         if len(raw)>2*1024*1024:shared.fail('Oversized index response')
@@ -23,15 +25,24 @@ def get_json(url,token=None):
 def require_indices(fetch=get_json):
     release=fetch(TEST_JSON)
     if release.get('info',{}).get('name','').lower()!='morphtree' or release['info'].get('version')!=VERSION or not release.get('urls'):
-        shared.fail('Published TestPyPI 2.2.0 evidence required')
-    if not any(not item.get('yanked',False) and shared.re.fullmatch('[0-9a-f]{64}',item.get('digests',{}).get('sha256','')) for item in release['urls']):
-        shared.fail('Non-yanked TestPyPI distribution required')
+        shared.fail('Published TestPyPI 2.3.0 evidence required')
+    test_files = {}
+    for item in release['urls']:
+        name = item.get('filename')
+        digest = item.get('digests', {}).get('sha256')
+        if (not isinstance(name, str) or not name or name in test_files
+                or item.get('yanked') is not False or not isinstance(digest, str)
+                or not shared.re.fullmatch('[0-9a-f]{64}', digest)):
+            shared.fail('Invalid, duplicate or yanked TestPyPI artifact')
+        test_files[name] = digest
+    if len(test_files) != 3:
+        shared.fail('Expected two wheels and one source archive on TestPyPI')
     try:fetch(PYPI_JSON)
     except urllib.error.HTTPError as error:
         if error.code!=404:raise
     else:shared.fail('Version already exists on official PyPI; stop without overwrite or retry')
     return dict(testpypi_release_verified=True,version=VERSION,pypi_HTTP_status=404,
-        scope='TestPyPI release existence only; owner must review the new final-commit CI artifacts')
+        testpypi_files=test_files,scope='TestPyPI filenames and SHA-256 must match the reviewed files')
 
 def require_policy(expected_version,root=ROOT):
     # Keep the legacy TestPyPI entry point and global preparation flags fail-closed.
@@ -77,7 +88,8 @@ def prepare_bundle(windows,linux,wsha,lsha,origin,out,root=ROOT,fetch=get_json):
         and origin.get('pypi_policy_verified') is True and origin.get('required_reviewer')=='lucalullo' and origin.get('deployment_branch')=='main'):
         shared.fail('Protected PyPI origin receipt required')
     evidence=require_indices(fetch)
-    value=shared.prepare_bundle(windows,linux,wsha,lsha,origin,out,root,target='pypi')
+    value=shared.prepare_bundle(windows,linux,wsha,lsha,origin,out,root,target='pypi',
+                                testpypi_files=evidence['testpypi_files'])
     value.update(evidence,publication_workflow='.github/workflows/publish-pypi.yml',runtime_reference_sha256=shared.sha(root/'docs/PYPI_RUNTIME_REFERENCE.json'))
     (Path(out)/'APPROVED.json').write_text(json.dumps(value,indent=2,sort_keys=True)+'\n',encoding='utf8')
     return value

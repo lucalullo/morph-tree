@@ -141,7 +141,10 @@ def numeric_capacity_plan(plan,params,mutations,trials,refit,explicit_estimators
     per_bytes=(trials+int(refit))*((2*params.max_leaves-1)*1024*k+f*params.max_bins*64)
     maximum=base;reason='Explicit estimator capacity' if explicit_estimators else 'Numeric tuning disabled'
     if trials and not explicit_estimators:
-        time_max=max(base,math.floor(.45*plan['seconds']/max(1e-12,per_seconds)))
+        time_ratio=.45*plan['seconds']/max(1e-12,per_seconds)
+        # A finite time allowance can overflow this ratio. Only conversion
+        # below the existing estimator cap is needed.
+        time_max=max(base,4096 if time_ratio>=4096 else math.floor(time_ratio))
         memory_max=base+max(0,plan['memory_bytes']-plan['estimated_workspace_bytes'])//max(1,per_bytes)
         maximum=max(base,min(4096,time_max,memory_max));reason='Input shape and configured time/memory allowances only'
     result['numeric_capacity']=dict(minimum_estimators=base,maximum_estimators=maximum,reason=reason,score_or_target_values_used=False,time_fraction=.45,seconds_per_estimator_all_numeric_and_refit=per_seconds,bytes_per_additional_estimator_all_candidates=per_bytes)
@@ -172,7 +175,8 @@ def numeric_capacity_plan(plan,params,mutations,trials,refit,explicit_estimators
 
 def finalization_time_forecast(events, program_sha256, family, train_rows, full_rows,
                                scalar_classes, maximum_estimators, remaining_trials,
-                               refit, elapsed_seconds, configured_seconds):
+                               refit, elapsed_seconds, configured_seconds, *,
+                               refit_estimators=None):
     """Forecast remaining work from completed training of this frozen program.
 
     Input and estimator bounds are unchanged. Timings predict cost only. A
@@ -191,17 +195,23 @@ def finalization_time_forecast(events, program_sha256, family, train_rows, full_
             trees=event.get('actual_scalar_trees')
             if (type(seconds) in (int,float) and math.isfinite(seconds) and seconds>0
                     and type(trees) is int and trees>0):
-                rates[event['component_key']]=seconds/trees
+                key = event['component_key']
+                rate = seconds / trees
+                rates[key] = max(rate, rates.get(key, rate))
     if not rates:return None
     if (any(type(n) is not int or n<1 for n in (train_rows,full_rows,scalar_classes,maximum_estimators))
             or type(remaining_trials) is not int or remaining_trials<0
             or any(not math.isfinite(v) or v<0 for v in (elapsed_seconds,configured_seconds))):
         raise ValueError('Finite finalization forecast inputs required')
-    rounds=maximum_estimators*scalar_classes
-    equivalent_trees=rounds*(remaining_trials+(full_rows/train_rows if refit else 0))
+    if refit_estimators is not None and (not refit or type(refit_estimators) is not int or refit_estimators<1):
+        raise ValueError('Positive refit estimator count requires a pending refit')
+    if remaining_trials == 0 and not refit:
+        return None
+    full_rounds = (maximum_estimators if refit_estimators is None else refit_estimators) if refit else 0
+    equivalent_trees=scalar_classes*(maximum_estimators*remaining_trials+full_rounds*(full_rows/train_rows))
     seconds=max(configured_seconds,elapsed_seconds+1.25*max(rates.values())*equivalent_trees+5.)
     if not math.isfinite(seconds):raise ValueError('Finalization forecast is not finite')
-    return dict(seconds=seconds,elapsed_seconds=elapsed_seconds,
+    result=dict(seconds=seconds,elapsed_seconds=elapsed_seconds,
                 measured_seconds_per_scalar_tree=max(rates.values()),observations=len(rates),
                 remaining_trials=remaining_trials,refit=bool(refit),
                 full_to_train_row_ratio=full_rows/train_rows,
@@ -209,3 +219,6 @@ def finalization_time_forecast(events, program_sha256, family, train_rows, full_
                 safety_factor=1.25,overhead_reserve_seconds=5.,
                 program_sha256=program_sha256,domain_recomputed=False,
                 scope='Observed training rate forecast; not a guaranteed deadline or external-budget extension')
+    if refit_estimators is not None:
+        result['refit_estimators']=refit_estimators
+    return result

@@ -60,7 +60,8 @@ def decide_tuned_candidate(base, candidate, record, X_search, y_search, X_guard,
         record["reason"] = "rejected_or_no_search_gain" if record["completed"] else "no_completed_trials"
         result = base
     record["effective_parameters"] = asdict(result.params)
-    assert result.genome.fingerprint() == record["frozen_fingerprint"]
+    if result.genome.fingerprint() != record["frozen_fingerprint"]:
+        raise AssertionError("Numerical tuning changed the frozen program")
     return result, record
 
 
@@ -127,7 +128,8 @@ class MorphTuner:
                 except SearchInterrupted as exc:
                     record['stop_reason'] = exc.reason
                     break
-            assert candidate.genome.fingerprint() == record["frozen_fingerprint"]
+            if candidate.genome.fingerprint() != record["frozen_fingerprint"]:
+                raise AssertionError("Numerical trial changed the frozen program")
             loss = logloss(y_search, candidate.predict_proba(X_search))
             candidate_guard = logloss(y_guard, candidate.predict_proba(X_guard))
             feasible = math.isfinite(loss) and math.isfinite(candidate_guard) and candidate_guard <= min(

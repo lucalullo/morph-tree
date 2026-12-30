@@ -4,12 +4,16 @@ import urllib.error, urllib.request, zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT=Path(__file__).resolve().parents[1]
+spec=importlib.util.spec_from_file_location('build_policy',ROOT/'tools/write_build_provenance.py')
+if spec is None or spec.loader is None:
+    raise ImportError("Cannot load the required release checks")
+build_policy=importlib.util.module_from_spec(spec);spec.loader.exec_module(build_policy)
 REPOSITORY='lucalullo/morph-tree'
-VERSION='2.2.0'
+VERSION='2.3.0'
 TESTPYPI='https://test.pypi.org/legacy/'
-CONFIRMATION='PUBLISH morphtree 2.2.0 TO TESTPYPI'
-PROFILES={f'zero-fit-{s}-{v}' for s in ('windows-latest','ubuntu-24.04') for v in ('3.12','3.13','3.14')}
-ARTIFACTS={f'morphtree-{s}-{v}' for s in ('windows-latest','ubuntu-24.04') for v in ('3.12','3.13','3.14')}
+CONFIRMATION='PUBLISH morphtree 2.3.0 TO TESTPYPI'
+PROFILES={f'zero-fit-{s}-{v}' for s in ('windows-latest','ubuntu-24.04') for v in ('3.12','3.13','3.14','3.15')}
+ARTIFACTS={f'morphtree-{s}-{v}' for s in ('windows-latest','ubuntu-24.04') for v in ('3.12','3.13','3.14','3.15')}
 
 def fail(message): raise ValueError(message)
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -22,10 +26,16 @@ def version_allowed(version,target):return target=='testpypi' and version==VERSI
 def require_policy(target,expected_version,root=ROOT):
     if target!='testpypi':fail('Official PyPI is hard-blocked; TestPyPI only')
     project=tomllib.loads((root/'pyproject.toml').read_text('utf8'))['project'];status=read(root/'docs/RELEASE_STATUS.json')
-    if not(expected_version==project['version']==status['version']==VERSION and status['version_approved']
-        and status['current_distribution_training_verified'] and status['local_technical_status']=='GO_SCOPED_LOCAL_DELIVERY'):
+    if not (expected_version == project['version'] == status['version'] == VERSION
+            and status.get('version_approved') is True
+            and status.get('current_distribution_training_verified') is True
+            and status.get('local_technical_status') == 'GO_SCOPED_LOCAL_DELIVERY'):
         fail('Version or qualification mismatch')
-    if not status.get('testpypi_workflow',{}).get('prepared'):fail('TestPyPI workflow not prepared')
+    policy = status.get('testpypi_workflow', {})
+    if not (policy.get('prepared') is True and policy.get('environment') == 'testpypi'
+            and policy.get('runtime_dispatch_confirmation') == CONFIRMATION
+            and policy.get('publication_approved_by_preparation') is False):
+        fail('TestPyPI workflow not prepared')
     if status.get('pypi_upload_enabled') is not False or status['publication_approved'] is not False:
         fail('Official PyPI must remain blocked')
     if project['readme']!={'file':'README.md','content-type':'text/markdown'}:fail('Approved README required')
@@ -37,7 +47,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def get_json(url,token=None):
     if not(url.startswith('https://api.github.com/repos/'+REPOSITORY+'/') or url==f'https://test.pypi.org/pypi/morphtree/{VERSION}/json'):
         fail('Verification URL outside allowed services')
-    headers={'Accept':'application/json','User-Agent':'MorphTree-release-verifier/2.2.0'}
+    headers={'Accept':'application/json','User-Agent':'MorphTree-release-verifier/2.3.0'}
     if token:
         if not url.startswith('https://api.github.com/'):fail('Do not forward GitHub credentials')
         headers.update(Authorization='Bearer '+token,**{'X-GitHub-Api-Version':'2022-11-28'})
@@ -62,12 +72,12 @@ def validate_origin(run,jobs,artifacts,environment,commit,run_id,attempt,*,envir
         and run['status']=='completed' and run['conclusion']=='success'):
         fail('CI source, attempt, workflow or conclusion mismatch')
     actual={j['name']:j for j in jobs}
-    if len(actual)!=len(jobs) or not PROFILES<=actual.keys():fail('Six distinct CI profiles required')
+    if len(actual)!=len(jobs) or not PROFILES<=actual.keys():fail('All eight distinct CI profiles required')
     for name in PROFILES:
         j=actual[name]
         if j['status']!='completed' or j['conclusion']!='success' or j['head_sha']!=commit:fail('CI job failed/skipped or wrong commit')
     names=[a['name'] for a in artifacts]
-    if set(names)!=ARTIFACTS or len(names)!=6:fail('Six immutable artifact sets without duplicates required')
+    if set(names)!=ARTIFACTS or len(names)!=len(ARTIFACTS):fail('All expected immutable artifact sets without duplicates required')
     for a in artifacts:
         if a['expired'] or type(a['id']) is not int or a['id']<=0 or a['size_in_bytes']<=0:fail('Invalid/expired build artifact')
         if a.get('workflow_run',{}).get('head_sha',commit)!=commit:fail('Artifact commit mismatch')
@@ -93,10 +103,10 @@ def check_build_manifest(folder,approved_sha,origin,system,root=ROOT):
     if folder.is_symlink() or not folder.is_dir() or manifest.is_symlink() or not manifest.is_file():fail('Unsafe build directory or manifest link')
     if not re.fullmatch('[0-9a-f]{64}',approved_sha) or sha(manifest)!=approved_sha:fail('Unapproved build manifest SHA-256')
     value=read(manifest)
-    required=dict(schema='MORPHTREE_BUILD_PROVENANCE_1',repository=REPOSITORY,commit=origin['commit'],
+    required=dict(schema='MORPHTREE_BUILD_PROVENANCE_2',repository=REPOSITORY,commit=origin['commit'],
         build_run_id=origin['build_run_id'],build_run_attempt=origin['build_run_attempt'],workflow='.github/workflows/test.yml',
         event='workflow_dispatch',ref='refs/heads/main',platform=system,python='3.12',version=VERSION,
-        source_manifest_sha256=sha(root/'SOURCE_MANIFEST.json'),README_sha256=sha(root/'README.md'),validation='ALL_BUILD_AND_INSTALLED_CHECKS_PASSED')
+        source_manifest_sha256=sha(root/'SOURCE_MANIFEST.json'),README_sha256=sha(root/'README.md'))
     if any(value.get(k)!=v for k,v in required.items()):fail('Build manifest source/provenance mismatch')
     files=value.get('files',{})
     if {p.name for p in folder.iterdir()}!={*files,'BUILD_PROVENANCE.json'} or len(files)!=2:fail('Extra/missing build files')
@@ -108,6 +118,9 @@ def check_build_manifest(folder,approved_sha,origin,system,root=ROOT):
     if len(wheels)!=1 or len(sdists)!=1:fail('One wheel and one sdist per platform required')
     if system=='Windows' and not wheels[0].name.endswith('-win_amd64.whl'):fail('Wrong Windows platform')
     if system=='Linux' and ('manylinux' not in wheels[0].name or 'x86_64' not in wheels[0].name):fail('Audited x86_64 manylinux wheel required')
+    required_coverage=build_policy.expected_coverage(system,required['python'],files)
+    if any(value.get(k)!=v for k,v in required_coverage.items()):
+        fail('Build manifest installed coverage mismatch')
     return wheels[0],sdists[0]
 
 def safe_wheel(path):
@@ -125,12 +138,18 @@ def sdist_payload(path):
         for member in archive:
             name=PurePosixPath(member.name)
             if name.is_absolute() or '..' in name.parts or '\\' in member.name or member.name in result or not member.isfile():fail('Unsafe/duplicate source archive member')
-            result[member.name]=archive.extractfile(member).read()
+            stream = archive.extractfile(member)
+            if stream is None:
+                raise ValueError('Missing source archive member data')
+            with stream:
+                result[member.name] = stream.read()
     return result
 
-def prepare_bundle(windows,linux,windows_sha,linux_sha,origin,out,root=ROOT,*,target='testpypi'):
+def prepare_bundle(windows,linux,windows_sha,linux_sha,origin,out,root=ROOT,*,target='testpypi',testpypi_files=None):
     if target not in ('testpypi','pypi'):fail('Unknown publication target')
     spec=importlib.util.spec_from_file_location('distribution_review',root/'tools/check_distribution.py')
+    if spec is None or spec.loader is None:
+        raise ImportError("Cannot load the required release checks")
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     ww,ws=check_build_manifest(windows,windows_sha,origin,'Windows',root)
     lw,ls=check_build_manifest(linux,linux_sha,origin,'Linux',root)
@@ -144,6 +163,8 @@ def prepare_bundle(windows,linux,windows_sha,linux_sha,origin,out,root=ROOT,*,ta
     for p in (ww,lw,ws,ls):module.check_artifact(p)
     selected=[ww,lw,ws]  # Canonical Windows sdist; Linux source independently verified.
     if len({p.name for p in selected})!=3:fail('Upload filenames must be unique')
+    if target == 'pypi' and testpypi_files != {p.name: sha(p) for p in selected}:
+        fail('TestPyPI files differ from the three reviewed artifacts')
     out=Path(out);out.mkdir(parents=True,exist_ok=False);packages=out/'packages';packages.mkdir()
     for p in selected:shutil.copyfile(p,packages/p.name)
     value=dict(schema='MORPHTREE_'+target.upper()+'_APPROVAL_1',repository=REPOSITORY,commit=origin['commit'],version=VERSION,

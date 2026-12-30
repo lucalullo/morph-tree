@@ -44,8 +44,14 @@ def _split(y, task, seed):
             raise ValueError('Each class needs at least two rows for disjoint TRAIN/SEARCH')
         rng.shuffle(ids)
         held.extend(ids[:max(1, len(ids) // 4)])
-    train = sorted(set(range(len(y))) - set(held))
-    return (train, sorted(held))
+    held.sort()
+    train = []
+    start = 0
+    for stop in held:
+        train.extend(range(start, stop))
+        start = stop + 1
+    train.extend(range(start, len(y)))
+    return train, held
 
 class _NamedRows:
     """Local duck-typed carrier; avoids optional pandas or implicit column loss."""

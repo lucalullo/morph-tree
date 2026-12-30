@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "morphtree"
-version = "2.2.0"
+version = "2.3.0"
 description = "Adaptive tree learning for tabular data with diagnostic structural evolution"
 readme = {file = "README.md", content-type = "text/markdown"}
-requires-python = ">=3.12,<3.15"
+requires-python = ">=3.12,<3.16"
 license = "MIT"
 dependencies = ["optuna==5.0.0", "numpy>=1.26.0,<3"]
 
@@ -27,8 +27,8 @@ path = "hatch_build.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["python/morphtree"]
-exclude = ["**/__pycache__", "**/*.pyc"]
+exclude = ["**/__pycache__", "**/*.pyc", "**/AGENTS.md", "/AGENTS.md", "**/PRIVATE_CODEX/**", "**/.codex/**", "**/.agents/**"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/pyproject.toml", "/hatch_build.py", "/LICENSE", "/README.md", "/AGENTS.md", "/CONTRIBUTING.md", "/CODE_OF_CONDUCT.md", "/release/", "/RELEASE_NOTES.md", "/SECURITY.md", "/DEPENDENCIES.md", "/CHANGELOG.md", "/BENCHMARKS.md", "/ROADMAP.md", "/research/", "/SOURCE_MANIFEST.json", "/.gitignore", "/.gitattributes", "/.github/", "/tools/", "/python/morphtree/", "/python/SOURCE_MANIFEST.json", "/python/tests/product/", "/tests/", "/examples/", "/docs/", "/benchmarks/"]
-exclude = ["/python/morphtree/_native/bin/", "**/__pycache__", "**/*.pyc"]
+include = ["/pyproject.toml", "/hatch_build.py", "/LICENSE", "/README.md", "/CONTRIBUTING.md", "/CODE_OF_CONDUCT.md", "/release/", "/RELEASE_NOTES.md", "/SECURITY.md", "/DEPENDENCIES.md", "/CHANGELOG.md", "/BENCHMARKS.md", "/ROADMAP.md", "/research/", "/SOURCE_MANIFEST.json", "/.gitignore", "/.gitattributes", "/.github/", "/tools/", "/python/morphtree/", "/python/SOURCE_MANIFEST.json", "/python/tests/product/", "/tests/", "/examples/", "/docs/", "/benchmarks/"]
+exclude = ["/python/morphtree/_native/bin/", "**/__pycache__", "**/*.pyc", "**/AGENTS.md", "/AGENTS.md", "**/PRIVATE_CODEX/**", "**/.codex/**", "**/.agents/**"]

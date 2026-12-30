@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, fields, replace
+from itertools import chain
 import json
 import math
 import os
+import re
 import stat
 from pathlib import Path
 import tempfile
@@ -94,6 +96,13 @@ def read_json(path, limits=None):
     return decode_json_bytes(read_regular_bytes(path, limits.max_bytes), limits)
 
 
+_OUTSIDE_JSON_STRING = re.compile(
+    rb'(?P<space>[ \t\r\n]+)|(?P<separator>[:,]+)|(?P<open>[\[{])|(?P<close>[\]}])|'
+    rb'(?P<quote>")|(?P<atom>[^ \t\r\n:,\[\]{}"]+)'
+)
+_JSON_STRING_SPECIAL = re.compile(rb'["\\]')
+
+
 def _admit_json_workspace(raw, limits, reserve):
     """Conservative topology forecast before stdlib parsing, constant space.
 
@@ -106,62 +115,77 @@ def _admit_json_workspace(raw, limits, reserve):
     if reserve is not None:
         reserve(estimate, 'JSON decoding workspace before parsing')
     depth = 0
+    maximum_depth = limits.max_json_depth
     quoted = escaped = atom = False
-    for position, byte in enumerate(raw):
-        if quoted:
-            estimate += 8
-            if escaped:
-                escaped = False
-            elif byte == 92:
-                escaped = True
-            elif byte == 34:
-                quoted = False
-        elif byte == 34:
-            if depth > limits.max_json_depth:
-                raise ValueError('JSON nesting depth exceeds supported limit')
-            estimate += 256
-            quoted = True
-            atom = False
-        elif byte in (123, 91):
-            if depth > limits.max_json_depth:
-                raise ValueError('JSON nesting depth exceeds supported limit')
-            depth += 1
-            estimate += 1024 if byte == 123 else 128
-            atom = False
-        elif byte in (125, 93):
-            depth -= 1
-            atom = False
-        elif byte in (44, 58):
-            estimate += 128
-            atom = False
-        elif byte in (9, 10, 13, 32):
-            atom = False
-        elif not atom:
-            if depth > limits.max_json_depth:
-                raise ValueError('JSON nesting depth exceeds supported limit')
-            estimate += 128
-            atom = True
-        if reserve is not None and position % 4096 == 0:
+    position = 0
+    # Reserve after byte zero, every 4 KiB thereafter, and after the full scan.
+    # Runs may cross a boundary. Carry escape and atom state into the next span.
+    boundaries = range(1, len(raw) + 1, 4096) if reserve is not None else ()
+    for boundary in chain(boundaries, (len(raw),)):
+        while position < boundary:
+            if quoted:
+                if escaped:
+                    position += 1
+                    estimate += 8
+                    escaped = False
+                    continue
+                special = _JSON_STRING_SPECIAL.search(raw, position, boundary)
+                end = boundary if special is None else special.end()
+                estimate += (end - position) * 8
+                position = end
+                if special is not None:
+                    escaped = raw[end - 1] == 92
+                    quoted = escaped
+                continue
+            token = _OUTSIDE_JSON_STRING.match(raw, position, boundary)
+            end = token.end()
+            kind = token.lastgroup
+            if kind in ('open', 'quote') or (kind == 'atom' and not atom):
+                if depth > maximum_depth:
+                    raise ValueError('JSON nesting depth exceeds supported limit')
+                if kind == 'open':
+                    depth += 1
+                    estimate += 1024 if raw[position] == 123 else 128
+                elif kind == 'quote':
+                    estimate += 256
+                    quoted = True
+                else:
+                    estimate += 128
+            elif kind == 'close':
+                depth -= 1
+            elif kind == 'separator':
+                estimate += (end - position) * 128
+            atom = kind == 'atom'
+            position = end
+        if reserve is not None:
             reserve(estimate, 'JSON topology workspace before parsing')
-    if reserve is not None:
-        reserve(estimate, 'JSON topology workspace before parsing')
     return estimate
 
 
-def decode_json_bytes(raw, limits=None, *, reserve=None):
+def decode_json_bytes(raw, limits=None, *, reserve=None, allow_array=False):
     """Validate one byte snapshot; checksum and decoder see identical bytes."""
     limits = limits or LoadLimits()
     if type(raw) is not bytes:
         raise ValueError('Immutable JSON bytes required')
     if len(raw) > limits.max_bytes:
         raise ValueError("Artifact exceeds max_bytes")
-    _admit_json_workspace(raw, limits, reserve)
     try:
+        encoding = json.detect_encoding(raw)
+        if encoding in ('utf-8', 'utf-8-sig'):
+            _admit_json_workspace(raw, limits, reserve)
+        else:
+            # Detect the same byte encoding as json.loads. Inspect syntax in
+            # UTF-8 so wide code units cannot split JSON quotes or escapes.
+            if reserve is not None:
+                reserve(4096 + len(raw) * 12, 'JSON encoding workspace before parsing')
+            _admit_json_workspace(raw.decode(encoding, 'surrogatepass').encode('utf-8', 'surrogatepass'),
+                                  limits, reserve)
         value = json.loads(raw, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise ValueError("Malformed or excessively nested JSON artifact") from exc
-    if not isinstance(value, dict):
-        raise ValueError("Artifact must be a JSON object")
+    if not isinstance(value, dict) and not (allow_array and isinstance(value, list)):
+        expected = 'a JSON object or array' if allow_array else 'a JSON object'
+        raise ValueError(f'Artifact must be {expected}')
     # Keep iterators on the current ancestry only: a wide array must not create
     # a second width-sized list of (child,depth) tuples during validation.
     pending = [(iter((value,)), 0)]
@@ -185,7 +209,26 @@ def decode_json_bytes(raw, limits=None, *, reserve=None):
     return value
 
 
-def atomic_text(path, text):
+def publish_new_file(temporary, path):
+    """Commit a complete same-filesystem file without replacing its destination."""
+    if os.name == 'nt':
+        os.rename(temporary, path)
+    else:
+        os.link(temporary, path)
+        os.unlink(temporary)
+
+
+def atomic_text(path, text, *, replace_existing=True):
+    _atomic_write(path, text, replace_existing, mode='w', encoding='utf-8', newline='\n')
+
+
+def atomic_bytes(path, payload, *, replace_existing=True):
+    if type(payload) is not bytes:
+        raise ValueError('Atomic binary writes require immutable bytes')
+    _atomic_write(path, payload, replace_existing, mode='wb')
+
+
+def _atomic_write(path, content, replace_existing, **open_options):
     path = Path(path)
     # The directory must already exist. Never create arbitrary parent paths from artifact content.
     # CPython's Windows mkstemp may retry PermissionError as a name collision
@@ -204,15 +247,18 @@ def atomic_text(path, text):
     primary = None
     try:
         try:
-            handle = os.fdopen(fd, "w", encoding="utf-8", newline="\n")
+            handle = os.fdopen(fd, **open_options)
         except BaseException:
             os.close(fd)
             raise
         with handle:
-            handle.write(text)
+            handle.write(content)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary, path)
+        if replace_existing:
+            os.replace(temporary, path)
+        else:
+            publish_new_file(temporary, path)
     except BaseException as error:
         primary = error
         raise
@@ -379,8 +425,10 @@ def decode_booster(data, genome, params, backend, limits=None, *, objective='bin
         tree = HistogramTree(genome, params, backend)
         tree.nodes = tuple(TreeNode(**{**node, "value": finite(node["value"], "leaf value")}) for node in nodes)
         if genome.growth_program:
-            from .growth_program import validate_loaded
+            from .growth_program import GrowthProgram, validate_loaded
             validate_loaded(genome, params, n_features, getattr(backend, 'nominal_sizes', {}), tree.nodes)
+            if len(tree.nodes) == 1 and GrowthProgram.parse(genome.growth_program).kind == 'extend':
+                raise ValueError('Persisted P5 extension lacks its mandatory two-cut prefix')
         decoded.append(tree)
     booster = BinaryHistogramBooster(genome, params, backend=backend,
                                      memory_enabled=objective != 'squared_error', objective=objective)

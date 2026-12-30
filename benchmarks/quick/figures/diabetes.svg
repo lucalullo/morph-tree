@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="625" viewBox="0 0 460 625" role="img" aria-labelledby="title description">
+<title id="title">Diabetes — Regression</title>
+<desc id="description">Dots show RMSE on a linear scale from zero. Lower RMSE is better. Each row also shows MAE and training seconds.</desc>
+<rect width="460" height="625" fill="#FFFFFF"/>
+<g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="18" y="28" text-anchor="start" font-size="16" font-weight="700" fill="#54295E">Regression</text>
+<text x="442" y="28" text-anchor="end" font-size="15" font-weight="400" fill="#53586B">8 of 8 complete</text>
+<text x="18" y="64" text-anchor="start" font-size="29" font-weight="700" fill="#222337">Diabetes</text>
+<text x="18" y="99" text-anchor="start" font-size="16" font-weight="700" fill="#53586B">RMSE · Lower is better</text>
+<text x="18" y="126" text-anchor="start" font-size="15" font-weight="400" fill="#53586B">0</text>
+<text x="270" y="126" text-anchor="end" font-size="15" font-weight="400" fill="#53586B">70.68</text>
+<text x="358" y="126" text-anchor="end" font-size="15" font-weight="700" fill="#53586B">MAE</text>
+<text x="442" y="126" text-anchor="end" font-size="15" font-weight="700" fill="#53586B">Fit (s)</text>
+<path d="M18 135H442" stroke="#D9DDE6"/>
+<g>
+<text x="18" y="161" text-anchor="start" font-size="17" font-weight="700" fill="#222337">MorphTree 2.3.0</text>
+<text x="270" y="161" text-anchor="end" font-size="17" font-weight="400" fill="#222337">65.99</text>
+<text x="358" y="161" text-anchor="end" font-size="17" font-weight="400" fill="#222337">52.56</text>
+<text x="442" y="161" text-anchor="end" font-size="17" font-weight="400" fill="#222337">1.572</text>
+<path d="M18 178H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 178H253.291" stroke="#54295E" stroke-width="3"/>
+<circle cx="253.291" cy="178" r="5" fill="#54295E"/>
+</g>
+<g>
+<text x="18" y="216" text-anchor="start" font-size="17" font-weight="700" fill="#222337">MorphTree 2.2.0</text>
+<text x="270" y="216" text-anchor="end" font-size="17" font-weight="400" fill="#222337">65.99</text>
+<text x="358" y="216" text-anchor="end" font-size="17" font-weight="400" fill="#222337">52.56</text>
+<text x="442" y="216" text-anchor="end" font-size="17" font-weight="400" fill="#222337">2.602</text>
+<path d="M18 233H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 233H253.291" stroke="#9366BF" stroke-width="3"/>
+<circle cx="253.291" cy="233" r="5" fill="#9366BF"/>
+</g>
+<g>
+<text x="18" y="271" text-anchor="start" font-size="17" font-weight="400" fill="#222337">XGBoost</text>
+<text x="270" y="271" text-anchor="end" font-size="17" font-weight="400" fill="#222337">70.68</text>
+<text x="358" y="271" text-anchor="end" font-size="17" font-weight="400" fill="#222337">55.83</text>
+<text x="442" y="271" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.04648</text>
+<path d="M18 288H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 288H270.000" stroke="#405C71" stroke-width="3"/>
+<circle cx="270.000" cy="288" r="5" fill="#405C71"/>
+</g>
+<g>
+<text x="18" y="326" text-anchor="start" font-size="17" font-weight="400" fill="#222337">LightGBM</text>
+<text x="270" y="326" text-anchor="end" font-size="17" font-weight="400" fill="#222337">63.75</text>
+<text x="358" y="326" text-anchor="end" font-size="17" font-weight="400" fill="#222337">49.26</text>
+<text x="442" y="326" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.01253</text>
+<path d="M18 343H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 343H245.307" stroke="#405C71" stroke-width="3"/>
+<circle cx="245.307" cy="343" r="5" fill="#405C71"/>
+</g>
+<g>
+<text x="18" y="381" text-anchor="start" font-size="17" font-weight="400" fill="#222337">CatBoost</text>
+<text x="270" y="381" text-anchor="end" font-size="17" font-weight="400" fill="#222337">63.41</text>
+<text x="358" y="381" text-anchor="end" font-size="17" font-weight="400" fill="#222337">50.74</text>
+<text x="442" y="381" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.1022</text>
+<path d="M18 398H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 398H244.068" stroke="#405C71" stroke-width="3"/>
+<circle cx="244.068" cy="398" r="5" fill="#405C71"/>
+</g>
+<g>
+<text x="18" y="436" text-anchor="start" font-size="17" font-weight="400" fill="#222337">Random Forest</text>
+<text x="270" y="436" text-anchor="end" font-size="17" font-weight="400" fill="#222337">66.98</text>
+<text x="358" y="436" text-anchor="end" font-size="17" font-weight="400" fill="#222337">52.43</text>
+<text x="442" y="436" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.1107</text>
+<path d="M18 453H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 453H256.799" stroke="#405C71" stroke-width="3"/>
+<circle cx="256.799" cy="453" r="5" fill="#405C71"/>
+</g>
+<g>
+<text x="18" y="491" text-anchor="start" font-size="17" font-weight="400" fill="#222337">HistGradientBoosting</text>
+<text x="270" y="491" text-anchor="end" font-size="17" font-weight="400" fill="#222337">64.65</text>
+<text x="358" y="491" text-anchor="end" font-size="17" font-weight="400" fill="#222337">50.14</text>
+<text x="442" y="491" text-anchor="end" font-size="17" font-weight="400" fill="#222337">0.04075</text>
+<path d="M18 508H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 508H248.490" stroke="#405C71" stroke-width="3"/>
+<circle cx="248.490" cy="508" r="5" fill="#405C71"/>
+</g>
+<g>
+<text x="18" y="546" text-anchor="start" font-size="17" font-weight="400" fill="#222337">Linear</text>
+<text x="270" y="546" text-anchor="end" font-size="17" font-weight="400" fill="#222337">57.63</text>
+<text x="358" y="546" text-anchor="end" font-size="17" font-weight="400" fill="#222337">47.05</text>
+<text x="442" y="546" text-anchor="end" font-size="17" font-weight="400" fill="#222337">1.8e-3</text>
+<path d="M18 563H270" stroke="#D9DDE6" stroke-width="2"/>
+<path d="M18 563H223.494" stroke="#405C71" stroke-width="3"/>
+<circle cx="223.494" cy="563" r="5" fill="#405C71"/>
+</g>
+<path d="M18 580H442" stroke="#D9DDE6"/>
+<text x="18" y="607" text-anchor="start" font-size="15" font-weight="700" fill="#54295E">MorphTree</text>
+<text x="442" y="607" text-anchor="end" font-size="15" font-weight="400" fill="#53586B">MAE · Lower is better</text>
+</g>
+</svg>

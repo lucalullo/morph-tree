@@ -38,7 +38,20 @@ def _retain(estimator,error,start):
     estimator._event('NUMERIC_SELECTION',baseline_parameters=baseline['parameters'],retained_parameters=params,baseline_SEARCH=baseline['SEARCH'],retained_SEARCH=risk,reason='LOCAL_RESOURCE_STOP_RETAINED_VERIFIED_PARENT')
     starts=[e for e in events if e['event']=='NATIVE_FIT_STARTED'];ends={e['component_key'] for e in events if e['event']=='NATIVE_FIT_COMPLETED'}
     discarded=[e['component_key'] for e in starts if e['component_key'] not in ends]
-    phase='REFIT' if starts and starts[-1]['phase']=='REFIT_FULL' else 'NUMERIC' if any(e['event']=='OPTUNA_ASK' for e in events) else 'EVOLUTION' if any(e['event']=='DIAGNOSIS' or e['event']=='OOF_FOLD' for e in events) else 'SCREEN_OR_EVOLUTION_ENTRY'
+    last_phase = starts[-1]['phase'] if starts else None
+    # Input and receipt reservations can fail before REFIT_FULL emits a fit start.
+    entered_refit = (estimator.refit_full and previous_selection is not None
+                     and getattr(estimator, '_research_selected_before_refit', None) is not None)
+    if last_phase == 'REFIT_FULL' or entered_refit:
+        phase = 'REFIT'
+    elif any(e['event'] == 'OPTUNA_ASK' for e in events):
+        phase = 'NUMERIC'
+    elif last_phase in ('OOF', 'DESCENDANT') or any(e['event'] in ('DIAGNOSIS', 'OOF_FOLD') for e in events):
+        # A first OOF reservation already establishes the attempted stage,
+        # even if no fold or diagnostic result was completed.
+        phase = 'EVOLUTION'
+    else:
+        phase = 'SCREEN_OR_EVOLUTION_ENTRY'
     packet=family.packet();identity=digest(packet)
     report['retained_parent']=dict(schema='NATIVE_RETAINED_PARENT_220_1',selected_model_sha256=identity,source_role='TRAIN',error_type=type(error).__name__,failed_stage=phase,refit_requested=estimator.refit_full,refit_completed=False,discarded_component_keys=discarded,no_retry=True,training_complete=False,parent_training_complete=True)
     report['previous_numeric_decision_before_stop']=previous_selection
@@ -51,7 +64,7 @@ def _retain(estimator,error,start):
     estimator._interrupted_evidence=all_evidence;estimator.diagnostic_profiles_={k:v for k,v in all_evidence.items() if k in wanted}
     estimator._event('FIT_STOPPED',error_type=type(error).__name__)
     estimator.model_=family;estimator.classes_=classes;estimator.task_=family.task;estimator.best_family_=family.family;estimator.best_params_=params;estimator.n_features_in_=shape['features']
-    estimator._event('FINAL_MODEL',input_rows=shape['rows'],selection_TRAIN_rows=shape['train'],SEARCH_rows=shape['search'],final_fit_source_rows=shape['train'],refit_full=False,SEARCH_primary_before_refit=risk,selection_metric_is_independent=False,nominal_columns=sum(c['kind']=='categorical' for c in family.encoder.columns),source_storage_bytes=shape['storage'],all_rows_accounted=True)
+    estimator._event('FINAL_MODEL',input_rows=shape['rows'],selection_TRAIN_rows=shape['train'],SEARCH_rows=shape['search'],final_fit_source_rows=shape['train'],refit_full=False,SEARCH_primary_before_refit=risk,selection_metric_is_independent=False,nominal_columns=sum(c['kind']=='categorical' for c in family.encoder.columns),source_storage_bytes=shape['storage'],all_rows_accounted=True,**shape.get('final_row_scope', {}))
     from .scalable_receipts import verify,validate_recorded_selection
     report['receipt_verification']=verify(report['events'])
     report['selection_verification']=validate_recorded_selection(report);estimator.report_=report

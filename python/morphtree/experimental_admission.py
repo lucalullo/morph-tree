@@ -80,7 +80,16 @@ def evaluate(parent_losses,child_losses,groups,policy,*,changed=None,weights=Non
     margin=1e-4*max(1.,abs(parent));point=mu>margin
     se=None if G<2 else math.hypot(*(totals[g]-mass[g]*mu for g in mass))*math.sqrt(G/(G-1))
     if se is not None and not math.isfinite(se):se=None
-    deleted=[(mu-totals[g])/(1-mass[g])for g in mass if mass[g]<1]
+    deleted=[]
+    if G>1:
+        for g,weight in mass.items():
+            if weight<=.5:
+                deleted.append((mu-totals[g])/(1-weight))
+            else:
+                # The dominant share can round to one. Re-normalize its
+                # complement directly so smaller groups still have a voice.
+                remaining=math.fsum(w for group,w in zip(groups,ws)if group!=g)
+                deleted.append(math.fsum((w/remaining)*d for group,w,d in zip(groups,ws,ds)if group!=g))
     result=dict(schema='MORPHTREE_ADMISSION_RESULT_1',policy=policy.packet(),rows=n,groups=G,effective_groups=effective,
         affected_prediction_rows=None if changed is None else sum(changed),affected_groups=None if changed is None else len(active),
         gain=mu,parent_loss=parent,child_loss=mean(child_losses)if weights is None else math.fsum(w*x for w,x in zip(ws,child_losses)),

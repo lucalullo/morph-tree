@@ -1,4 +1,4 @@
-"""MorphTree 2.2.0 tabular workflow. Importing does not train.
+"""MorphTree 2.3.0 tabular workflow. Importing does not train.
 
 Install with pip install morphtree. See docs/INSTALLATION.md for supported profiles.
 Callers provide their training data and matching prediction features.

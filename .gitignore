@@ -1,10 +1,22 @@
-__pycache__/
-*.py[cod]
+# Python environments, bytecode and tool caches
 .venv/
 env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local build products
 dist/
 build/
 .native-builds/
 python/morphtree/_native/bin/
-*.egg-info/
-.pytest_cache/
+
+# Local workspace instructions and attachments
+AGENTS.md
+PRIVATE_CODEX/
+.codex/
+.agents/
+.codex-attachments/
+.codex-remote-attachments/

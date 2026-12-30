@@ -42,8 +42,10 @@ class TemporaryParentPolicy:
     def select(self, losses, predictions, labels, task, indices):
         from .scalable import point_loss
         indices = list(indices)
-        if len(indices) != len(labels) or not indices or max(indices) >= len(self.groups):
-            raise ValueError("Screening units must map back to the original input")
+        if (len(indices) != len(labels) or not indices
+                or any(type(i) is not int or not 0 <= i < len(self.groups) for i in indices)
+                or len(set(indices)) != len(indices)):
+            raise ValueError("Screening units must map uniquely to the original input")
         names = sorted(losses, key=lambda f: (losses[f], f))
         best = names[0]
         receipt = dict(format="TEMPORARY_PARENTS_V1", default=False, predictive_qualification=False,
