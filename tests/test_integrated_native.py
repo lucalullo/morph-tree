@@ -44,7 +44,10 @@ class NativeArtifactAdmission(unittest.TestCase):
             }
             with patch.object(loader, '__file__', str(root / 'loader.py')):
                 path.write_text(valid, encoding='utf8')
-                self.assertEqual(loader.artifact(), (library, manifest))
+                actual_library, actual_manifest = loader.artifact()
+                self.assertEqual(actual_library, library.resolve(strict=True))
+                self.assertTrue(actual_library.samefile(library))
+                self.assertEqual(actual_manifest, manifest)
                 for case, invalid in variants.items():
                     with self.subTest(case=case):
                         path.write_text(invalid, encoding='utf8')

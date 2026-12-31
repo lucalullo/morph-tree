@@ -79,7 +79,13 @@ def build():
     (work/'launcher.log').write_text(result.stdout+result.stderr,encoding='utf8')
     receipt=dict(status='BUILT_NOT_YET_QUALIFIED' if result.returncode==0 else 'FAILED_NO_RETRY',platform=key,sources=before,settings=settings,seconds=time.monotonic()-start,returncode=result.returncode,system_installations=0,network_operations=0,model_fits=0)
     write(work/'BUILD.json',receipt)
-    if result.returncode:raise RuntimeError('Native build failed once;preserved logs:'+str(work))
+    if result.returncode:
+        for name in ('setup.log', 'compiler.log', 'launcher.log'):
+            log = work / name
+            if log.is_file():
+                print(f'Native diagnostic: {name}', flush=True)
+                print(log.read_text(encoding='utf8', errors='replace'), flush=True)
+        raise RuntimeError('Native build failed once;preserved logs:'+str(work))
     if {p.name:sha(p) for p in sources}!=before:raise RuntimeError('C sources changed during build')
     dest=NATIVE/'bin'/key/filename;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(target,dest)
     manifest=dict(schema='MORPHTREE_NATIVE_ABI_1',ABI=1,platform=key,library=dest.relative_to(NATIVE).as_posix(),binary_sha256=sha(dest),sources={'src/'+k:h for k,h in before.items()},floating_point='binary64 ordered / strict,without reassociation or contracted multiply-add',runtime_compilation=False,build_settings=settings)

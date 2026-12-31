@@ -1,6 +1,10 @@
 """Portable staging must satisfy the existing strict publication payload gate."""
 import importlib.util
 import hashlib
+import contextlib
+import io
+import os
+import sys
 import json
 import tempfile
 import unittest
@@ -14,6 +18,19 @@ spec=importlib.util.spec_from_file_location('build_native_review',ROOT/'tools/bu
 native=importlib.util.module_from_spec(spec);spec.loader.exec_module(native)
 
 class PortableSdist(unittest.TestCase):
+    def test_failed_build_exposes_and_retains_output(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            log = root / 'failure.log'
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                with self.assertRaisesRegex(RuntimeError, 'exit 7'):
+                    build.run_logged([sys.executable, '-c',
+                                      "import sys; print('build diagnostic'); sys.exit(7)"],
+                                     root, dict(os.environ), log, 30)
+            self.assertIn('build diagnostic', log.read_text(encoding='utf8'))
+            self.assertIn('build diagnostic', output.getvalue())
+
     def test_stage_retains_exact_reviewed_members(self):
         files=json.loads((ROOT/'SOURCE_MANIFEST.json').read_text('utf8'))['files']
         with tempfile.TemporaryDirectory() as d:

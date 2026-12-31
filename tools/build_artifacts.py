@@ -27,8 +27,25 @@ def source_distribution_copy(work, files):
         raise RuntimeError('Portable sdist source inventory differs from reviewed source')
     return source
 
+def run_logged(command, cwd, env, log_path, timeout):
+    """Keep the original failure and expose its diagnostics to the CI log."""
+    print(f'Build command: {command!r}; cwd={cwd}', flush=True)
+    try:
+        with log_path.open('x', encoding='utf8') as log:
+            result = subprocess.run(command, cwd=cwd, env=env, stdout=log,
+                                    stderr=subprocess.STDOUT, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired):
+        if log_path.is_file():
+            print(log_path.read_text(encoding='utf8', errors='replace'), flush=True)
+        raise
+    if result.returncode:
+        print(log_path.read_text(encoding='utf8', errors='replace'), flush=True)
+        raise RuntimeError(f'Build command failed once (exit {result.returncode}); log: {log_path}')
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--outdir',type=Path,default=ROOT/'dist')
+    parser.add_argument('--log-dir', type=Path, help='Existing or new directory outside reviewed sources for retained build logs')
     parser.add_argument('--manylinux',action='store_true',help='Linux-only auditwheel repair, with unchanged package/library payload')
     args=parser.parse_args();out=args.outdir.resolve()
     if args.manylinux and not sys.platform.startswith('linux'):raise RuntimeError('--manylinux requires an actual Linux build environment')
@@ -36,6 +53,8 @@ def main():
     spec=importlib.util.spec_from_file_location('source_inventory',ROOT/'tools/check_repository.py')
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);files=module.check()
     work=Path(tempfile.mkdtemp(prefix='morphtree-source-build-'));source=work/'source';source.mkdir()
+    logs = args.log_dir.resolve() if args.log_dir else work
+    logs.mkdir(parents=True, exist_ok=True)
     for name in [*files,'SOURCE_MANIFEST.json']:
         target=source/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,target)
     out.mkdir(parents=True,exist_ok=True)
@@ -43,18 +62,16 @@ def main():
     portable = source_distribution_copy(work, files)
     for kind in ('sdist','wheel'):
         destination=work/'raw-wheel' if kind=='wheel' and args.manylinux else out
-        with (work/(kind+'.log')).open('x',encoding='utf8') as log:
-            result=subprocess.run([sys.executable,'-I','-B','-m','build','--no-isolation',
-                                   '--'+kind,'--outdir',str(destination)],cwd=portable if kind=='sdist' else source,env=env,
-                                  stdout=log,stderr=subprocess.STDOUT,timeout=120)
-        if result.returncode:raise RuntimeError('Build failed once; logs retained at '+str(work))
+        run_logged([sys.executable,'-I','-B','-m','build','--no-isolation',
+                    '--'+kind,'--outdir',str(destination)],
+                   portable if kind=='sdist' else source, env, logs/(kind+'.log'), 120)
     if args.manylinux:
         wheels=list((work/'raw-wheel').glob('*.whl'))
         if len(wheels)!=1:raise RuntimeError('Exactly one raw Linux wheel required')
-        with (work/'audit.log').open('x',encoding='utf8') as log:
-            result=subprocess.run([sys.executable,'-I','-B',str(source/'tools/audit_linux_wheel.py'),'--wheel',str(wheels[0]),'--outdir',str(out)],cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=150)
-        if result.returncode:raise RuntimeError('Linux ABI audit failed;raw wheel/logs retained at '+str(work))
+        run_logged([sys.executable,'-I','-B',str(source/'tools/audit_linux_wheel.py'),
+                    '--wheel',str(wheels[0]),'--outdir',str(out)],
+                   source, env, logs/'audit.log', 150)
     module.check()
     print(json.dumps({'status':'BUILT_NOT_YET_INSTALLED_TESTED','artifacts':str(out),
-                      'retained_build_logs':str(work),'model_fits':0}))
+                      'retained_build_logs':str(logs),'model_fits':0}))
 if __name__=='__main__':main()
