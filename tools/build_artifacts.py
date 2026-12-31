@@ -43,6 +43,16 @@ def run_logged(command, cwd, env, log_path, timeout):
         raise RuntimeError(f'Build command failed once (exit {result.returncode}); log: {log_path}')
 
 
+def build_command(kind, destination):
+    """Use the pinned PEP 517 backend directly, without build's CLI parser."""
+    if kind not in ('sdist', 'wheel'):
+        raise ValueError('Unsupported distribution kind')
+    code = ('import sys; from pathlib import Path; from hatchling import build; '
+            'destination = Path(sys.argv[1]); destination.mkdir(parents=True, exist_ok=True); '
+            f'print(build.build_{kind}(str(destination)))')
+    return [sys.executable, '-I', '-B', '-c', code, str(destination)]
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--outdir',type=Path,default=ROOT/'dist')
     parser.add_argument('--log-dir', type=Path, help='Existing or new directory outside reviewed sources for retained build logs')
@@ -62,8 +72,7 @@ def main():
     portable = source_distribution_copy(work, files)
     for kind in ('sdist','wheel'):
         destination=work/'raw-wheel' if kind=='wheel' and args.manylinux else out
-        run_logged([sys.executable,'-I','-B','-m','build','--no-isolation',
-                    '--'+kind,'--outdir',str(destination)],
+        run_logged(build_command(kind, destination),
                    portable if kind=='sdist' else source, env, logs/(kind+'.log'), 120)
     if args.manylinux:
         wheels=list((work/'raw-wheel').glob('*.whl'))

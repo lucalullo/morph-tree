@@ -18,6 +18,16 @@ spec=importlib.util.spec_from_file_location('build_native_review',ROOT/'tools/bu
 native=importlib.util.module_from_spec(spec);spec.loader.exec_module(native)
 
 class PortableSdist(unittest.TestCase):
+    def test_build_command_bypasses_frontend_parser(self):
+        for kind in ('sdist', 'wheel'):
+            command = build.build_command(kind, Path('output with spaces'))
+            self.assertEqual(command[:4], [sys.executable, '-I', '-B', '-c'])
+            self.assertIn('build.build_' + kind, command[4])
+            self.assertEqual(command[5], 'output with spaces')
+            compile(command[4], '<build command>', 'exec')
+        with self.assertRaises(ValueError):
+            build.build_command('editable', Path('output'))
+
     def test_failed_build_exposes_and_retains_output(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
