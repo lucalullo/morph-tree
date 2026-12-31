@@ -46,6 +46,10 @@ class Production(unittest.TestCase):
     def test_exact_protected_origin_and_context(self):
         origin=self.origin();self.assertEqual(origin['protected_environment'],'pypi');self.assertTrue(origin['pypi_policy_verified'])
         gate.require_context(COMMIT,self.env)
+    def test_production_requires_diagnostic_artifacts_too(self):
+        self.assertEqual(len(self.origin()['artifacts']), 16)
+        self.base.artifacts = [a for a in self.base.artifacts if not a['name'].startswith('build-logs-')]
+        with self.assertRaises(ValueError):self.origin()
     def test_old_commit_workflow_branch_or_fork_rejected(self):
         for key,value in [('GITHUB_SHA','b'*40),('GITHUB_WORKFLOW_REF',gate.shared.REPOSITORY+'/.github/workflows/publish.yml@refs/heads/main'),('GITHUB_REF','refs/tags/v2.2.0'),('GITHUB_EVENT_NAME','push'),('GITHUB_REPOSITORY','other/fork')]:
             with self.subTest(key=key),self.assertRaises(ValueError):gate.require_context(COMMIT,{**self.env,key:value})

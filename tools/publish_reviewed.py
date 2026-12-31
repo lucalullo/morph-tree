@@ -13,7 +13,10 @@ VERSION='2.3.0'
 TESTPYPI='https://test.pypi.org/legacy/'
 CONFIRMATION='PUBLISH morphtree 2.3.0 TO TESTPYPI'
 PROFILES={f'zero-fit-{s}-{v}' for s in ('windows-latest','ubuntu-24.04') for v in ('3.12','3.13','3.14','3.15')}
-ARTIFACTS={f'morphtree-{s}-{v}' for s in ('windows-latest','ubuntu-24.04') for v in ('3.12','3.13','3.14','3.15')}
+DISTRIBUTION_ARTIFACTS={f'morphtree-{s}-{v}' for s in ('windows-latest','ubuntu-24.04') for v in ('3.12','3.13','3.14','3.15')}
+
+DIAGNOSTIC_ARTIFACTS={f'build-logs-{s}-{v}' for s in ('windows-latest','ubuntu-24.04') for v in ('3.12','3.13','3.14','3.15')}
+ARTIFACTS=DISTRIBUTION_ARTIFACTS | DIAGNOSTIC_ARTIFACTS
 
 def fail(message): raise ValueError(message)
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -77,10 +80,12 @@ def validate_origin(run,jobs,artifacts,environment,commit,run_id,attempt,*,envir
         j=actual[name]
         if j['status']!='completed' or j['conclusion']!='success' or j['head_sha']!=commit:fail('CI job failed/skipped or wrong commit')
     names=[a['name'] for a in artifacts]
-    if set(names)!=ARTIFACTS or len(names)!=len(ARTIFACTS):fail('All expected immutable artifact sets without duplicates required')
+    if set(names)!=ARTIFACTS or len(names)!=len(ARTIFACTS):
+        fail(f'All expected immutable artifact sets without duplicates required; missing={sorted(ARTIFACTS-set(names))}; unexpected={sorted(set(names)-ARTIFACTS)}; count={len(names)}')
     for a in artifacts:
         if a['expired'] or type(a['id']) is not int or a['id']<=0 or a['size_in_bytes']<=0:fail('Invalid/expired build artifact')
         if a.get('workflow_run',{}).get('head_sha',commit)!=commit:fail('Artifact commit mismatch')
+    if len({a['id'] for a in artifacts})!=len(artifacts):fail('Duplicate artifact IDs')
     rules=[r for r in environment.get('protection_rules',[]) if r.get('type')=='required_reviewers' and r.get('reviewers')]
     if environment_name not in ('testpypi','pypi') or environment.get('name')!=environment_name or not rules:fail('Protected publication environment with required reviewers required')
     return dict(schema='MORPHTREE_CI_ORIGIN_1',repository=REPOSITORY,commit=commit,build_run_id=int(run_id),

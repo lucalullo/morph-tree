@@ -52,6 +52,27 @@ class Publishing(unittest.TestCase):
                 gate.require_policy('testpypi', gate.VERSION, root)
 
     def test_success_origin(self):self.assertTrue(self.origin()['required_reviewers_verified'])
+    def test_exact_distribution_and_diagnostic_roster(self):
+        expected = {f'{prefix}-{system}-{version}'
+                    for prefix in ('morphtree', 'build-logs')
+                    for system in ('windows-latest', 'ubuntu-24.04')
+                    for version in ('3.12', '3.13', '3.14', '3.15')}
+        self.assertEqual(len(expected), 16)
+        self.assertEqual({a['name'] for a in self.origin()['artifacts']}, expected)
+        original = copy.deepcopy(self.artifacts)
+        for name in sorted(expected):
+            self.artifacts = [a for a in original if a['name'] != name]
+            with self.subTest(missing=name), self.assertRaises(ValueError):self.origin()
+        for change in ('extra', 'duplicate_name', 'duplicate_id', 'expired_log', 'wrong_log_commit'):
+            self.artifacts = copy.deepcopy(original)
+            log = next(a for a in self.artifacts if a['name'].startswith('build-logs-'))
+            if change == 'extra':self.artifacts.append(dict(log, name='unexpected', id=999))
+            elif change == 'duplicate_name':self.artifacts.append(dict(log, id=999))
+            elif change == 'duplicate_id':self.artifacts[0]['id'] = self.artifacts[1]['id']
+            elif change == 'expired_log':log['expired'] = True
+            else:log['workflow_run']['head_sha'] = 'b'*40
+            with self.subTest(change=change), self.assertRaises(ValueError):self.origin()
+        self.artifacts = original
     def test_reject_wrong_run_source_or_attempt(self):
         for field,value in [('id',124),('run_attempt',2),('head_sha','b'*40),('head_branch','feature'),('path','.github/workflows/other.yml'),('event','pull_request'),('status','in_progress'),('conclusion','failure')]:
             old=self.run;self.run=copy.deepcopy(old);self.run[field]=value

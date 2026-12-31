@@ -213,9 +213,9 @@
     "tools/check_installed.py": "a434b47e12910b45574e1d5b9a85efbacc854051d9aa53004604ac5e56bb6eb4",
     "tools/check_repository.py": "1c234be3a4bedff984b194fb47ad1b37b6da554cf09c8f8255241aa755284d75",
     "tools/publish_pypi_reviewed.py": "d1907e753fd06c1c57f3c777f343de77d9f33e93751e869ed2f9a988eeffca03",
-    "tools/publish_reviewed.py": "c23701547401a7d89151859280e5dce725662e38a1716b34c57329818e17408c",
-    "tools/tests/test_publishing.py": "03d66fecc7e417517a1de2413b0bc6542bb92345e2731e597295c6d78bfc9b09",
-    "tools/tests/test_pypi_publication.py": "be49726548d3f17954393a2e7d1c250a8a8df21ad1bdd3438f9cc8c98ad00d9d",
+    "tools/publish_reviewed.py": "1522613d48bccf6fc6d409926f12444db517affc35bf1cfe942bf08cdf65f7c8",
+    "tools/tests/test_publishing.py": "8d0e207409d45265fd9a8277e3c6ed5b7de95dddfee968cd8bd1e0a4e46d0353",
+    "tools/tests/test_pypi_publication.py": "9b3dfbd4f80bc8ab8b4ebee04e51a0eecf7fe77dd69b43146ba3c60606eb4f93",
     "tools/tests/test_sdist_source.py": "348f995825e35677303430f96afcb40d673f86b1683f240404201d190133760b",
     "tools/write_build_provenance.py": "6f3e8408e21bfc53a2db51fa436aa31d26b7bc5ea05849957d9556d0e2ecd326"
   },
